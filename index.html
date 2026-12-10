@@ -210,6 +210,8 @@
   .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
   .tabs button { flex: 1; background: var(--panel2); border: 2px solid var(--line); border-radius: 999px; padding: 6px; font-size: 14px; min-height: 40px; }
   .tabs button.on { border-color: var(--gold); color: var(--gold); }
+  body.nokey .tmdbf { display: none; }
+  .flist { display: grid; gap: 8px; max-height: 760px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px; }
   .film { display: flex; gap: 12px; align-items: center; background: var(--panel2); border-radius: 14px; padding: 8px 10px; }
   .film img, .film .np { width: 56px; height: 84px; flex: none; border-radius: 8px; object-fit: cover; background: rgba(0,0,0,.35); display: grid; place-items: center; }
   .film .fb { flex: 1; display: flex; flex-direction: column; gap: 3px; }
@@ -458,8 +460,8 @@
     <input id="sGid" placeholder="…apps.googleusercontent.com" autocomplete="off">
     <label for="sMs">Microsoft Client-ID (für die AH-Kasse)</label>
     <input id="sMs" placeholder="z. B. 1234abcd-…" autocomplete="off">
-    <label for="sTmdb">TMDB-Schlüssel (API Key oder Lesezugriffs-Token)</label>
-    <input id="sTmdb" autocomplete="off">
+    <label for="sTmdb" class="tmdbf">TMDB-Schlüssel (API Key oder Lesezugriffs-Token)</label>
+    <input id="sTmdb" class="tmdbf" autocomplete="off">
     <label for="sVip">Wichtige Namen (mit Komma)</label>
     <input id="sVip">
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="sTon" style="width:auto;min-height:0"> Ton beim Öffnen der App</label>
@@ -516,6 +518,7 @@ const PC = !!window.PC;
 // ---------- Pi-Modus: einmal den Link vom Pi antippen (#pi=…), danach kommen alle Daten verschlüsselt vom Pi, ohne Anmeldung ----------
 if (location.hash.startsWith('#pi=')) { const [g, k] = location.hash.slice(4).split('.'); if (g && k) store.set('pi', { g, k }); history.replaceState(null, '', location.pathname); }
 const PI = !PC && !!store.get('pi', null);
+if (PI || PC) document.body.classList.add('nokey');
 const b64bytes = b => Uint8Array.from(atob(b.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 async function piDecrypt(txt) {
   const raw = b64bytes(txt.trim()), key = await crypto.subtle.importKey('raw', b64bytes(store.get('pi').k), 'AES-GCM', false, ['decrypt']);
@@ -525,14 +528,12 @@ async function piDecrypt(txt) {
 let piCache = null, piPoster = {};
 async function piLoad() {
   if (piCache && Date.now() - piCache.t < 20e3) return piCache.d;
-  const r = await fetch('https://api.github.com/gists/' + store.get('pi').g, { cache: 'no-store', headers: { Accept: 'application/vnd.github+json' } });
-  if (!r.ok) throw new Error('Pi-Paket: Fehler ' + r.status);
-  const gf = (await r.json()).files, txt = async f => f.truncated ? await (await fetch(f.raw_url)).text() : f.content;
-  const d = await piDecrypt(await txt(gf['daten.enc']));
-  const pf = gf['poster.enc'];
-  if (pf && pf.raw_url !== piPoster.key) {
-    const p = await piDecrypt(await txt(pf)); Object.values(piPoster.urls || {}).forEach(u => URL.revokeObjectURL(u));
-    piPoster = { key: pf.raw_url, urls: Object.fromEntries(Object.entries(p).map(([n, b]) => [n, URL.createObjectURL(new Blob([b64bytes(b)], { type: 'image/jpeg' }))])) };
+  // direkt die Rohdatei holen (kein API-Limit); ?t= holt jede Minute frisch
+  const raw = (f, q) => fetch(`https://gist.githubusercontent.com/Timbabob11/${store.get('pi').g}/raw/${f}?${q}`, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('Pi-Paket: Fehler ' + r.status); return r.text(); });
+  const d = await piDecrypt(await raw('daten.enc', 't=' + Math.floor(Date.now() / 60e3)));
+  if (d.ph && d.ph !== piPoster.key) {
+    const p = await piDecrypt(await raw('poster.enc', 'ph=' + d.ph)); Object.values(piPoster.urls || {}).forEach(u => URL.revokeObjectURL(u));
+    piPoster = { key: d.ph, urls: Object.fromEntries(Object.entries(p).map(([n, b]) => [n, URL.createObjectURL(new Blob([b64bytes(b)], { type: 'image/jpeg' }))])) };
   }
   piCache = { t: Date.now(), d }; return d;
 }
@@ -1345,6 +1346,7 @@ document.addEventListener('click', e => { if (e.target.closest('.mslog')) msLogi
 // ---------- Filme (TMDB) ----------
 let filmTab = 'baff';
 async function tmdb(path, params = {}) {
+  if (PC) { const r = await fetch(`/tmdb/${path}?${new URLSearchParams({ language: 'de-DE', ...params })}`); if (!r.ok) throw new Error('TMDB: Fehler ' + r.status); return r.json(); }
   const k = cfg.tmdb; const bearer = k.length > 40;
   const q = new URLSearchParams({ language: 'de-DE', ...params, ...(bearer ? {} : { api_key: k }) });
   const r = await fetch(`https://api.themoviedb.org/3/${path}?${q}`, bearer ? { headers: { Authorization: 'Bearer ' + k } } : {});
@@ -1372,7 +1374,7 @@ async function loadBaff() {
 function renderBaff(d) {
   if (!d) return;
   const list = d.filme || [];
-  $('film').innerHTML = (list.length ? list.map(f => {
+  $('film').innerHTML = (list.length ? '<div class="flist">' + list.map(f => {
     const i = f.info && f.info.found ? f.info : null;
     const meta = [i && i.jahr, i && i.bewertung ? '⭐ ' + String(i.bewertung).replace('.', ',') : '', i && i.laufzeit ? i.laufzeit + ' Min.' : '', i && i.genres ? i.genres.slice(0, 2).join(', ') : ''].filter(Boolean).join(' · ');
     return `<div class="film"${f.gezogen ? ' style="box-shadow:0 0 0 2px var(--gold) inset"' : ''}>
@@ -1381,12 +1383,13 @@ function renderBaff(d) {
       <div class="fd">${esc(meta)}${f.gepostet ? ' · im Forum ' + esc(dmy(new Date(f.gepostet))) : ''}</div>
       ${i && i.handlung ? `<div class="fo">${esc(i.handlung)}</div>` : ''}
       ${f.trailer ? `<a class="trl" target="_blank" rel="noopener" href="${esc(safeUrl(f.trailer))}">▶ Trailer${f.trailerDirect ? '' : ' suchen'}</a>` : ''}</div></div>`;
-  }).join('') : '<div class="empty">Keine Filme.</div>') +
+  }).join('') + '</div>' : '<div class="empty">Keine Filme.</div>') +
   (d.stand ? `<div class="hint" style="font-size:13px;margin-top:6px">Liste vom Pi: ${esc(WD[new Date(d.stand).getDay()] + ' ' + dmy(new Date(d.stand)) + ' ' + hm(new Date(d.stand)))}</div>` : '');
 }
 async function loadFilme() {
   if (filmTab === 'baff') return loadBaff();
-  if (!cfg.tmdb) { $('film').innerHTML = '<div class="hint">Noch nicht eingerichtet: TMDB-Schlüssel unter ⚙ Einstellungen eintragen.</div>'; return; }
+  if (PI) { const out = ((await piLoad()).kino || {})[filmTab] || []; store.set('film.' + filmTab, out); renderFilme(out); return; }
+  if (!PC && !cfg.tmdb) { $('film').innerHTML = '<div class="hint">Noch nicht eingerichtet: TMDB-Schlüssel unter ⚙ Einstellungen eintragen.</div>'; return; }
   const d = await tmdb('movie/' + filmTab, { region: 'DE' });
   const films = (d.results || []).sort((a, b) => (b.release_date || '').localeCompare(a.release_date || '')).slice(0, 10);
   await Promise.all(films.map(async f => {
