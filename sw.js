@@ -1,5 +1,5 @@
 // Hält die App-Dateien bereit, damit sie auch ohne Netz startet. Daten (Mails, Wetter …) werden nie hier gespeichert.
-const C = 'wichtig-v33';
+const C = 'wichtig-v34';
 const FILES = ['./', 'index.html', 'manifest.json', 'logo.png', 'icon-512.png', 'arena.jpg', 'audi.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
@@ -9,4 +9,15 @@ self.addEventListener('fetch', e => {
   // Erst Netz (immer neueste Version), sonst Zwischenspeicher
   e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(C).then(c => c.put(e.request, copy)); return r; })
     .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));
+});
+
+// Push vom Pi (PayPal, Fenster, Mails …): direkt als Handy-Benachrichtigung
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data.json(); } catch { d = { t: 'Bobs Zentrale', b: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.t || 'Bobs Zentrale', { body: d.b || '', icon: 'icon-512.png', badge: 'logo.png',
+    tag: d.tag ? d.tag + '-' + Date.now() : undefined, requireInteraction: d.p === 'urgent', vibrate: d.p === 'high' || d.p === 'urgent' ? [200, 100, 200] : undefined }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(l => l.length ? l[0].focus() : clients.openWindow('./')));
 });

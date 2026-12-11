@@ -390,6 +390,7 @@
   <div class="bar">
     <button class="hbtn" id="reload">↻ Aktualisieren</button>
     <button class="hbtn" id="gbtn">Google verbinden</button>
+    <button class="hbtn" id="pushbtn" style="display:none">🔔 Push einschalten</button>
     <button class="hbtn" id="setbtn">⚙ Einstellungen</button>
     <span class="stand" id="stand"></span>
   </div>
@@ -1674,6 +1675,28 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 loadAll.last = Date.now();
 
 if ('serviceWorker' in navigator && !PC) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Push vom Pi direkt in die App (ersetzt die ntfy-App). Abo geht verschlüsselt übers ntfy-Postfach an den Pi.
+async function pushAbo(still) {
+  const d = await piLoad(), box = store.get('schalen.inbox', '');
+  if (!d.wp || !box) { if (!still) toast('Pi noch nicht bereit, gleich nochmal'); return; }
+  const reg = await navigator.serviceWorker.ready;
+  let sub = await reg.pushManager.getSubscription();
+  const key = b64bytes(d.wp);
+  if (sub && store.get('push.key', '') !== d.wp) { await sub.unsubscribe(); sub = null; }
+  if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+  const j = JSON.stringify(sub);
+  if (still && store.get('push.sub', '') === j && Date.now() - store.get('push.at', 0) < 7 * 864e5) return;
+  const r = await fetch('https://ntfy.sh/' + box, { method: 'POST', body: 'W1.' + await piEncrypt({ v: 1, sub: sub.toJSON() }) });
+  if (!r.ok) throw new Error('Senden: Fehler ' + r.status);
+  store.set('push.sub', j); store.set('push.key', d.wp); store.set('push.at', Date.now());
+  if (!still) toast('🔔 Push ist an. Test kommt in ein paar Minuten.');
+}
+if (PI && 'PushManager' in window && 'serviceWorker' in navigator) {
+  const pb = $('pushbtn'), zeig = () => pb.style.display = Notification.permission === 'granted' ? 'none' : '';
+  zeig();
+  pb.onclick = async () => { try { if (await Notification.requestPermission() !== 'granted') return toast('Benachrichtigungen sind blockiert (Android-Einstellungen)'); zeig(); await pushAbo(false); } catch (e) { toast(e.message); } };
+  if (Notification.permission === 'granted') setTimeout(() => pushAbo(true).catch(() => {}), 4000);
+}
 }
 </script>
 </body>
