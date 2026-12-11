@@ -124,8 +124,8 @@
   .more { margin-top: 8px; background: none; border: 1px dashed var(--line); color: var(--muted); border-radius: 12px; padding: 8px 14px; min-height: 40px; }
 
   /* Filme */
-  .areas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 12px; position: sticky; top: 0; z-index: 5; padding: 6px 0; background: linear-gradient(180deg, var(--bg2) 70%, transparent); }
-  .areas button { background: var(--panel2); border: 2px solid var(--line); border-radius: 14px; padding: 6px 2px; font-size: 13px; font-weight: 700; min-height: 52px; line-height: 1.15; }
+  .areas { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin: 0 0 12px; position: sticky; top: 0; z-index: 5; padding: 6px 0; background: linear-gradient(180deg, var(--bg2) 70%, transparent); }
+  .areas button { background: var(--panel2); border: 2px solid var(--line); border-radius: 14px; padding: 6px 1px; font-size: 12px; font-weight: 700; min-height: 52px; line-height: 1.15; }
   .areas button b { display: block; font-size: 20px; }
   .areas button.on { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 12px rgba(255,197,49,.35); }
   .tile.off { display: none; }
@@ -348,6 +348,35 @@
   dialog input { width: 100%; background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 16px; }
   dialog .row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
   .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px); transform: translateX(-50%); background: var(--gold); color: #2a1600; font-weight: 800; padding: 10px 18px; border-radius: 12px; display: none; z-index: 9; }
+  /* Arbeit: Jetzt-Wetter, Schalen-Eingabe, Tour */
+  .sf { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sf label { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); font-weight: 700; gap: 3px; }
+  .sf label.w { grid-column: 1 / -1; }
+  .sf input { background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 10px; padding: 11px 10px; font-size: 17px; color: var(--text); min-height: 46px; width: 100%; }
+  .sf .cta { grid-column: 1 / -1; font-size: 17px; }
+  .sf .kinfo { grid-column: 1 / -1; min-height: 4px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+  .tg { font-size: 12px; font-weight: 800; border-radius: 999px; padding: 2px 8px; background: rgba(169,184,224,.18); color: var(--muted); border: 1px solid rgba(169,184,224,.35); }
+  .tg.bd { background: rgba(63,214,140,.18); color: #7af0b4; border-color: rgba(63,214,140,.5); }
+  .tg.pl { background: rgba(255,150,40,.18); color: #ffb870; border-color: rgba(255,150,40,.5); }
+  .tg.bx { background: rgba(40,200,220,.18); color: #7ee6f2; border-color: rgba(40,200,220,.5); }
+  .tg.dx { background: rgba(255,197,49,.18); color: var(--gold2); border-color: rgba(255,197,49,.55); }
+  .tg.ur { background: rgba(170,110,255,.2); color: #d0b0ff; border-color: rgba(170,110,255,.5); }
+  .tg.pr, .tg.no { background: rgba(232,40,60,.2); color: #ff9a9a; border-color: rgba(232,40,60,.55); }
+  .tsum { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 14px; color: var(--muted); }
+  .tsum .sp { flex: 1; }
+  .anf { font-size: 13px; font-weight: 800; color: var(--sky); margin: 12px 0 4px; letter-spacing: .3px; }
+  .grab { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 10px; margin-bottom: 6px; }
+  .grab .ok { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: none; font-size: 18px; color: var(--ok); margin-top: 2px; }
+  .grab .fg { font-family: var(--hero); font-size: 26px; font-weight: 900; line-height: 1.05; letter-spacing: .5px; }
+  .grab .fg small { font-size: 13px; color: var(--dim); font-family: inherit; font-weight: 700; margin-left: 6px; }
+  .grab .kn { font-size: 16px; margin-top: 2px; }
+  .grab .rt { text-align: right; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+  .grab .so { background: var(--gold); color: #2a1600; font-weight: 900; border-radius: 10px; padding: 4px 10px; font-size: 16px; max-width: 120px; }
+  .grab .pr { font-weight: 800; font-size: 16px; }
+  .grab .x { background: none; border: 0; color: var(--dim); font-size: 18px; padding: 2px 4px; }
+  .grab.done { opacity: .45; } .grab.done .ok { background: var(--ok); color: #04210f; border-color: var(--ok); }
+  .grab.wait { border-style: dashed; }
 </style>
 </head>
 <body>
@@ -365,6 +394,7 @@
   </div>
   <nav class="areas" id="areas">
     <button data-a="heute"><b>📌</b>Heute</button>
+    <button data-a="arbeit"><b>🪴</b>Arbeit</button>
     <button data-a="verein"><b>⚽</b>Verein</button>
     <button data-a="reise"><b>🚢</b>Reise &amp; Auto</button>
     <button data-a="zuhause"><b>🏠</b>Zuhause</button>
@@ -393,9 +423,32 @@
       <div class="list" id="kal"></div>
     </section>
 
-    <section class="tile" id="t-arbeit" data-a="heute">
+    <section class="tile" id="t-arbeit" data-a="arbeit">
       <h2>🧱 Arbeitswetter <span class="sp"></span><span class="hint" style="font-size:12px">3 Tage</span></h2>
       <div id="arbeit"><div class="empty">Wird geladen…</div></div>
+    </section>
+
+    <section class="tile wide" id="t-schale" data-a="arbeit">
+      <h2>🪴 Schale eintragen</h2>
+      <form class="sf" id="sform" autocomplete="off">
+        <label class="w">Kundenname<input id="sK" list="sKl" placeholder="Name tippen…" required enterkeyhint="next"></label>
+        <div class="kinfo" id="sKi"></div>
+        <label class="w">Standort im Auto<input id="sS" list="sSl" placeholder="z. B. oben, Mitte, Reihe 2 (R)" required></label>
+        <label>Feld / Abteilung<input id="sF" placeholder="25, 12a, C, U9"></label>
+        <label>Grabnummer<input id="sG" placeholder="112, 7-8"></label>
+        <label>Listenposition<input id="sP" type="number" inputmode="numeric" min="1" max="999" placeholder="1–601" required></label>
+        <label>Preis €<input id="sE" type="number" inputmode="decimal" step="0.01" min="0" placeholder="0,00"></label>
+        <button class="cta" type="submit">➕ In Tour eintragen</button>
+      </form>
+      <datalist id="sKl"></datalist>
+      <datalist id="sSl"><option>oben</option><option>Mitte</option><option>unten</option><option>Reihe 1 (R)</option><option>Reihe 1 (L)</option><option>Reihe 2 (R)</option><option>Reihe 2 (L)</option><option>Reihe 3 (R)</option><option>Reihe 3 (L)</option><option>Reihe 4 (R)</option><option>Reihe 4 (L)</option><option>Reihe 5 (R)</option><option>Reihe 5 (L)</option></datalist>
+      <div class="tsum" style="margin-top:10px"><span id="sKstand"></span><span class="sp"></span><label class="mini" style="cursor:pointer">📄 Kundenliste aus Excel<input type="file" id="sXl" accept=".xlsx" hidden></label></div>
+    </section>
+
+    <section class="tile wide" id="t-tour" data-a="arbeit">
+      <h2>🗺️ Tour Friedhof <span class="sp"></span><span class="badge zero" id="tourN">0</span></h2>
+      <div class="tsum" id="tourSum"></div>
+      <div id="tour"><div class="empty">Noch keine Schalen eingetragen.</div></div>
     </section>
 
     <section class="tile" id="t-muell" data-a="heute">
@@ -1420,6 +1473,148 @@ document.querySelector('.tabs').onclick = e => {
   run(loadFilme, err => { $('film').innerHTML = `<div class="err">${esc(err)}</div>`; });
 };
 
+// ---------- Arbeit: Schalenliste (Eingabe + Tour) ----------
+// Kunden: Schalenliste.xlsx aus dem Pi-Paket (OneDrive) oder per Excel-Datei direkt am Handy.
+// Lieferungen: sofort am Handy gespeichert; Änderungen gehen als Ops verschlüsselt (AES-GCM, Pi-Schlüssel)
+// über ntfy.sh an den Pi. Der Pi holt sie nur ab (ausgehend) und bestätigt im Gist-Paket (ack). Pi bleibt von außen unerreichbar.
+const SX = '3_Arbeit_Wenzel/Schalenliste.xlsx', SL = 'Apps/Wichtig-Dashboard/schalen.json';
+let skunden = store.get('schalen.kunden', null), sliste = store.get('schalen.liste', []), squeue = store.get('schalen.q', []);
+const sid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const seur = n => n == null || n === '' ? '' : Number(n).toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+function schalenInfo(t) { $('sKstand').textContent = t; }
+// Pflege-/Preishinweise → farbige Tags
+function stags(s, h) {
+  const t = []; s = String(s || '').trim(); h = String(h || '').trim();
+  if (/preis/i.test(s)) { const m = s.match(/^(\d+)\s*x/i); if (m) t.push([m[1] + 'x', '']); t.push(['💶 ' + s.replace(/^\d+\s*x\s*/i, ''), 'pr']); }
+  else if (s) {
+    const m = s.match(/^(\d+)\s*x/i); if (m) t.push([m[1] + 'x', '']);
+    s.replace(/^\d+\s*x/i, '').split(/[\s/]+/).filter(w => w && !/^und$/i.test(w)).forEach(w =>
+      t.push(/platte/i.test(w) ? ['Platte', 'pl'] : /deluxe/i.test(w) ? ['deluxe', 'dx'] : /urne/i.test(w) ? ['Urnengrab', 'ur'] : [w, '']));
+  }
+  if (h) t.push([h, /bodendecker/i.test(h) ? 'bd' : /nicht/i.test(h) ? 'no' : /buchs/i.test(h) ? 'bx' : '']);
+  return t;
+}
+const tagHtml = t => t.length ? '<div class="tags">' + t.map(([x, c]) => `<span class="tg ${c}">${esc(x)}</span>`).join('') + '</div>' : '';
+// Excel-Blatt „Kundenliste“ → kompakte Kundenliste (A Pos, B Anfahrt, C Name, D Feld, E Grab, F Schalen/Platte, H Pflege, R Anzeigename)
+function kundenAusExcel(buf) {
+  const ws = XLSX.read(buf, { type: 'array' }).Sheets['Kundenliste']; if (!ws) throw new Error('Blatt „Kundenliste“ fehlt');
+  let anf = '';
+  const k = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' }).filter(r => /^\d+$/.test(String(r[0]).trim()) && String(r[2]).trim()).map(r => {
+    if (String(r[1]).trim()) anf = String(r[1]).trim();
+    return { n: String(r[17] || r[2]).trim(), p: +r[0], a: anf, f: String(r[3]).trim(), g: String(r[4]).trim(), s: String(r[5]).trim(), h: String(r[7]).trim() };
+  });
+  return { stand: Date.now(), kunden: k };
+}
+function setKunden(k) {
+  skunden = k; store.set('schalen.kunden', k);
+  $('sKl').innerHTML = k.kunden.map(c => `<option value="${esc(c.n)}">${esc(c.f)}/${esc(c.g)} · Pos. ${c.p}</option>`).join('');
+  schalenInfo(k.kunden.length + ' Kunden · Stand ' + dmy(new Date(k.stand)));
+}
+const kunde = n => skunden && skunden.kunden.find(c => c.n.toLowerCase() === String(n).trim().toLowerCase());
+$('sK').addEventListener('input', () => {
+  const c = kunde($('sK').value); if (!c) { $('sKi').innerHTML = ''; return; }
+  $('sF').value = c.f; $('sG').value = c.g; $('sP').value = c.p;
+  const da = sliste.find(e => e.k === c.n && !e.d);
+  $('sKi').innerHTML = tagHtml(stags(c.s, c.h)) + (da ? '<div class="err" style="margin-top:4px">Schon in der Tour eingetragen.</div>' : '');
+  $('sS').focus();
+});
+$('sXl').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { await xlsxLib(); setKunden(kundenAusExcel(await f.arrayBuffer())); toast('Kundenliste geladen'); } catch (err) { toast(err.message); }
+};
+async function xlsxLib() { if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.mini.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('Excel-Leser fehlt')); document.head.appendChild(sc); }); }
+
+// Ops anwenden (gleiche Regeln wie auf dem Pi)
+function applyOp(L, o) {
+  if (o.o === 'add') return L.filter(e => e.id !== o.e.id).concat([o.e]);
+  if (o.o === 'done') return L.map(e => e.id === o.id ? { ...e, d: o.v ? 1 : 0 } : e);
+  if (o.o === 'del') return L.filter(e => e.id !== o.id);
+  if (o.o === 'clr') return L.filter(e => !e.d);
+  return L;
+}
+function schalenOp(o) {
+  o.i = sid(); squeue.push(o); store.set('schalen.q', squeue);
+  sliste = applyOp(sliste, o); store.set('schalen.liste', sliste); renderSchalen(); schalenSend();
+}
+// API: kompaktes JSON → verschlüsselt → ntfy-Postfach des Pi (Adresse steht verschlüsselt im Pi-Paket)
+async function piEncrypt(obj) {
+  const key = await crypto.subtle.importKey('raw', b64bytes(store.get('pi').k), 'AES-GCM', false, ['encrypt']), iv = crypto.getRandomValues(new Uint8Array(12));
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+  const all = new Uint8Array(12 + c.length); all.set(iv); all.set(c, 12);
+  let b = ''; all.forEach(x => b += String.fromCharCode(x)); return btoa(b);
+}
+async function schalenSend() {
+  const box = store.get('schalen.inbox', '');
+  if (!PI || !box || !squeue.length || schalenSend.busy) return renderSchalenSync();
+  schalenSend.busy = true;
+  try {
+    const sent = store.get('schalen.sent', {}), offen = squeue.filter(o => !sent[o.i] || Date.now() - sent[o.i] > 10 * 60e3);
+    for (let n = 0; n < offen.length; n += 10) {
+      const part = offen.slice(n, n + 10);
+      const r = await fetch('https://ntfy.sh/' + box, { method: 'POST', body: 'S1.' + await piEncrypt({ v: 1, ops: part }) });
+      if (!r.ok) throw new Error('Senden: Fehler ' + r.status);
+      part.forEach(o => sent[o.i] = Date.now()); store.set('schalen.sent', sent);
+    }
+  } catch (e) { /* kein Netz: bleibt in der Warteschlange */ }
+  schalenSend.busy = false; renderSchalenSync();
+}
+// Pi-Stand holen: Liste + bestätigte Ops; noch offene eigene Ops obendrauf
+async function loadSchalen() {
+  if (!PI) { if (!skunden) schalenInfo('Kundenliste: Excel wählen ➜'); return; }
+  const d = await piLoad(), fx = d.files[SX], fl = d.files[SL];
+  if (fx && (!skunden || fx.t !== skunden.stand)) { await xlsxLib(); const k = kundenAusExcel(b64bytes(fx.d)); k.stand = fx.t; setKunden(k); }
+  if (fl) {
+    const j = JSON.parse(fl.d), ack = new Set(j.ack || []);
+    if (j.inbox) store.set('schalen.inbox', j.inbox);
+    squeue = squeue.filter(o => !ack.has(o.i)); store.set('schalen.q', squeue);
+    const sent = store.get('schalen.sent', {}); Object.keys(sent).forEach(i => { if (ack.has(i)) delete sent[i]; }); store.set('schalen.sent', sent);
+    sliste = squeue.reduce(applyOp, j.liste || []); store.set('schalen.liste', sliste); store.set('schalen.pi', j.stand || Date.now());
+    renderSchalen();
+  }
+  await schalenSend();
+}
+function renderSchalenSync() {
+  const n = squeue.length, t = store.get('schalen.pi', 0);
+  $('tourSum').querySelector('.sync') && ($('tourSum').querySelector('.sync').textContent =
+    !PI ? '📱 nur am Handy' : n ? `☁️ ${n} Änderung${n > 1 ? 'en' : ''} unterwegs zum Pi` : t ? '✅ Pi ' + hm(new Date(t)) : '');
+}
+let tourAlle = store.get('schalen.alle', true);
+function renderSchalen() {
+  if (skunden && !$('sKl').options.length) setKunden(skunden);
+  const L = sliste.slice().sort((a, b) => (a.p || 1e6) - (b.p || 1e6) || String(a.k).localeCompare(b.k));
+  const offen = L.filter(e => !e.d), sum = offen.reduce((s, e) => s + (+e.e || 0), 0), wait = new Set(squeue.flatMap(o => [o.id, o.e && o.e.id]));
+  $('tourN').textContent = offen.length; $('tourN').classList.toggle('zero', !offen.length);
+  $('tourSum').innerHTML = `<span><b>${offen.length}</b> offen · ${seur(sum)}</span><span class="sync"></span><span class="sp"></span>`
+    + (L.length > offen.length ? `<button class="mini" id="tAlle">${tourAlle ? 'Erledigte ausblenden' : 'Erledigte zeigen'}</button><button class="mini" id="tClr">🗑 Erledigte löschen</button>` : '');
+  renderSchalenSync();
+  const show = tourAlle ? L : offen; let anf = null;
+  $('tour').innerHTML = show.length ? show.map(e => {
+    const c = kunde(e.k) || {}, a = e.a || c.a || '', sep = a && a !== anf ? `<div class="anf">🚗 Anfahrt ${esc(a)}</div>` : '';
+    if (a) anf = a;
+    return sep + `<div class="grab${e.d ? ' done' : ''}${wait.has(e.id) && PI ? ' wait' : ''}" data-id="${esc(e.id)}">
+      <button class="ok" aria-label="erledigt">${e.d ? '✔' : ''}</button>
+      <div><div class="fg">${esc(e.f || '?')} / ${esc(e.g || '?')}<small>#${esc(e.p || '–')}</small></div><div class="kn">${esc(e.k)}</div>${tagHtml(stags(e.s ?? c.s, e.h ?? c.h))}</div>
+      <div class="rt"><span class="so">${esc(e.so)}</span><span class="pr">${seur(e.e)}</span><button class="x" aria-label="löschen">✕</button></div></div>`;
+  }).join('') : '<div class="empty">Noch keine Schalen eingetragen.</div>';
+}
+$('sform').onsubmit = e => {
+  e.preventDefault();
+  const c = kunde($('sK').value), v = x => $(x).value.trim();
+  const ent = { id: sid(), k: c ? c.n : v('sK'), so: v('sS'), f: v('sF'), g: v('sG'), p: +v('sP') || null, e: v('sE') === '' ? null : +v('sE'), a: c ? c.a : '', s: c ? c.s : '', h: c ? c.h : '', z: Date.now() };
+  schalenOp({ o: 'add', e: ent });
+  ['sK', 'sS', 'sF', 'sG', 'sP', 'sE'].forEach(x => $(x).value = ''); $('sKi').innerHTML = '';
+  toast(`${ent.f}/${ent.g} eingetragen`); $('sK').focus();
+};
+$('t-tour').onclick = e => {
+  if (e.target.id === 'tAlle') { tourAlle = !tourAlle; store.set('schalen.alle', tourAlle); return renderSchalen(); }
+  if (e.target.id === 'tClr') return schalenOp({ o: 'clr' });
+  const g = e.target.closest('.grab'); if (!g) return;
+  const it = sliste.find(x => x.id === g.dataset.id); if (!it) return;
+  if (e.target.closest('.x')) { if (g.classList.contains('sure')) schalenOp({ o: 'del', id: it.id }); else { g.classList.add('sure'); e.target.textContent = 'Löschen?'; setTimeout(() => renderSchalen(), 3000); } return; }
+  schalenOp({ o: 'done', id: it.id, v: !it.d });
+};
+addEventListener('online', () => schalenSend());
+
 // ---------- Laden ----------
 function run(fn, onErr) { return Promise.resolve().then(fn).catch(e => onErr(e.message === 'login' ? 'login' : (e.message || 'Fehler'))); }
 async function loadAll() {
@@ -1436,6 +1631,7 @@ async function loadAll() {
     run(loadMuellOD, () => {}),
     run(loadFristenOD, () => {}),
     run(loadReiseOD, () => {}),
+    run(loadSchalen, e => schalenInfo('Pi: ' + e)),
     run(loadArbeit, e => { if (!store.get('arbeit')) $('arbeit').innerHTML = `<div class="err">${esc(e)}</div>`; }),
   ]);
   renderReise(); renderAudi(); renderMuell();
@@ -1453,7 +1649,7 @@ renderWetter(store.get('wetter', null));
 renderBaff(store.get('film.baff', null));
 if (gToken()) { renderMail(store.get('mailCache', null)); renderKal(store.get('kalCache', null)); }
 renderAh(store.get('ahCache', null));
-renderZuhause(store.get('zuhause', null)); renderBayern(store.get('bayern', null)); renderArbeit(store.get('arbeit', null)); renderReise(); renderAudi(); renderMuell();
+renderZuhause(store.get('zuhause', null)); renderBayern(store.get('bayern', null)); renderArbeit(store.get('arbeit', null)); renderSchalen(); renderReise(); renderAudi(); renderMuell();
 // Immer frisch laden. Abgelaufene Google-Anmeldung danach still erneuern, aber nicht in der installierten App
 // (dort landet die Rückkehr im Browser); dort zeigt die Mail-Kachel den Knopf „Google verbinden“.
 const pwa = matchMedia('(display-mode: standalone)').matches;
