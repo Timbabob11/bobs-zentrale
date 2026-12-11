@@ -443,7 +443,7 @@
       </form>
       <datalist id="sKl"></datalist>
       <datalist id="sSl"><option>oben</option><option>Mitte</option><option>unten</option><option>Reihe 1 (R)</option><option>Reihe 1 (L)</option><option>Reihe 2 (R)</option><option>Reihe 2 (L)</option><option>Reihe 3 (R)</option><option>Reihe 3 (L)</option><option>Reihe 4 (R)</option><option>Reihe 4 (L)</option><option>Reihe 5 (R)</option><option>Reihe 5 (L)</option></datalist>
-      <div class="tsum" style="margin-top:10px"><span id="sKstand"></span><span class="sp"></span><label class="mini" style="cursor:pointer">📄 Kundenliste aus Excel<input type="file" id="sXl" accept=".xlsx" hidden></label></div>
+      <div class="tsum" style="margin-top:10px"><span id="sKstand"></span><span class="sp"></span><label class="mini" id="sXlBtn" style="cursor:pointer">📄 Kundenliste aus Excel<input type="file" id="sXl" accept=".xlsx" hidden></label></div>
     </section>
 
     <section class="tile wide" id="t-tour" data-a="arbeit">
@@ -1628,6 +1628,7 @@ $('t-tour').onclick = e => {
   schalenOp({ o: 'done', id: it.id, v: !it.d });
 };
 addEventListener('online', () => schalenSend());
+if (PI || PC) $('sXlBtn').style.display = 'none'; // Kundenliste kommt automatisch vom Pi
 
 // ---------- Laden ----------
 function run(fn, onErr) { return Promise.resolve().then(fn).catch(e => onErr(e.message === 'login' ? 'login' : (e.message || 'Fehler'))); }
