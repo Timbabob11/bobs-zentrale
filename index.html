@@ -365,6 +365,7 @@
   .tg.pr, .tg.no { background: rgba(232,40,60,.2); color: #ff9a9a; border-color: rgba(232,40,60,.55); }
   .tsum { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 8px; font-size: 14px; color: var(--muted); }
   .tsum .sp { flex: 1; }
+  .fh { font-family: var(--hero); font-style: italic; text-transform: uppercase; font-size: 17px; color: var(--gold); border-bottom: 2px solid var(--gold); padding: 6px 0 3px; margin: 14px 0 2px; }
   .anf { font-size: 13px; font-weight: 800; color: var(--sky); margin: 12px 0 4px; letter-spacing: .3px; }
   .grab { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; background: var(--panel2); border: 1px solid var(--line); border-radius: 14px; padding: 10px; margin-bottom: 6px; }
   .grab .ok { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); background: none; font-size: 18px; color: var(--ok); margin-top: 2px; }
@@ -1544,6 +1545,7 @@ async function piEncrypt(obj) {
   let b = ''; all.forEach(x => b += String.fromCharCode(x)); return btoa(b);
 }
 async function schalenSend() {
+  if (PC) { if (squeue.length && !schalenSend.busy) { schalenSend.busy = true; await pcSchalen(squeue).catch(() => {}); schalenSend.busy = false; } return renderSchalenSync(); }
   const box = store.get('schalen.inbox', '');
   if (!PI || !box || !squeue.length || schalenSend.busy) return renderSchalenSync();
   schalenSend.busy = true;
@@ -1559,24 +1561,35 @@ async function schalenSend() {
   schalenSend.busy = false; renderSchalenSync();
 }
 // Pi-Stand holen: Liste + bestätigte Ops; noch offene eigene Ops obendrauf
+// PC-Dashboard auf dem Pi (LAN): direkt über /api/schalen statt Gist/ntfy
+async function pcSchalen(ops) {
+  const r = await fetch('/api/schalen', ops ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops }) } : {});
+  if (!r.ok) throw new Error('Pi: Fehler ' + r.status);
+  const j = await r.json(); if (j.x) await schalenKunden(j.x); schalenStand(j.s || {});
+}
+async function schalenKunden(fx) { if (fx && fx.d && (!skunden || fx.t !== skunden.stand)) { await xlsxLib(); const k = kundenAusExcel(b64bytes(fx.d)); k.stand = fx.t; setKunden(k); } }
 async function loadSchalen() {
+  if (PC) return pcSchalen(squeue.length ? squeue : null);
   if (!PI) { if (!skunden) schalenInfo('Kundenliste: Excel wählen ➜'); return; }
-  const d = await piLoad(), fx = d.files[SX], fl = d.files[SL];
-  if (fx && (!skunden || fx.t !== skunden.stand)) { await xlsxLib(); const k = kundenAusExcel(b64bytes(fx.d)); k.stand = fx.t; setKunden(k); }
-  if (fl) {
-    const j = JSON.parse(fl.d), ack = new Set(j.ack || []);
+  const d = await piLoad(), fl = d.files[SL];
+  await schalenKunden(d.files[SX]);
+  if (fl) schalenStand(JSON.parse(fl.d));
+  await schalenSend();
+}
+function schalenStand(j) {
+  {
+    const ack = new Set(j.ack || []);
     if (j.inbox) store.set('schalen.inbox', j.inbox);
     squeue = squeue.filter(o => !ack.has(o.i)); store.set('schalen.q', squeue);
     const sent = store.get('schalen.sent', {}); Object.keys(sent).forEach(i => { if (ack.has(i)) delete sent[i]; }); store.set('schalen.sent', sent);
     sliste = squeue.reduce(applyOp, j.liste || []); store.set('schalen.liste', sliste); store.set('schalen.pi', j.stand || Date.now());
     renderSchalen();
   }
-  await schalenSend();
 }
 function renderSchalenSync() {
   const n = squeue.length, t = store.get('schalen.pi', 0);
   $('tourSum').querySelector('.sync') && ($('tourSum').querySelector('.sync').textContent =
-    !PI ? '📱 nur am Handy' : n ? `☁️ ${n} Änderung${n > 1 ? 'en' : ''} unterwegs zum Pi` : t ? '✅ Pi ' + hm(new Date(t)) : '');
+    !PI && !PC ? '📱 nur am Handy' : n ? `☁️ ${n} Änderung${n > 1 ? 'en' : ''} unterwegs zum Pi` : t ? '✅ Pi ' + hm(new Date(t)) : '');
 }
 let tourAlle = store.get('schalen.alle', true);
 function renderSchalen() {
@@ -1587,11 +1600,12 @@ function renderSchalen() {
   $('tourSum').innerHTML = `<span><b>${offen.length}</b> offen · ${seur(sum)}</span><span class="sync"></span><span class="sp"></span>`
     + (L.length > offen.length ? `<button class="mini" id="tAlle">${tourAlle ? 'Erledigte ausblenden' : 'Erledigte zeigen'}</button><button class="mini" id="tClr">🗑 Erledigte löschen</button>` : '');
   renderSchalenSync();
-  const show = tourAlle ? L : offen; let anf = null;
+  const show = tourAlle ? L : offen; let anf = null, fh = null;
   $('tour').innerHTML = show.length ? show.map(e => {
-    const c = kunde(e.k) || {}, a = e.a || c.a || '', sep = a && a !== anf ? `<div class="anf">🚗 Anfahrt ${esc(a)}</div>` : '';
-    if (a) anf = a;
-    return sep + `<div class="grab${e.d ? ' done' : ''}${wait.has(e.id) && PI ? ' wait' : ''}" data-id="${esc(e.id)}">
+    const c = kunde(e.k) || {}, a = e.a || c.a || '', f = /stadeln/i.test(e.k) ? 'Stadeln' : 'Fürth';
+    const sep = (f !== fh ? `<div class="fh">⛪ Friedhof ${f}</div>` : '') + (a && a !== anf ? `<div class="anf">🚗 Anfahrt ${esc(a)}</div>` : '');
+    if (a) anf = a; fh = f;
+    return sep + `<div class="grab${e.d ? ' done' : ''}${wait.has(e.id) && (PI || PC) ? ' wait' : ''}" data-id="${esc(e.id)}">
       <button class="ok" aria-label="erledigt">${e.d ? '✔' : ''}</button>
       <div><div class="fg">${esc(e.f || '?')} / ${esc(e.g || '?')}<small>#${esc(e.p || '–')}</small></div><div class="kn">${esc(e.k)}</div>${tagHtml(stags(e.s ?? c.s, e.h ?? c.h))}</div>
       <div class="rt"><span class="so">${esc(e.so)}</span><span class="pr">${seur(e.e)}</span><button class="x" aria-label="löschen">✕</button></div></div>`;
