@@ -338,6 +338,14 @@
   .ahnums b { display: block; font-family: var(--hero); font-size: clamp(15px, 4.4vw, 22px); white-space: nowrap; }
   .ahnums span { font-size: 12px; color: var(--muted); }
   .offen { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .barf { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .barf input { background: rgba(0,0,0,.35); border: 1px solid var(--line); border-radius: 10px; padding: 11px 10px; font-size: 17px; color: var(--text); min-height: 46px; width: 100%; }
+  .barf .seg { display: flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+  .barf .seg button { padding: 0 12px; font-weight: 800; background: transparent; color: var(--muted); border: 0; }
+  .barf .seg button.on { background: var(--gold); color: #2a1600; }
+  .barf .cta, .barf .hint, .barf h3 { grid-column: 1 / -1; margin: 0; }
+  .barl { display: grid; gap: 4px; margin-top: 8px; font-size: 14px; }
+  .barl div { display: flex; gap: 8px; background: var(--panel2); border-radius: 10px; padding: 4px 10px; } .barl div span:last-child { margin-left: auto; color: var(--muted); }
   .offen span { background: rgba(232,40,60,.18); border: 1px solid rgba(232,40,60,.5); border-radius: 999px; padding: 2px 10px; font-size: 14px; }
 
   /* Einstellungen */
@@ -480,6 +488,7 @@
     <section class="tile" id="t-ah" data-a="verein">
       <h2>⚽ AH-Kasse <span class="sp"></span><button class="mini" id="msbtn">Microsoft</button></h2>
       <div id="ah"></div>
+      <div id="bar"></div>
     </section>
 
     <section class="tile" id="t-reise" data-a="reise">
@@ -983,6 +992,7 @@ async function loadAh() {
 }
 let showOpen = false, showAll = false;
 function renderAh(a, err) {
+  if (a && barQ.length) a = barMix(a);
   const linked = !!store.get('mstok', null);
   $('msbtn').textContent = linked ? '✓ Microsoft' : 'Microsoft verbinden';
   let top = '';
@@ -1005,8 +1015,86 @@ function renderAh(a, err) {
     ${showAll && a.mitglieder ? `<div class="hint" style="margin-top:6px">Aktiv: <b>${a.mitglieder.filter(m => m.st === 'Aktiv').length}</b> · Passiv: <b>${a.mitglieder.filter(m => m.st === 'Passiv').length}</b></div>
       <div class="mitgl">${a.mitglieder.map(m => `<div><span>${m.ok ? '✔' : '✘'}</span><span>${esc(m.vn)} ${esc(m.n)}</span><span class="st ${m.st === 'Aktiv' ? 'a' : 'p'}">${esc(m.st)}</span></div>`).join('')}</div>` : ''}
     <div class="hint" style="margin-top:8px;font-size:13px">Excel zuletzt geändert: ${st ? esc(WD[st.getDay()] + ' ' + dmy(st) + ' ' + hm(st)) : '–'}</div>`;
+  renderBar();
   if (anim && area === 'verein') { if (ahAnimDone) $('ah').querySelectorAll('.meter i').forEach(i => i.style.width = i.dataset.w + '%'); else ahCount(); }
 }
+// ---------- Barzahlung: Name + Aktiv/Passiv, Betrag automatisch, Datum intern. Geht verschlüsselt über ntfy an den Pi (wie Schalen) ----------
+const BAR_B = { Aktiv: 60, Passiv: 30 }, BL = 'Apps/Wichtig-Dashboard/bar.json';
+let barQ = store.get('bar.q', []), barSt = store.get('bar.st', 'Aktiv'), barPi = store.get('bar.pi', { log: [], err: [] });
+const mname = m => (m.vn + ' ' + m.n).trim();
+function barMix(a) { // noch nicht vom Pi gebuchte Zahlungen schon mitrechnen
+  a = { ...a, open: a.open.slice(), mitglieder: (a.mitglieder || []).map(m => ({ ...m })) };
+  for (const o of barQ) {
+    const k = a.open.findIndex(x => x.n === o.n && x.vn === o.vn); if (k < 0) continue;
+    const rest = a.open[k].rest - o.b; if (rest > 0) a.open[k] = { ...a.open[k], rest }; else { a.open.splice(k, 1); a.paid++; }
+    a.ein += o.b; a.kasse = Math.round((a.kasse + o.b) * 100) / 100;
+    a.mitglieder.forEach(m => { if (m.n === o.n && m.vn === o.vn && rest <= 0) m.ok = true; });
+  }
+  return a;
+}
+function barFind(t) { const a = store.get('ahCache', null); t = t.trim().toLowerCase(); return a && a.mitglieder && a.mitglieder.find(m => mname(m).toLowerCase() === t); }
+function renderBar() {
+  const a = store.get('ahCache', null); if (!a || !a.mitglieder) { $('bar').innerHTML = ''; return; }
+  const dl = a.mitglieder.map(m => `<option value="${esc(mname(m))}">`).join('');
+  const log = barQ.map(o => ({ ...o, w: 1 })).concat((barPi.log || []).slice(-5).reverse());
+  const fmt = t => { const d = new Date(t); return dmy(d) + ' ' + hm(d); };
+  const prev = $('barN') ? $('barN').value : '';
+  $('bar').innerHTML = `<div class="barf"><h3 style="font-size:16px">💵 Barzahlung eintragen</h3>
+    <input id="barN" list="barDl" placeholder="Name" autocomplete="off" value="${esc(prev)}"><datalist id="barDl">${dl}</datalist>
+    <div class="seg">${['Aktiv', 'Passiv'].map(s => `<button data-st="${s}" class="${barSt === s ? 'on' : ''}">${s}</button>`).join('')}</div>
+    <div class="hint" id="barInfo"></div>
+    <button class="cta" id="barGo">💵 ${BAR_B[barSt]} € bar eintragen</button></div>
+    ${(barPi.err || []).filter(e => !store.get('bar.errOk', []).includes(e.i)).map(e => `<div class="err">Bar ${esc(e.vn + ' ' + e.n)}: ${esc(e.msg)} <button class="mini" data-ok="${esc(e.i)}">OK</button></div>`).join('')}
+    ${log.length ? `<div class="barl">${log.map(o => `<div><span>${o.w ? '☁️' : '✅'}</span><span>${esc(o.vn + ' ' + o.n)} · ${o.b} €</span><span>${esc(fmt(o.t))}</span></div>`).join('')}</div>` : ''}`;
+  barInfo();
+}
+function barInfo() {
+  const m = barFind($('barN').value), i = $('barInfo');
+  if (!$('barN').value.trim()) i.textContent = 'Namen wählen, Betrag kommt automatisch.';
+  else if (!m) i.textContent = '❓ Nicht in der Mitgliederliste';
+  else i.textContent = (m.ok ? '⚠️ Hat 2027 schon bezahlt · ' : '') + 'Excel: ' + m.st + (m.st !== barSt ? ' → wird ' + barSt : '');
+}
+$('bar').addEventListener('input', e => { if (e.target.id !== 'barN') return; const m = barFind(e.target.value);
+  if (m && BAR_B[m.st] && m.st !== barSt) { barSt = m.st; store.set('bar.st', barSt); return renderBar(); } barInfo(); });
+$('bar').addEventListener('click', e => {
+  const s = e.target.closest('[data-st]'), ok = e.target.closest('[data-ok]');
+  if (ok) { store.set('bar.errOk', store.get('bar.errOk', []).concat(ok.dataset.ok).slice(-50)); return renderBar(); }
+  if (s) { barSt = s.dataset.st; store.set('bar.st', barSt); return renderBar(); }
+  if (e.target.id !== 'barGo') return;
+  const m = barFind($('barN').value); if (!m) return toast('Name aus der Liste wählen');
+  const b = e.target;
+  if (m.ok && !b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Schon bezahlt. Trotzdem eintragen?'; return; }
+  if (barQ.some(o => o.n === m.n && o.vn === m.vn)) return toast('Ist schon unterwegs zum Pi');
+  barQ.push({ i: sid(), n: m.n, vn: m.vn, st: barSt, b: BAR_B[barSt], t: new Date().toISOString() }); store.set('bar.q', barQ);
+  $('barN').value = ''; toast('💵 ' + BAR_B[barSt] + ' € von ' + mname(m) + ' eingetragen');
+  renderAh(store.get('ahCache', null)); barSend();
+});
+async function barSend() {
+  if (!barQ.length || barSend.busy) return; barSend.busy = true;
+  try {
+    if (PC) { const r = await fetch('/api/bar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ops: barQ }) }); if (r.ok) barStand(await r.json()); }
+    else if (PI) {
+      const box = store.get('schalen.inbox', ''), sent = store.get('bar.sent', {}), offen = barQ.filter(o => !sent[o.i] || Date.now() - sent[o.i] > 10 * 60e3);
+      if (box && offen.length) {
+        const r = await fetch('https://ntfy.sh/' + box, { method: 'POST', body: 'B1.' + await piEncrypt({ v: 1, ops: offen.slice(0, 10) }) });
+        if (r.ok) { offen.slice(0, 10).forEach(o => sent[o.i] = Date.now()); store.set('bar.sent', sent); }
+      }
+    }
+  } catch { /* kein Netz: bleibt in der Warteschlange */ }
+  barSend.busy = false;
+}
+function barStand(j) { // Pi-Stand: ack = gebucht (Excel), log = letzte Barzahlungen, err = Problem
+  if (!j) return; const done = new Set((j.ack || []).concat((j.err || []).map(e => e.i)));
+  barQ = barQ.filter(o => !done.has(o.i)); store.set('bar.q', barQ);
+  barPi = { log: j.log || [], err: j.err || [] }; store.set('bar.pi', barPi);
+}
+async function loadBar() {
+  if (PC) { const r = await fetch('/api/bar'); if (r.ok) barStand(await r.json()); }
+  else if (PI) { const f = (await piLoad()).files[BL]; if (f) barStand(JSON.parse(f.d)); }
+  else return;
+  renderAh(store.get('ahCache', null)); await barSend();
+}
+addEventListener('online', () => barSend());
 // Zahlen hochzählen + Balken füllen (einmal pro App-Start, wenn der Verein-Reiter sichtbar ist)
 let ahAnimDone = false, ahT0 = 0;
 function ahCount() {
@@ -1648,6 +1736,7 @@ async function loadAll() {
     run(loadFristenOD, () => {}),
     run(loadReiseOD, () => {}),
     run(loadSchalen, e => schalenInfo('Pi: ' + e)),
+    run(loadBar, () => {}),
     run(loadArbeit, e => { if (!store.get('arbeit')) $('arbeit').innerHTML = `<div class="err">${esc(e)}</div>`; }),
   ]);
   renderReise(); renderAudi(); renderMuell();
