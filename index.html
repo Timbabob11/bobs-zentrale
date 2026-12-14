@@ -622,7 +622,7 @@ if (PI) {
 const WEBMAIL = { gmail: 'https://mail.google.com/mail/u/0/#inbox', webde: 'https://web.de/', telekom: 'https://email.t-online.de/' };
 async function piMails() {
   const d = await piLoad(), f = d.files['Apps/Wichtig-Dashboard/mails.json'];
-  const mails = f ? JSON.parse(f.d).konten.flatMap(k => (k.mails || []).map(m => ({ id: k.id + ':' + m.zeit + ':' + m.betreff, from: m.von || m.adresse, subject: m.betreff, snippet: k.name, time: m.zeit, unread: !!m.ungelesen, imp: !!(m.vip || m.persoenlich || m.paypal || !m.massen), link: WEBMAIL[k.id] || '' }))).sort((a, b) => b.time - a.time) : [];
+  const mails = f ? JSON.parse(f.d).konten.flatMap(k => (k.mails || []).map(m => ({ id: k.id + ':' + m.zeit + ':' + m.betreff, from: m.von || m.adresse, subject: m.betreff, snippet: k.name, time: m.zeit, mid: m.mid || '', unread: !!m.ungelesen, imp: !!(m.vip || m.persoenlich || m.paypal || !m.massen), link: WEBMAIL[k.id] || '' }))).sort((a, b) => b.time - a.time) : [];
   store.set('mailCache', mails); renderMail(mails);
 }
 if (PC) {
@@ -815,7 +815,9 @@ async function gget(url) {
 
 // Mails
 let doneMails = store.get('doneMails', {});
-let showLow = false;
+// Antippen: Handy → FairEmail (diese Mail per Message-ID, sonst Posteingang), PC → neues Outlook
+const ANDROID = /Android/i.test(navigator.userAgent);
+const mailHref = m => ANDROID ? 'intent:' + encodeURIComponent((m.mid || '0').replace(/^<|>$/g, '')) + '#Intent;scheme=mid;package=eu.faircode.email;end' : 'ms-outlook:';
 function important(m) {
   if (m.imp != null) return m.imp;
   const hay = (m.from + ' ' + m.subject).toLowerCase();
@@ -843,16 +845,14 @@ function renderMail(mails, err) {
   if (err) { $('mail').innerHTML = `<div class="err">${esc(err)}</div>`; return; }
   if (!mails) return;
   const open = mails.filter(m => !doneMails[m.id]);
-  const imp = open.filter(important), low = open.filter(m => !important(m));
+  const imp = open.filter(important);
   $('mailN').textContent = imp.length; $('mailN').classList.toggle('zero', !imp.length);
-  const row = (m, lo) => `<div class="item${lo ? ' low' : ''}"><a class="body" href="${m.link ? esc(safeUrl(m.link)) : 'https://mail.google.com/mail/u/0/#inbox/' + esc(m.id)}" target="_blank" rel="noopener">
+  const row = m => `<div class="item"><a class="body" href="${esc(mailHref(m))}">
       <div class="top"><span class="who">${m.unread ? '● ' : ''}${esc(m.from)}</span><span class="when">${esc(ago(m.time))}</span></div>
       <div class="text"><b>${esc(m.subject)}</b> – ${esc(m.snippet)}</div></a><button class="ok" data-id="${esc(m.id)}" aria-label="Erledigt">✓</button></div>`;
-  $('mail').innerHTML = (imp.length ? imp.map(m => row(m, false)).join('') : '<div class="empty">Nichts Wichtiges. 👍</div>') +
-    (low.length ? `<button class="more" id="lowbtn">${showLow ? 'Unwichtige ausblenden' : low.length + ' unwichtige anzeigen'}</button>` + (showLow ? low.map(m => row(m, true)).join('') : '') : '');
+  $('mail').innerHTML = imp.length ? imp.map(row).join('') : '<div class="empty">Nichts Wichtiges. 👍</div>';
 }
 $('mail').onclick = e => {
-  if (e.target.id === 'lowbtn') { showLow = !showLow; renderMail(store.get('mailCache', [])); return; }
   const b = e.target.closest('.ok'); if (!b) return;
   doneMails[b.dataset.id] = Date.now();
   for (const [k, t] of Object.entries(doneMails)) if (Date.now() - t > 14 * 864e5) delete doneMails[k];
