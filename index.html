@@ -1362,13 +1362,18 @@ function renderAussen(z) {
   const t = Math.round(a.temp), h = new Date().getHours(), code = HM_WX[a.text] ?? (store.get('wetter', null)?.now?.code ?? 3);
   $('aussenT').innerHTML = `${wxSvg(code, 40, h < 7 || h >= 18)}<span><span class="at ${t <= 3 ? 'kalt' : t >= 22 ? 'warm' : 'mild'}">${t}°</span><small>außen</small></span>`;
 }
+// offen-Dauer: "seit 25 Min", "seit 2 Std 10 Min", ab 1 Tag "seit Mo 05:58"
+function seitText(t) {
+  const m = Math.max(0, Math.round((Date.now() - t) / 60e3)), d = new Date(t);
+  return m < 60 ? `seit ${m} Min` : m < 1440 ? `seit ${Math.floor(m / 60)} Std${m % 60 ? ' ' + m % 60 + ' Min' : ''}` : `seit ${WD[d.getDay()]} ${hm(d)}`;
+}
 function renderZuhause(z) {
   if (!z) return;
   const alt = Date.now() - z.stand > 30 * 60e3, st = new Date(z.stand);
   let h = z.offen ? `<span class="cd2">${z.offen} ${z.offen === 1 ? 'Fenster/Tür offen' : 'Fenster/Türen offen'}</span>` : '<span class="cd2" style="background:var(--ok);color:#03210f">Alles zu ✔</span>';
   renderAussen(z);
   h += z.raeume.map(r => `<div class="tonne" style="justify-content:space-between"><div><b class="znm">${esc(r.raum)}${hausIcon(r.raum)}</b>${r.fenster && r.fenster !== 'CLOSED' ? ` <small>${FENSTER[r.fenster] || ''}</small>` : ''}<div class="hint">Soll ${r.soll != null ? r.soll.toFixed(1).replace('.', ',') + '°' : '–'}${r.feuchte != null ? ' · 💧 ' + r.feuchte + '%' : ''}</div></div><span class="big">${r.ist != null ? r.ist.toFixed(1).replace('.', ',') + '°' : '–'}</span></div>`).join('');
-  if (z.kontakte.length) h += '<div class="hint" style="margin-top:10px">Fenster &amp; Türen:</div>' + z.kontakte.map(k => `<div class="tonne ${k.zustand !== 'CLOSED' ? 'morgen' : ''}" style="justify-content:space-between"><div><b class="znm">${esc(k.name)}${hausIcon(k.name, k.zustand)}</b><div class="hint">${esc(k.raum)}</div></div><span>${FENSTER[k.zustand] || esc(k.zustand)}${k.batterie ? ' 🪫' : ''}</span></div>`).join('');
+  if (z.kontakte.length) h += '<div class="hint" style="margin-top:10px">Fenster &amp; Türen:</div>' + z.kontakte.map(k => `<div class="tonne ${k.zustand !== 'CLOSED' ? 'morgen' : ''}" style="justify-content:space-between"><div><b class="znm">${esc(k.name)}${hausIcon(k.name, k.zustand)}</b><div class="hint">${esc(k.raum)}</div></div><span style="text-align:right">${FENSTER[k.zustand] || esc(k.zustand)}${k.batterie ? ' 🪫' : ''}${k.seit && k.zustand !== 'CLOSED' ? `<div class="hint">${seitText(k.seit)}</div>` : ''}</span></div>`).join('');
   h += `<div class="hint" style="margin-top:8px">${alt ? '⚠ ' : ''}Stand ${WD[st.getDay()]} ${hm(st)}${alt && !zuhErr ? ' (Pi aus?)' : ''}</div>`;
   if (zuhErr) h += zuhErr === 'login' ? '<div class="err" style="margin-top:8px">Nicht neu geladen: Microsoft-Anmeldung abgelaufen. Der Pi läuft.</div><button class="cta mslog">🔑 Microsoft neu anmelden</button>'
     : `<div class="err" style="margin-top:8px">Nicht neu geladen: ${esc(zuhErr)}</div>`;
