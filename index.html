@@ -210,7 +210,7 @@
   .tabs { display: flex; gap: 6px; margin-bottom: 10px; }
   .tabs button { flex: 1; background: var(--panel2); border: 2px solid var(--line); border-radius: 999px; padding: 6px; font-size: 14px; min-height: 40px; }
   .tabs button.on { border-color: var(--gold); color: var(--gold); }
-  body.nokey .tmdbf { display: none; }
+  body.nokey .tmdbf, body.nokey .keyf { display: none; } .nokeyonly { display: none; } body.nokey .nokeyonly { display: block; }
   .flist { display: grid; gap: 8px; max-height: 760px; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-right: 2px; }
   .film { display: flex; gap: 12px; align-items: center; background: var(--panel2); border-radius: 14px; padding: 8px 10px; }
   .film img, .film .np { width: 56px; height: 84px; flex: none; border-radius: 8px; object-fit: cover; background: rgba(0,0,0,.35); display: grid; place-items: center; }
@@ -520,10 +520,11 @@
   <form method="dialog" id="setform">
     <h3>Einstellungen</h3>
     <div class="hint">Alles bleibt nur hier auf deinem Handy gespeichert.</div>
-    <label for="sGid">Google Client-ID</label>
-    <input id="sGid" placeholder="…apps.googleusercontent.com" autocomplete="off">
-    <label for="sMs">Microsoft Client-ID (für die AH-Kasse)</label>
-    <input id="sMs" placeholder="z. B. 1234abcd-…" autocomplete="off">
+    <div class="hint nokeyonly">Google und Microsoft: keine Anmeldung nötig, Mails, Termine und AH-Kasse kommen direkt vom Pi.</div>
+    <label for="sGid" class="keyf">Google Client-ID</label>
+    <input id="sGid" class="keyf" placeholder="…apps.googleusercontent.com" autocomplete="off">
+    <label for="sMs" class="keyf">Microsoft Client-ID (für die AH-Kasse)</label>
+    <input id="sMs" class="keyf" placeholder="z. B. 1234abcd-…" autocomplete="off">
     <label for="sTmdb" class="tmdbf">TMDB-Schlüssel (API Key oder Lesezugriffs-Token)</label>
     <input id="sTmdb" class="tmdbf" autocomplete="off">
     <label for="sVip">Wichtige Namen (mit Komma)</label>
@@ -536,8 +537,8 @@
     <div class="row">
       <button class="cta" value="save" id="sSave">Speichern</button>
       <button class="hbtn" value="cancel">Abbrechen</button>
-      <button class="hbtn" value="logout" id="sOut">Google abmelden</button>
-      <button class="hbtn" value="mslogout">Microsoft abmelden</button>
+      <button class="hbtn keyf" value="logout" id="sOut">Google abmelden</button>
+      <button class="hbtn keyf" value="mslogout">Microsoft abmelden</button>
     </div>
   </form>
 </dialog>
