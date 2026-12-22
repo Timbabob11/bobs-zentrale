@@ -327,7 +327,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   <nav class="areas" id="areas" aria-label="Bereiche"><div class="marke"><img src="zeichen.webp" alt="" width="128" height="128">Bob&#39;s Assistent</div><i class="pille"></i>
     <button data-a="heute"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-heute"/></svg>Heute</button>
     <button data-a="arbeit"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-arbeit"/></svg>Arbeit</button>
-    <button data-a="verein"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-verein"/></svg>Club</button>
+    <button data-a="verein"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-verein"/></svg>Fussi</button>
     <button data-a="reise"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-reise"/></svg>Unterwegs</button>
     <button data-a="zuhause"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-zuhause"/></svg>Zuhause</button>
     <button data-a="frei"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-frei"/></svg>Kino</button>
@@ -441,7 +441,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
 <dialog id="dlg">
   <form method="dialog" id="setform">
     <h3>Einstellungen</h3>
-    <div class="hint">Alles bleibt nur hier auf deinem Handy gespeichert.</div>
+    <div class="hint">Einträge werden zwischen Handy und PC abgeglichen.</div>
     <div class="hint nokeyonly">Google und Microsoft: keine Anmeldung nötig, Mails, Termine und AH-Kasse kommen direkt vom Pi.</div>
     <label for="sGid" class="keyf">Google Client-ID</label>
     <input id="sGid" class="keyf" placeholder="…apps.googleusercontent.com" autocomplete="off">
@@ -475,6 +475,7 @@ const store = {
   set(k, v) { try { localStorage.setItem('wi.' + k, JSON.stringify(v)); } catch {} },
   del(k) { try { localStorage.removeItem('wi.' + k); } catch {} },
 };
+let ab = store.get('ab', {}); // Abgleich Handy ↔ PC, siehe unten
 function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const pad = n => String(n).padStart(2, '0');
@@ -518,12 +519,12 @@ async function piHol() {
   if (piCache && Date.now() - piCache.t < 20e3) return piCache.d;
   // direkt die Rohdatei holen (kein API-Limit); ?t= holt jede Minute frisch
   const raw = (f, q) => fetch(`https://gist.githubusercontent.com/Timbabob11/${store.get('pi').g}/raw/${f}?${q}`, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('Pi-Paket: Fehler ' + r.status); return r.text(); });
-  const d = await piDecrypt(await raw('daten.enc', 't=' + Math.floor(Date.now() / 60e3)));
+  const d = await piDecrypt(await raw('daten.enc', 't=' + (piHol.neu ? Date.now() : Math.floor(Date.now() / 60e3))));
   if (d.ph && d.ph !== piPoster.key) {
     const p = await piDecrypt(await raw('poster.enc', 'ph=' + d.ph)); Object.values(piPoster.urls || {}).forEach(u => URL.revokeObjectURL(u));
     piPoster = { key: d.ph, urls: Object.fromEntries(Object.entries(p).map(([n, b]) => [n, URL.createObjectURL(new Blob([b64bytes(b)], { type: 'image/jpeg' }))])) };
   }
-  piCache = { t: Date.now(), d }; return d;
+  piHol.neu = false; piCache = { t: Date.now(), d }; return d;
 }
 if (PI) {
   cfg.ms = cfg.ms || 'pi'; cfg.gid = cfg.gid || 'pi';
@@ -545,9 +546,13 @@ if (PI) {
 }
 const WEBMAIL = { gmail: 'https://mail.google.com/mail/u/0/#inbox', webde: 'https://web.de/', telekom: 'https://email.t-online.de/' };
 async function piMails() {
-  const d = await piLoad(), f = d.files['Apps/Wichtig-Dashboard/mails.json'];
-  const mails = f ? JSON.parse(f.d).konten.flatMap(k => (k.mails || []).map(m => ({ id: k.id + ':' + m.zeit + ':' + m.betreff, from: m.von || m.adresse, subject: m.betreff, snippet: k.name, time: m.zeit, mid: m.mid || '', unread: !!m.ungelesen, imp: !!(m.vip || m.persoenlich || m.paypal || !m.massen), link: WEBMAIL[k.id] || '' }))).sort((a, b) => b.time - a.time) : [];
+  const f = (await piLoad()).files['Apps/Wichtig-Dashboard/mails.json'];
+  const mails = f ? mailListe(JSON.parse(f.d)) : [];
   store.set('mailCache', mails); renderMail(mails);
+}
+// gleiche Liste auf Handy und PC
+function mailListe(j) {
+  return j.konten.flatMap(k => (k.mails || []).map(m => ({ id: k.id + ':' + m.zeit + ':' + m.betreff, from: m.von || m.adresse, subject: m.betreff, snippet: k.name, time: m.zeit, mid: m.mid || '', unread: !!m.ungelesen, imp: !!(m.vip || m.persoenlich || m.paypal || !m.massen), link: WEBMAIL[k.id] || '' }))).sort((a, b) => b.time - a.time);
 }
 if (PC) {
   cfg.ms = cfg.ms || 'pc'; cfg.gid = cfg.gid || 'pc';
@@ -584,13 +589,14 @@ $('dlg').addEventListener('close', () => {
   const v = $('dlg').returnValue;
   if (v === 'save') {
     cfg.gid = $('sGid').value.trim(); cfg.ms = $('sMs').value.trim(); cfg.tmdb = $('sTmdb').value.trim();
-    cfg.vip = $('sVip').value.split(',').map(s => s.trim()).filter(Boolean);
+    const vip = $('sVip').value.split(',').map(s => s.trim()).filter(Boolean);
+    if (vip.join() !== cfg.vip.join()) { cfg.vip = vip; abSet('vip', vip); }
     store.set('cfg', cfg); toast('Gespeichert'); loadAll();
   } else if (v === 'logout') { store.del('gtok'); store.del('mailCache'); store.del('kalCache'); renderGoogleBtn(); renderMail(null); renderKal(null); toast('Google abgemeldet'); }
   else if (v === 'mslogout') { store.del('mstok'); store.del('ahCache'); renderAh(null); toast('Microsoft abgemeldet'); }
 });
 
-// ---------- Fristen (bleiben auf dem Handy) ----------
+// ---------- Fristen (Abgleich Handy ↔ PC) ----------
 // Start-Fristen kommen nicht aus dem Code (die Seite ist öffentlich), sondern einmalig über den persönlichen Einrichtungs-Link (#f=…)
 const FRISTEN_START = [];
 const fromB64 = v => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(v).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
@@ -626,13 +632,13 @@ $('fristen').onclick = e => {
   const i = +b.dataset.i; const old = fristen[i];
   fristen = fristen.filter((_, k) => k !== i); store.set('fristen', fristen);
   const del = store.get('fristen.del', []); del.push(old.datum + '|' + old.titel); store.set('fristen.del', del.slice(-200));
-  renderFristen(); toast('„' + old.titel + '“ gelöscht');
+  abSet('fr:' + old.datum + '|' + old.titel, null); renderFristen(); toast('„' + old.titel + '“ gelöscht');
 };
 $('addbtn').onclick = () => { $('addf').classList.toggle('on'); if ($('addf').classList.contains('on')) $('fd').value = localIso(new Date()); };
 $('addf').onsubmit = e => {
   e.preventDefault();
-  fristen.push({ datum: $('fd').value, titel: $('ft').value.trim(), info: $('fi').value.trim() || undefined });
-  store.set('fristen', fristen); $('ft').value = $('fi').value = ''; $('addf').classList.remove('on'); renderFristen(); toast('Frist gespeichert');
+  const f = { datum: $('fd').value, titel: $('ft').value.trim(), info: $('fi').value.trim() || undefined };
+  abSet('fr:' + f.datum + '|' + f.titel, f, true); $('ft').value = $('fi').value = ''; $('addf').classList.remove('on'); renderFristen(); toast('Frist gespeichert');
 };
 
 // ---------- Wetter (Open-Meteo, ohne Schlüssel) ----------
@@ -739,6 +745,7 @@ async function gget(url) {
 
 // Mails
 let doneMails = store.get('doneMails', {});
+const mailKey = m => m.time + '|' + String(m.subject || '').slice(0, 60); // auf Handy und PC gleich, die id nicht
 // Antippen: Handy → FairEmail (diese Mail per Message-ID, sonst Posteingang), PC → neues Outlook
 const ANDROID = /Android/i.test(navigator.userAgent);
 const mailHref = m => ANDROID ? 'intent:' + encodeURIComponent((m.mid || '0').replace(/^<|>$/g, '')) + '#Intent;scheme=mid;package=eu.faircode.email;end' : 'ms-outlook:';
@@ -752,7 +759,8 @@ function important(m) {
 async function loadMail() {
   if (PI) return piMails();
   if (PC) { const d = await pcLoad(); renderWa(d.wa || []);
-    const mails = (d.mail || []).map(m => ({ id: m.id, from: m.fromName || m.fromAddr, subject: m.subject, snippet: m.account || '', time: m.time, unread: false, imp: !!m.important, link: m.link }));
+    const r = await fetch('/api/mails', { cache: 'no-store' }).catch(() => null);
+    const mails = r?.ok ? mailListe(await r.json()) : (d.mail || []).map(m => ({ id: m.id, from: m.fromName || m.fromAddr, subject: m.subject, snippet: m.account || '', time: m.time, unread: false, imp: !!m.important, link: m.link }));
     store.set('mailCache', mails); renderMail(mails); return; }
   const list = await gget('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=30&q=' + encodeURIComponent('in:inbox newer_than:7d -category:promotions -category:social'));
   const ids = (list.messages || []).map(m => m.id);
@@ -768,19 +776,20 @@ function renderMail(mails, err) {
   if (err === 'login' || (!mails && !gToken())) { $('mail').innerHTML = googleHint(); $('mailN').textContent = '–'; return; }
   if (err) { $('mail').innerHTML = `<div class="err">${esc(err)}</div>`; return; }
   if (!mails) return;
-  const open = mails.filter(m => !doneMails[m.id]);
+  if (PC || PI) mails.forEach(m => { if (doneMails[m.id] && !ab['dm:' + mailKey(m)]) abSet('dm:' + mailKey(m), 1); }); // früher Abgehaktes übernehmen
+  const open = mails.filter(m => !doneMails[m.id] && !doneMails[mailKey(m)]);
   const imp = open.filter(important);
   $('mailN').textContent = imp.length; $('mailN').classList.toggle('zero', !imp.length);
   const row = m => `<div class="item"><a class="body" href="${esc(mailHref(m))}">
       <div class="top"><span class="who">${m.unread ? '<span class="neu" role="img" aria-label="ungelesen"></span>' : ''}${esc(m.from)}</span><span class="when">${esc(ago(m.time))}</span></div>
-      <div class="text"><b>${esc(m.subject)}</b> – ${esc(m.snippet)}</div></a><button class="ok" data-id="${esc(m.id)}" aria-label="Erledigt">${ic('ok')}</button></div>`;
+      <div class="text"><b>${esc(m.subject)}</b> – ${esc(m.snippet)}</div></a><button class="ok" data-id="${esc(mailKey(m))}" aria-label="Erledigt">${ic('ok')}</button></div>`;
   $('mail').innerHTML = imp.length ? imp.map(row).join('') : '<div class="empty">Nichts Wichtiges.</div>';
 }
 $('mail').onclick = e => {
   const b = e.target.closest('.ok'); if (!b) return;
-  doneMails[b.dataset.id] = Date.now();
+  abSet('dm:' + b.dataset.id, 1, true);
   for (const [k, t] of Object.entries(doneMails)) if (Date.now() - t > 14 * 864e5) delete doneMails[k];
-  store.set('doneMails', doneMails); renderMail(store.get('mailCache', [])); toast('Erledigt');
+  store.set('doneMails', doneMails); toast('Erledigt');
 };
 
 // Kalender
@@ -981,7 +990,7 @@ $('bar').addEventListener('input', e => { if (e.target.id !== 'barN') return; co
   if (m && BAR_B[m.st] && m.st !== barSt) { barSt = m.st; store.set('bar.st', barSt); return renderBar(); } barInfo(); });
 $('bar').addEventListener('click', e => {
   const s = e.target.closest('[data-st]'), ok = e.target.closest('[data-ok]');
-  if (ok) { store.set('bar.errOk', store.get('bar.errOk', []).concat(ok.dataset.ok).slice(-50)); return renderBar(); }
+  if (ok) { return abSet('be:' + ok.dataset.ok, 1, true); }
   if (s) { barSt = s.dataset.st; store.set('bar.st', barSt); return renderBar(); }
   if (e.target.id !== 'barGo') return;
   const m = barFind($('barN').value); if (!m) return toast('Name aus der Liste wählen');
@@ -1126,7 +1135,7 @@ const KT = 'www.kicktipp.de/schampionslig-2627/tippabgabe';
 if (/Android/i.test(navigator.userAgent)) $('ktBtn').href = 'intent://' + KT + '#Intent;scheme=https;action=android.intent.action.VIEW;package=de.kicktipp.mbookmark;S.browser_fallback_url=' + encodeURIComponent('https://' + KT) + ';end';
 function m2s(m) { const t = m.tore; const a = m.heim ? t.pointsTeam1 : t.pointsTeam2, b = m.heim ? t.pointsTeam2 : t.pointsTeam1; return `${a > b ? 'Sieg' : a < b ? 'Niederlage' : 'Remis'} ${m.heim ? 'vs.' : '@'} ${esc(m.geg)} <b>${t.pointsTeam1}:${t.pointsTeam2}</b>`; }
 
-// ---------- Reise (Daten nur per Einrichtungs-Link, Haken bleiben auf dem Handy) ----------
+// ---------- Reise (Daten nur per Einrichtungs-Link, Haken im Abgleich Handy ↔ PC) ----------
 function renderReise() {
   const r = store.get('reise', null), done = store.get('reise.done', {}), extra = store.get('reise.extra', []);
   if (!r) { $('reise').innerHTML = '<div class="hint">Noch keine Reise hinterlegt. Sie kommt über deinen persönlichen Einrichtungs-Link.</div>'; return; }
@@ -1143,19 +1152,21 @@ function renderReise() {
       return `<label class="chk ${done[t.k] ? 'done' : ''} ${late ? 'late' : ''}"><input type="checkbox" data-k="${esc(t.k)}" ${done[t.k] ? 'checked' : ''}><span>${esc(t.t)}${t.d ? `<small>bis ${dmy(new Date(t.d + 'T00:00:00'))}</small>` : ''}</span></label>`;
     }).join('');
 }
-$('reise').onchange = e => { const k = e.target.dataset.k; if (!k) return; const d = store.get('reise.done', {}); d[k] = e.target.checked; store.set('reise.done', d); renderReise(); };
+$('reise').onchange = e => { const k = e.target.dataset.k; if (!k) return; abSet('rd:' + k, e.target.checked, true); };
 $('reiseAdd').onclick = () => $('reiseForm').classList.toggle('on');
-$('rSave').onclick = () => { const t = $('rT').value.trim(); if (!t) return; const x = store.get('reise.extra', []); x.push({ t, d: $('rD').value || undefined, k: 'u' + Date.now() }); store.set('reise.extra', x); $('rT').value = $('rD').value = ''; $('reiseForm').classList.remove('on'); renderReise(); };
+$('rSave').onclick = () => { const t = $('rT').value.trim(); if (!t) return; const x = { t, d: $('rD').value || undefined, k: 'u' + Date.now() }; abSet('rx:' + x.k, x, true); $('rT').value = $('rD').value = ''; $('reiseForm').classList.remove('on'); renderReise(); };
 
 // ---------- Audi A6 Avant C9: nur km-Stand (Audi-Abruf geht zurzeit nicht) ----------
 function renderAudi() {
   let log = store.get('audi.km', []); const c = store.get('audiCfg', null);
   if (c && !log.length && Array.isArray(c.log)) { log = c.log; store.set('audi.km', log); }
   const last = log[log.length - 1], d = last ? new Date(last.d + 'T00:00:00') : null;
+  const tipp = $('kmIn')?.value || '';
   $('audi').innerHTML = `<div class="carpic"><img src="audi.webp" alt="Schwarzer Audi A6 Avant C9"></div>
     <div class="kmbox"><div class="hint">km-Stand</div><div class="kmv">${last ? last.km.toLocaleString('de-DE') + '<small>km</small>' : '–'}</div>${d ? `<div class="hint">Stand ${WD[d.getDay()]}, ${dmy(d)}${d.getFullYear()}</div>` : '<div class="hint">Noch nichts eingetragen</div>'}</div>
     <div class="row2"><input type="number" inputmode="numeric" id="kmIn" placeholder="Neuer km-Stand" aria-label="km-Stand"><button class="cta" type="button" id="kmSave">Speichern</button></div>`;
-  $('kmSave').onclick = () => { const v = parseInt($('kmIn').value, 10); if (!(v > 0)) return; const l = store.get('audi.km', []).filter(x => x.d !== localIso(new Date())); l.push({ d: localIso(new Date()), km: v }); store.set('audi.km', l.slice(-50)); toast('km-Stand gespeichert'); renderAudi(); };
+  $('kmIn').value = tipp;
+  $('kmSave').onclick = () => { const v = parseInt($('kmIn').value, 10); if (!(v > 0)) return; $('kmIn').value = ''; abSet('km:' + localIso(new Date()), v, true); toast('km-Stand gespeichert'); };
 }
 
 // ---------- Arbeitswetter (Open-Meteo) ----------
@@ -1255,7 +1266,7 @@ function renderZuhause(z) {
   $('zuhause').innerHTML = h;
 }
 
-// ---------- Müllabfuhr (Termine nur auf dem Handy) ----------
+// ---------- Müllabfuhr (Abgleich Handy ↔ PC) ----------
 const TONNE = [[/rest/i, 'tonne', 'Restmüll'], [/bio/i, 'bio', 'Biotonne'], [/papier|blau/i, 'papier', 'Papier'], [/gelb|wertstoff|verpack/i, 'sack', 'Gelber Sack'], [/problem|schad|gift/i, 'gift', 'Problemmüll']];
 const tonne = t => (TONNE.find(x => x[0].test(t)) || [0, 'tonne', t]);
 function renderMuell() {
@@ -1270,6 +1281,7 @@ function renderMuell() {
   }).join('');
 }
 function addMuell(items) { const cur = store.get('muell', []); const key = m => m.d + '|' + m.t; const have = new Set(cur.map(key)); const all = cur.concat(items.filter(m => !have.has(key(m)))); store.set('muell', all.filter(m => m.d >= localIso(new Date(Date.now() - 864e5))).slice(-400)); renderMuell(); }
+function muellNeu(items) { addMuell(items); items.forEach(m => abSet('mu:' + m.d + '|' + m.t, 1)); }
 // Fristen vom PC-Dashboard (OneDrive Apps/Wichtig-Dashboard/fristen.json) dazunehmen; am Handy gelöschte bleiben weg
 async function loadFristenOD() {
   if (!cfg.ms) return;
@@ -1294,16 +1306,22 @@ async function loadReiseOD() {
 }
 // Abfuhrkalender vom PC (OneDrive Apps/Wichtig-Dashboard/muell.json), einmal pro Tag
 async function loadMuellOD() {
-  if (!cfg.ms || store.get('muell.od', '') === localIso(new Date())) return;
+  if (!cfg.ms || (store.get('muell.od', '') === localIso(new Date()) && store.get('ab.mu', 0))) return;
   const tok = await msToken();
   const r = await fetch(BAFF_DIR + '/muell.json', { headers: { Authorization: 'Bearer ' + tok } });
   if (!r.ok) return;
   const j = await (await fetch((await r.json())['@microsoft.graph.downloadUrl'])).json();
-  if (Array.isArray(j.termine)) { addMuell(j.termine); store.set('muell.od', localIso(new Date())); }
+  if (Array.isArray(j.termine)) {
+    if (!store.get('ab.mu', 0)) { // einmalig: von Hand eingetragene Termine in den Abgleich nehmen
+      const od = new Set(j.termine.map(m => m.d + '|' + m.t));
+      store.get('muell', []).forEach(m => { const k = 'mu:' + m.d + '|' + m.t; if (!od.has(k.slice(3)) && !ab[k]) { ab[k] = [1, 1]; abOffen.add(k); } });
+      store.set('ab', ab); store.set('ab.mu', 1); abSend();
+    }
+    addMuell(j.termine); store.set('muell.od', localIso(new Date())); }
 }
 $('muellAdd').onclick = () => $('muellForm').classList.toggle('on');
-$('mSave').onclick = () => { if (!$('mD').value) return; addMuell([{ d: $('mD').value, t: $('mT').value }]); toast('Abfuhr gespeichert'); };
-$('mClear').onclick = () => { store.set('muell', []); renderMuell(); toast('Abfuhrtermine gelöscht'); };
+$('mSave').onclick = () => { if (!$('mD').value) return; muellNeu([{ d: $('mD').value, t: $('mT').value }]); toast('Abfuhr gespeichert'); };
+$('mClear').onclick = () => { store.get('muell', []).forEach(m => abSet('mu:' + m.d + '|' + m.t, null)); store.set('muell', []); renderMuell(); toast('Abfuhrtermine gelöscht'); };
 $('mIcs').onchange = async () => {
   const f = $('mIcs').files[0]; if (!f) return;
   const txt = (await f.text()).replace(/\r?\n[ \t]/g, '');
@@ -1313,7 +1331,7 @@ $('mIcs').onchange = async () => {
     if (dm) out.push({ d: dm[1] + '-' + dm[2] + '-' + dm[3], t: (sm ? sm[1] : 'Abfuhr').replace(/\\,/g, ',').replace(/\\n/g, ' ').trim() });
   }
   if (!out.length) { toast('Keine Termine in der Datei gefunden'); return; }
-  addMuell(out); $('muellForm').classList.remove('on'); toast(out.length + ' Abfuhrtermine geladen');
+  muellNeu(out); $('muellForm').classList.remove('on'); toast(out.length + ' Abfuhrtermine geladen');
 };
 
 // Startsound ist entfernt: früher gespeicherte Tondatei und Einstellung einmalig aufräumen
@@ -1371,6 +1389,7 @@ function renderBaff(d) {
 }
 async function loadFilme() {
   if (filmTab === 'baff') return loadBaff();
+  if (PC) { const r = await fetch('/api/kino', { cache: 'no-store' }); if (!r.ok) throw new Error('Kino-Liste vom Pi: Fehler ' + r.status); const out = (await r.json())[filmTab] || []; store.set('film.' + filmTab, out); renderFilme(out); return; }
   if (PI) { const out = ((await piLoad()).kino || {})[filmTab] || []; store.set('film.' + filmTab, out); renderFilme(out); return; }
   if (!PC && !cfg.tmdb) { $('film').innerHTML = '<div class="hint">Noch nicht eingerichtet: TMDB-Schlüssel unter Einstellungen eintragen.</div>'; return; }
   const d = await tmdb('movie/' + filmTab, { region: 'DE' });
@@ -1393,7 +1412,7 @@ function renderFilme(list) {
       <div class="fb"><a class="ft" href="https://www.themoviedb.org/movie/${+f.id}?language=de-DE" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${esc(f.title)}</a>
       <div class="fd">${f.date ? esc(dmy(new Date(f.date + 'T12:00:00')) + f.date.slice(0, 4)) : ''}${f.vote ? ' · ' + esc(String(r1(f.vote)).replace('.', ',')) + ' / 10' : ''}</div>
       <div class="fo">${esc(f.over)}</div>
-      ${f.trl ? `<a class="trl" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${encodeURIComponent(f.trl)}">Trailer${f.trlEn ? ' (engl.)' : ' (dt.)'}</a>` : ''}</div></div>`).join('')
+      ${f.trl ? `<a class="trl" target="_blank" rel="noopener" href="https://www.youtube.com/watch?v=${encodeURIComponent(f.trl)}">Trailer${f.trlEn ? ' (engl.)' : ' (dt.)'}</a>` : `<a class="trl" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${encodeURIComponent(f.title + ' Trailer deutsch')}">Trailer suchen</a>`}</div></div>`).join('')
     : '<div class="empty">Keine Filme gefunden.</div>';
 }
 $('film').addEventListener('click', e => { if (e.target.matches('.film img')) e.target.classList.toggle('farbig'); }); // Plakat antippen: Farbe
@@ -1468,9 +1487,10 @@ function schalenOp(o) {
   sliste = applyOp(sliste, o); store.set('schalen.liste', sliste); renderSchalen(); schalenSend();
 }
 // API: kompaktes JSON → verschlüsselt → ntfy-Postfach des Pi (Adresse steht verschlüsselt im Pi-Paket)
-async function piEncrypt(obj) {
+async function piEncrypt(obj) { return piEncryptRoh(new TextEncoder().encode(JSON.stringify(obj))); }
+async function piEncryptRoh(bytes) {
   const key = await crypto.subtle.importKey('raw', b64bytes(store.get('pi').k), 'AES-GCM', false, ['encrypt']), iv = crypto.getRandomValues(new Uint8Array(12));
-  const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(obj))));
+  const c = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, bytes));
   const all = new Uint8Array(12 + c.length); all.set(iv); all.set(c, 12);
   let b = ''; all.forEach(x => b += String.fromCharCode(x)); return btoa(b);
 }
@@ -1510,6 +1530,8 @@ function schalenStand(j) {
   {
     const ack = new Set(j.ack || []);
     if (j.inbox) store.set('schalen.inbox', j.inbox);
+    if (j.stand && j.stand < store.get('schalen.pi', 0)) j = { ...j, liste: store.get('schalen.basis', j.liste), stand: store.get('schalen.pi', 0) }; // Paket ist älter als die letzte Live-Meldung
+    store.set('schalen.basis', j.liste || []);
     squeue = squeue.filter(o => !ack.has(o.i)); store.set('schalen.q', squeue);
     const sent = store.get('schalen.sent', {}); Object.keys(sent).forEach(i => { if (ack.has(i)) delete sent[i]; }); store.set('schalen.sent', sent);
     sliste = squeue.reduce(applyOp, j.liste || []); store.set('schalen.liste', sliste); store.set('schalen.pi', j.stand || Date.now());
@@ -1560,6 +1582,123 @@ $('t-tour').onclick = e => {
 addEventListener('online', () => schalenSend());
 if (PI || PC) $('sXlBtn').style.display = 'none'; // Kundenliste kommt automatisch vom Pi
 
+// ---------- Abgleich Handy ↔ PC ----------
+// Jeder Eintrag ist Schlüssel → [Zeitpunkt, Wert] (Wert null = gelöscht), der neuere gewinnt. Treffpunkt ist der Pi:
+// PC direkt im Heimnetz (/api/abgleich), Handy verschlüsselt (AES-GCM, Pi-Schlüssel) über ein ntfy-Postfach, das der Pi nur ausgehend abholt.
+const AL = 'Apps/Wichtig-Dashboard/abgleich.json', AB_WARTE = 10 * 60e3;
+const abNeuer = (a, b) => !b || a[0] > b[0] || (a[0] === b[0] && JSON.stringify(a[1]) > JSON.stringify(b[1]));
+const abAlt = (k, e) => (/^(dm|be):/.test(k) && e[0] < Date.now() - 20 * 864e5) || (k.startsWith('mu:') && k.slice(3, 13) < localIso(new Date(Date.now() - 7 * 864e5)));
+const abSent = {}; let abOffen = new Set(), abBox = store.get('ab.box', ''), abStream = null, abSeit = store.get('ab.seit', 0), abV = 0, abSv = 0, abBv = 0, abLauf = false;
+const abGesehen = new Set();
+function abSet(k, v, zeigen) { // eigene Änderung
+  ab[k] = [Math.max(Date.now(), (ab[k]?.[0] || 0) + 1), v]; store.set('ab', ab); abOffen.add(k); delete abSent[k];
+  if (zeigen) abZeig([[k, v]]);
+  clearTimeout(abSet.t); abSet.t = setTimeout(abSend, 400);
+}
+const abUp = (l, gleich, neu) => l.filter(x => !gleich(x)).concat(neu == null ? [] : [neu]);
+function abZeig(liste) { // Werte in die Kacheln übernehmen
+  const was = new Set();
+  for (const [k, v] of liste) {
+    const p = k.slice(0, 3), r = k.slice(3); was.add(p);
+    if (p === 'fr:') {
+      fristen = abUp(fristen, f => f.datum + '|' + f.titel === r, v); store.set('fristen', fristen);
+      store.set('fristen.del', abUp(store.get('fristen.del', []), x => x === r, v ? null : r).slice(-200));
+    } else if (p === 'dm:') { doneMails[r] = ab[k][0]; store.set('doneMails', doneMails); }
+    else if (p === 'be:') store.set('bar.errOk', abUp(store.get('bar.errOk', []), x => x === r, r).slice(-50));
+    else if (p === 'rd:') store.set('reise.done', { ...store.get('reise.done', {}), [r]: v });
+    else if (p === 'rx:') store.set('reise.extra', abUp(store.get('reise.extra', []), x => x.k === r, v));
+    else if (p === 'km:') store.set('audi.km', abUp(store.get('audi.km', []), x => x.d === r, v && { d: r, km: v }).sort((a, b) => a.d < b.d ? -1 : 1).slice(-50));
+    else if (p === 'mu:') { const d = r.slice(0, 10), t = r.slice(11); store.set('muell', abUp(store.get('muell', []), m => m.d === d && m.t === t, v && { d, t })); }
+    else if (k === 'vip' && Array.isArray(v)) { cfg.vip = v; store.set('cfg', cfg); }
+  }
+  if (was.has('fr:')) renderFristen();
+  if (was.has('dm:') || was.has('vip')) renderMail(store.get('mailCache', null));
+  if (was.has('be:')) renderBar();
+  if (was.has('rd:') || was.has('rx:')) renderReise();
+  if (was.has('km:')) renderAudi();
+  if (was.has('mu:')) renderMuell();
+}
+function abMerge(d) { // fremde Änderungen
+  const neu = [];
+  for (const [k, e] of Object.entries(d || {})) if (Array.isArray(e) && !abAlt(k, e) && abNeuer(e, ab[k])) { ab[k] = e; abOffen.delete(k); neu.push([k, e[1]]); }
+  if (neu.length) { store.set('ab', ab); abZeig(neu); }
+}
+function abStand(map) { // ganzer Stand vom Pi: übernehmen, danach senden, was dort noch fehlt
+  abMerge(map);
+  for (const k of Object.keys(ab)) if (abAlt(k, ab[k])) delete ab[k];
+  store.set('ab', ab); abOffen = new Set(Object.keys(ab).filter(k => abNeuer(ab[k], map[k])));
+}
+async function abPack(o) { return piEncryptRoh(new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())); }
+async function abSend() {
+  if (abLauf || !(PC || PI)) return;
+  const offen = [...abOffen].filter(k => ab[k] && (PC || !abSent[k] || Date.now() - abSent[k] > AB_WARTE)); if (!offen.length) return;
+  abLauf = true; let gut = true, los = offen.slice(); los.forEach(k => abSent[k] = Date.now());
+  try {
+    if (PC) abAntwort(await abApi({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ d: Object.fromEntries(offen.map(k => [k, ab[k]])) }) }));
+    else if (!abBox) gut = false;
+    else while (offen.length) {
+      const teil = []; let n = 0;
+      while (offen.length && (!teil.length || n < 4000)) { const k = offen.shift(); teil.push(k); n += JSON.stringify([k, ab[k]]).length; }
+      const r = await fetch('https://ntfy.sh/' + abBox, { method: 'POST', body: 'Y1.' + await abPack({ d: Object.fromEntries(teil.map(k => [k, ab[k]])) }) });
+      if (!r.ok) throw new Error('Senden: Fehler ' + r.status);
+      los = los.filter(k => !teil.includes(k));
+    }
+  } catch { gut = false; /* kein Netz: bleibt offen */ }
+  if (!gut) los.forEach(k => delete abSent[k]);
+  abLauf = false;
+  if (gut && [...abOffen].some(k => !abSent[k])) setTimeout(abSend, 400);
+}
+// PC: Stand vom Pi im Heimnetz
+async function abApi(o) { const r = await fetch('/api/abgleich' + (o ? '' : '?v=' + abV), o); if (!r.ok) throw new Error('Pi: Fehler ' + r.status); return r.json(); }
+function abAntwort(j) {
+  if (j.map) abStand(j.map);
+  abV = j.v || 0;
+  if (j.sv !== abSv) { if (abSv && !squeue.length) pcSchalen(null).catch(() => {}); abSv = j.sv; }
+  if (j.bv !== abBv) { if (abBv) run(async () => { await loadAh().catch(() => {}); await loadBar(); }, () => {}); abBv = j.bv; }
+}
+async function abPc() { if (document.visibilityState !== 'visible' || abPc.busy) return; abPc.busy = true; try { abAntwort(await abApi()); await abSend(); } catch {} abPc.busy = false; }
+// Handy: Live-Meldungen vom Pi, solange die App offen ist
+async function abMsg(m) {
+  if (m.event !== 'message' || abGesehen.has(m.id) || !String(m.message).startsWith('Y1.')) return;
+  let o; try { o = await piDecrypt(m.message.slice(3)); } catch { return; } // nicht mit unserem Schlüssel
+  abGesehen.add(m.id);
+  if (o.d) abMerge(o.d);
+  if (o.ok) o.ok.forEach(([k, t]) => { if (ab[k] && ab[k][0] <= t) abOffen.delete(k); });
+  if (o.s && o.s.stand > store.get('schalen.pi', 0)) schalenStand({ stand: o.s.stand, ack: o.s.ack, liste: store.get('schalen.basis', sliste).filter(e => !(e.id in o.s.e)).concat(Object.values(o.s.e).filter(Boolean)) });
+  if (o.p && o.p > (piCache?.d.stand || 0)) { piCache = null; piHol.neu = true; run(async () => { await loadAh().catch(() => {}); await loadBar(); }, () => {}); }
+  if (m.time > abSeit) { abSeit = m.time; store.set('ab.seit', abSeit); }
+}
+function abLive() {
+  const an = PI && abBox && document.visibilityState === 'visible';
+  if (!an) { abStream?.close(); abStream = null; return; }
+  if (abStream && abStream.readyState !== 2) return;
+  let kette = Promise.resolve();
+  abStream = new EventSource(`https://ntfy.sh/${abBox}/sse?since=${abSeit || '12h'}`);
+  abStream.onmessage = e => { kette = kette.then(() => abMsg(JSON.parse(e.data))).catch(() => {}); };
+}
+async function loadAb() {
+  if (PC) return abPc();
+  if (!PI) return;
+  const f = (await piLoad()).files[AL]; if (!f) return;
+  const j = JSON.parse(f.d); if (j.box) { abBox = j.box; store.set('ab.box', abBox); }
+  abStand(j.map || {}); abLive(); await abSend();
+}
+if ((PC || PI) && !store.get('ab.da', 0)) { // einmalig: was bisher nur auf diesem Gerät liegt. Kleine Zeiten, damit jede echte Änderung gewinnt; Gelöscht/Erledigt geht vor.
+  const s = (k, t, v) => { ab[k] ||= [t, v]; };
+  store.get('fristen.del', []).forEach(k => s('fr:' + k, 2, null));
+  fristen.forEach(f => s('fr:' + f.datum + '|' + f.titel, 1, f));
+  Object.entries(store.get('reise.done', {})).forEach(([k, v]) => s('rd:' + k, v ? 2 : 1, v));
+  store.get('reise.extra', []).forEach(x => s('rx:' + x.k, 1, x));
+  store.get('audi.km', []).forEach(x => s('km:' + x.d, x.km, x.km));
+  if (cfg.vip.length) s('vip', 1, cfg.vip);
+  store.set('ab', ab); store.set('ab.da', 1);
+}
+if (PC) setInterval(abPc, 2000);
+if (PI) setInterval(() => { abLive(); abSend(); }, 60e3);
+addEventListener('online', () => { abLive(); abSend(); });
+document.addEventListener('visibilitychange', () => { if (PC) abPc(); else { abLive(); abSend(); } });
+if (PI) abLive();
+
 // ---------- Laden ----------
 function run(fn, onErr) { return Promise.resolve().then(fn).catch(e => onErr(e.message === 'login' ? 'login' : (e.message || 'Fehler'))); }
 async function loadAll() {
@@ -1578,6 +1717,7 @@ async function loadAll() {
     run(loadReiseOD, () => {}),
     run(loadSchalen, e => schalenInfo('Pi: ' + e)),
     run(loadBar, () => {}),
+    run(loadAb, () => {}),
     run(loadArbeit, e => { if (!store.get('arbeit')) $('arbeit').innerHTML = `<div class="err">${esc(e)}</div>`; }),
   ]);
   renderReise(); renderAudi(); renderMuell();
