@@ -1,6 +1,6 @@
 // Hält die App-Dateien bereit, damit sie auch ohne Netz startet. Daten (Mails, Wetter …) werden nie hier gespeichert.
-const C = 'wichtig-v38';
-const FILES = ['./', 'index.html', 'manifest.json', 'logo.png', 'icon-512.png', 'arena.jpg', 'audi.webp'];
+const C = 'wichtig-v39';
+const FILES = ['./', 'index.html', 'manifest.json', 'logo.png', 'icon-512.png', 'arena.jpg', 'audi.webp', 'inter.woff2', 'zeichen.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
@@ -13,8 +13,8 @@ self.addEventListener('fetch', e => {
 
 // Push vom Pi (PayPal, Fenster, Mails …): direkt als Handy-Benachrichtigung
 self.addEventListener('push', e => {
-  let d = {}; try { d = e.data.json(); } catch { d = { t: 'Bobs Zentrale', b: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.t || 'Bobs Zentrale', { body: d.b || '', icon: 'icon-512.png', badge: 'logo.png',
+  let d = {}; try { d = e.data.json(); } catch { d = { t: 'Bobs Assistent', b: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.t || 'Bobs Assistent', { body: d.b || '', icon: 'icon-512.png', badge: 'logo.png',
     tag: d.tag ? d.tag + '-' + Date.now() : undefined, requireInteraction: d.p === 'urgent', vibrate: d.p === 'high' || d.p === 'urgent' ? [200, 100, 200] : undefined }));
 });
 self.addEventListener('notificationclick', e => {
