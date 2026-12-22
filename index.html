@@ -134,6 +134,20 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .day { flex: 1 0 60px; text-align: center; font-size: 12px; line-height: 18px; padding: 8px 0; color: var(--muted); }
   .day .i { margin: 4px 0; } .day div:nth-child(3) { color: var(--text); font-weight: 600; white-space: nowrap; } .day .r { color: var(--dim); white-space: nowrap; }
 
+  /* Bewegtes Wetter in Graustufen: Symbole + Regen/Schnee über die Kachel */
+  .wx { overflow: visible; } .wx * { transform-box: view-box; transform-origin: 12px 12px; }
+  .wx .ray { animation: wxdreh 16s linear infinite; } .wx .sun { animation: wxpuls 3s ease-in-out infinite; } .wx .strahl { animation: wxblink 3s ease-in-out infinite; }
+  .wx .cl { animation: wxzug 5s ease-in-out infinite alternate; } .wx .fogl { animation: wxzug 4s ease-in-out infinite alternate-reverse; } .wx .f2 { animation-duration: 6s; }
+  .wx .moon { animation: wxwieg 6s ease-in-out infinite; } .wx .star { animation: wxblink 2.4s ease-in-out infinite; } .wx .s2 { animation-delay: 1.2s; }
+  .wx .drop { animation: wxfall 1s linear infinite both; } .wx .flake { stroke-width: 2.2; animation: wxfall 2.6s linear infinite both; } .wx .bolt { animation: wxblitz 2.4s steps(1) infinite; }
+  @keyframes wxdreh { to { transform: rotate(360deg); } } @keyframes wxpuls { 50% { transform: scale(1.1); } } @keyframes wxzug { from { transform: translateX(-1px); } to { transform: translateX(1px); } }
+  @keyframes wxwieg { 50% { transform: rotate(-7deg); } } @keyframes wxblink { 50% { opacity: .2; } } @keyframes wxfall { 0% { transform: translateY(-1.5px); opacity: 0; } 25%, 60% { opacity: 1; } 100% { transform: translateY(3.5px); opacity: 0; } }
+  @keyframes wxblitz { 0%, 72%, 80% { opacity: 1; } 68%, 76% { opacity: .15; } }
+  .wfx > *:not(.fx) { position: relative; z-index: 1; } .fx { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: size; }
+  .fx i { position: absolute; top: -20px; width: 1.5px; height: 16px; background: linear-gradient(transparent, var(--edge)); opacity: .55; animation: fxfall linear infinite; }
+  .fx.snow i { width: 5px; height: 5px; border-radius: 50%; background: var(--edge); }
+  @keyframes fxfall { to { transform: translateY(calc(100cqh + 40px)); } }
+
   /* Mails / Termine */
   .item .body { flex: 1; text-decoration: none; display: block; }
   .item .top { display: flex; gap: 8px; font-size: 13px; line-height: 18px; color: var(--dim); }
@@ -628,9 +642,30 @@ function wxKind(c) { return c <= 0 ? 'sun' : c <= 2 ? 'partly' : c === 3 ? 'clou
 function wxSvg(code, size = 56, night = false) {
   let k = typeof code === 'string' ? code : wxKind(code);
   if (night && k === 'sun') k = 'moon'; if (night && k === 'partly') k = 'moonp';
-  return ic(k, size);
+  const W = { hoch: 'M7 15a4 4 0 0 1 .5-8A5 5 0 0 1 17 8a3.5 3.5 0 0 1 0 7z', mitte: 'M7 18a4 4 0 0 1 .5-8A5 5 0 0 1 17 11a3.5 3.5 0 0 1 0 7z', klein: 'M8 19a3.5 3.5 0 0 1 .3-7 4.5 4.5 0 0 1 8.5.8A3.1 3.1 0 0 1 17 19z' };
+  const wolke = p => `<path class="cl" d="${W[p]}"/>`, reihe = (xs, f) => xs.map((x, i) => f(x, (i * .3).toFixed(1))).join('');
+  const inner = {
+    sun: '<circle class="sun" cx="12" cy="12" r="4"/><path class="ray" d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>',
+    moon: '<path class="moon" d="M19 14.5A8 8 0 0 1 9.5 5 8 8 0 1 0 19 14.5Z"/><path class="star" d="M16 4v2M15 5h2"/><path class="star s2" d="M20.5 8v2M19.5 9h2"/>',
+    partly: '<path class="strahl" d="M15.5 2v1.5M20 4l-1 1M22 8.5h-1.5M11 4l1 1"/><path d="M12.5 6.5a3.5 3.5 0 0 1 5.5 4"/>' + wolke('klein'),
+    moonp: '<path class="moon" d="M13 6a5 5 0 0 1 2-3 5 5 0 0 0 6 6 5 5 0 0 1-2 2"/>' + wolke('klein'),
+    cloud: wolke('mitte'),
+    fog: '<path class="cl" d="M7 14a4 4 0 0 1 .5-8A5 5 0 0 1 17 7a3.5 3.5 0 0 1 0 7z"/><path class="fogl" d="M5 17.5h14"/><path class="fogl f2" d="M8 21h8"/>',
+    rain: wolke('hoch') + reihe([8.5, 12.5, 16.5], (x, d) => `<path class="drop" d="M${x} 17l-1 3" style="animation-delay:${d}s"/>`),
+    snow: wolke('hoch') + reihe([8, 12, 16], (x, d) => `<path class="flake" d="M${x} 17.5v.01" style="animation-delay:${d * 2}s"/>`),
+    storm: wolke('hoch') + '<path class="drop" d="M8 17l-1 3"/><path class="drop" d="M17.5 17l-1 3" style="animation-delay:.5s"/><path class="bolt" d="M12.5 13l-2.5 4.5h4L12 22"/>',
+  }[k];
+  return `<svg class="i wx" viewBox="0 0 24 24" width="${size}" height="${size}" aria-hidden="true">${inner}</svg>`;
 }
-function tileFx() {} // Regen-/Schnee-Effekt entfällt im Monochrom-Design (Arbeitswetter ruft das noch auf)
+// Regen/Schnee in Graustufen über die Kachel legen
+function tileFx(id, code) {
+  const el = $(id); if (!el) return; el.classList.add('wfx');
+  el.querySelector('.fx')?.remove();
+  const k = wxKind(code); if (k !== 'rain' && k !== 'snow' && k !== 'storm') return;
+  const n = k === 'snow' ? 18 : 24, fx = document.createElement('div'); fx.className = 'fx' + (k === 'snow' ? ' snow' : '');
+  fx.innerHTML = Array.from({ length: n }, () => `<i style="left:${(Math.random() * 100).toFixed(1)}%;animation-duration:${(k === 'snow' ? 6 + Math.random() * 4 : 1 + Math.random() * .7).toFixed(2)}s;animation-delay:${(-Math.random() * 6).toFixed(2)}s"></i>`).join('');
+  el.prepend(fx);
+}
 
 async function loadWetter() {
   const url = `https://api.open-meteo.com/v1/forecast?latitude=${HOME.lat}&longitude=${HOME.lon}` +
@@ -654,6 +689,7 @@ async function loadWetter() {
 function renderWetter(w) {
   if (!w) return;
   const [txt] = desc(w.now.code);
+  tileFx('t-wetter', w.now.code);
   $('wetter').innerHTML = `<div class="wnow"><span class="big">${wxSvg(w.now.code, 64, w.now.night)}</span><div><div class="t">${Math.round(w.now.temp)}°</div>
       <div class="hint">${esc(txt)} · gefühlt ${Math.round(w.now.feels)}° · Wind ${Math.round(w.now.wind)} km/h</div></div></div>
     <div class="rain">${[[w.so, 'heute bisher'], [w.rest, 'heute noch'], [w.tomorrow, 'morgen']].map(([v, l]) => `<div><b>${mm(v)}</b><span>${l}</span></div>`).join('')}</div>
