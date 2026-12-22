@@ -77,7 +77,6 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
 
   /* Kacheln */
   .grid { display: grid; gap: 16px; grid-template-columns: 1fr; align-items: start; }
-  @media (min-width: 820px) { .grid { grid-template-columns: 1fr 1fr; } .tile.wide { grid-column: 1 / -1; } }
   .tile { position: relative; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 16px; padding: 20px; overflow: clip; }
   .tile.off { display: none; }
   .tile h2 { margin: 0 0 12px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 8px; }
@@ -254,14 +253,27 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .areas .i { display: block; margin: 3px auto 8px; } .areas button.on { color: var(--text); font-weight: 600; } .areas button.on .i { color: var(--inv); }
   .areas .pille { position: absolute; left: 0; top: 0; width: 52px; height: 30px; border-radius: 999px; background: var(--text); transition: transform .24s var(--ease); }
 
-  /* PC-Dashboard: Menü links, Uhr sichtbar */
-  body.pc .wrap { max-width: 1680px; } body.pc #gbtn, body.pc #msbtn { display: none; } body.pc .clock { display: block; }
+  /* Desktop: feste Seitenleiste mit den Themen, daneben der Hauptbereich */
+  body.pc #gbtn, body.pc #msbtn { display: none; } .marke { display: none; }
   @media (min-width: 900px) {
-    body.pc .wrap { min-height: calc(100dvh - 64px); } body.pc .zeichen { width: 64px; height: 64px; margin-right: 16px; }
-    body.pc { padding: 32px 32px 32px 136px; }
-    body.pc .areas { right: auto; top: 0; width: 104px; grid-template-columns: 1fr; align-content: center; gap: 12px; padding: 16px 8px; border-top: 0; border-right: 1px solid var(--line); }
-    body.pc .toast { bottom: 32px; } }
-  @media (min-width: 1300px) { body.pc .grid { grid-template-columns: repeat(3, 1fr); } }
+    body { padding: 32px 40px 40px 288px; }
+    .wrap { max-width: 1520px; min-height: 0; margin: 0; } .platz, .zeichen, .app { display: none; } .clock { display: block; }
+    header { margin-bottom: 24px; } .brand h1 { font-size: 28px; }
+    .areas { right: auto; top: 0; width: 248px; display: flex; flex-direction: column; gap: 4px; padding: 24px 16px; border-top: 0; border-right: 1px solid var(--line); overflow-y: auto; }
+    .marke { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 24px; font-size: 16px; line-height: 24px; font-weight: 600; } .marke img { width: 128px; height: 128px; }
+    .areas button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--muted); flex: none; } .areas .i { margin: 0; }
+    .areas button:hover:not(.on) { background: var(--fill); color: var(--text); } .areas button.on { color: var(--inv); }
+    .areas .pille { width: calc(100% - 32px); height: 48px; border-radius: 12px; }
+    .grid { display: block; columns: 1; column-gap: 20px; } .grid > .tile { break-inside: avoid; margin-bottom: 20px; }
+    .toast { left: calc(50% + 124px); bottom: 32px; } #kal { max-height: 420px; }
+    #zuhause { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); column-gap: 32px; align-items: start; } #zuhause > .hint, #zuhause > .err, #zuhause > .cta, #zuhause > .sk { grid-column: 1 / -1; } #zuhause > .cd2 { grid-column: 1 / -1; justify-self: start; }
+    #zuhause .tonne { border-top: 1px solid var(--line); } #zuhause .tonne.morgen { border-top: 0; }
+    .flist, #film.list:not(:has(.flist)):has(.film) { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 8px 32px; } .film:first-child { border-top: 1px solid var(--line); }
+    .tabs { max-width: 420px; } .cta:hover, .fcb.kt:hover { opacity: .88; } .hbtn:hover, .fcb:not(.kt):hover, .icb:hover, .mini:hover { background: var(--fill); } .mini:hover { color: var(--text); }
+    dialog { margin: auto; border-bottom: 1px solid var(--line); border-radius: 16px; padding: 24px; opacity: 0; transform: translateY(24px); transition: transform .28s var(--ease), opacity .2s, overlay .28s allow-discrete, display .28s allow-discrete; } dialog[open] { opacity: 1; } @starting-style { dialog[open] { opacity: 0; transform: translateY(24px); } }
+  }
+  @media (min-width: 1080px) { .grid { columns: 2; } .grid:is([data-area="zuhause"], [data-area="frei"]) { columns: 1; } }
+  @media (min-width: 1500px) { .grid[data-area="heute"] { columns: 3; } }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; } }
 </style>
@@ -312,7 +324,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     <button class="icb" id="reload" aria-label="Aktualisieren"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-neu"/></svg></button>
     <button class="icb" id="setbtn" aria-label="Einstellungen"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-set"/></svg></button>
   </header>
-  <nav class="areas" id="areas" aria-label="Bereiche"><i class="pille"></i>
+  <nav class="areas" id="areas" aria-label="Bereiche"><div class="marke"><img src="zeichen.webp" alt="" width="128" height="128">Bob&#39;s Assistent</div><i class="pille"></i>
     <button data-a="heute"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-heute"/></svg>Heute</button>
     <button data-a="arbeit"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-arbeit"/></svg>Arbeit</button>
     <button data-a="verein"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-verein"/></svg>Club</button>
@@ -1019,11 +1031,12 @@ function ahCount() {
 }
 // ---------- Themenbereiche ----------
 let area = store.get('area', 'heute');
+const breit = matchMedia('(min-width: 900px)');
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 const kacheln = a => [...document.querySelectorAll('.grid > .tile')].filter(t => t.dataset.a === a);
 function pille() { // weiße Markierung unter das aktive Symbol schieben
   const b = document.querySelector('#areas button.on'), p = document.querySelector('#areas .pille');
-  if (b && p) p.style.transform = `translate(${b.offsetLeft + b.offsetWidth / 2 - p.offsetWidth / 2}px, ${b.offsetTop + 4}px)`;
+  if (b && p) p.style.transform = `translate(${b.offsetLeft + b.offsetWidth / 2 - p.offsetWidth / 2}px, ${b.offsetTop + (breit.matches ? 0 : 4)}px)`;
 }
 let wechsel = 0;
 async function showArea(a, start) {
@@ -1036,6 +1049,7 @@ async function showArea(a, start) {
   if (weich) await Promise.all(kacheln(alt).map(t => t.animate({ opacity: [1, 0] }, { duration: 80, fill: 'forwards' }).finished.catch(() => {})));
   if (nr !== wechsel) return; // inzwischen weitergetippt
   document.querySelectorAll('.grid > .tile').forEach(t => { t.getAnimations().forEach(x => x.cancel()); t.classList.toggle('off', t.dataset.a !== a); });
+  document.querySelector('.grid').dataset.area = a;
   scrollTo({ top: 0 });
   if (weich) kacheln(a).forEach((t, i) => t.animate({ opacity: [0, 1], transform: [`translateX(${dx}px)`, 'none'] }, { duration: 200, delay: Math.min(i, 6) * 30, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
   if (a === 'verein' && typeof ahCount === 'function') setTimeout(ahCount, 60);
