@@ -78,7 +78,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   /* Kacheln */
   .grid { display: grid; gap: 16px; grid-template-columns: 1fr; align-items: start; }
   .tile { position: relative; background: var(--card); color: var(--text); border: 1px solid var(--line); border-radius: 16px; padding: 20px; overflow: clip; }
-  .tile.off { display: none; }
+  .tile.off, .tile.weg { display: none; }
   .tile h2 { margin: 0 0 12px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--muted); display: flex; align-items: center; gap: 8px; }
   .tile h2 .sp { flex: 1; }
   .badge { min-width: 24px; padding: 0 8px; border-radius: 999px; background: var(--fill); color: var(--text); font-size: 13px; line-height: 24px; font-weight: 600; text-align: center; }
@@ -116,9 +116,12 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .frist .cd { width: 84px; flex: none; }
   .frist .cd b { display: block; font-size: 20px; line-height: 26px; }
   .frist .cd span { display: block; font-size: 12px; line-height: 16px; color: var(--dim); } .frist .cd span:empty { display: none; }
-  .frist .fb { flex: 1; } .frist .fi { color: var(--dim); font-size: 13px; line-height: 18px; }
+  .frist .fb { flex: 1; min-width: 0; padding: 0; background: none; border: 0; color: inherit; font: inherit; text-align: left; overflow-wrap: anywhere; } .frist .fi { color: var(--dim); font-size: 13px; line-height: 18px; }
   .emo { filter: grayscale(1); }
-  .frist .del, .grab .x { min-width: 48px; min-height: 48px; margin: -4px -12px -4px 0; display: grid; place-items: center; background: none; border: 0; border-radius: 12px; color: var(--dim); }
+  .frist.alt { border: 1.5px solid var(--text); border-radius: 12px; padding: 12px; margin: 4px 0; } .frist.alt + * { border-top: 0; } .frist .btr { font-weight: 600; white-space: nowrap; }
+  .frist .ok i { width: 24px; height: 24px; border: 1.5px solid var(--edge); border-radius: 50%; }
+  .frist.weg .fn, .frist.weg .btr { color: var(--dim); text-decoration: line-through; }
+  .frist .del, .frist .ok, .grab .x { min-width: 48px; min-height: 48px; margin: -4px -12px -4px 0; display: grid; place-items: center; background: none; border: 0; border-radius: 12px; color: var(--dim); }
 
   /* Wetter */
   .wnow { display: flex; align-items: center; justify-content: space-between; flex-direction: row-reverse; gap: 16px; }
@@ -186,7 +189,6 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .tabs, .seg { display: flex; padding: 4px; gap: 4px; background: var(--fill); border-radius: 12px; }
   .tabs { margin-bottom: 8px; } .tabs button, .seg button { flex: 1 1 auto; min-height: 44px; padding: 0 4px; background: none; border: 0; border-radius: 8px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--muted); transition: background-color .2s, color .2s; }
   .tabs button.on, .seg button.on { background: var(--sel); color: var(--text); }
-  body.nokey .tmdbf, body.nokey .keyf { display: none; } .nokeyonly { display: none; } body.nokey .nokeyonly { display: block; }
   .film { align-items: flex-start; }
   .film img, .film .np { width: 64px; height: 96px; flex: none; border-radius: 8px; object-fit: cover; background: var(--fill); display: grid; place-items: center; color: var(--dim); }
   .film img { filter: grayscale(1); transition: filter .24s; cursor: pointer; } .film img.farbig { filter: none; }
@@ -213,11 +215,20 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .vnum, .kmv, .ahtop .k { font-size: 44px; line-height: 48px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
   .vlbl { color: var(--dim); font-size: 13px; line-height: 18px; margin-top: 4px; } .vlbl.solo { font-size: 28px; line-height: 34px; font-weight: 600; color: var(--text); }
   .vinfo { margin: 16px 0 8px; } .pill { display: inline-block; margin-top: 8px; padding: 2px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; line-height: 20px; color: var(--muted); }
-  .carpic { margin: 0 -8px 16px; background: radial-gradient(ellipse 60% 55% at 50% 50%, #5a5a5a, transparent 75%); } :root[data-hell] .carpic { background: none; }
+  .auto { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .carpic { background: radial-gradient(ellipse 60% 55% at 50% 50%, #5a5a5a, transparent 75%); } :root[data-hell] .carpic { background: none; }
   .carpic img { display: block; width: 100%; height: auto; filter: grayscale(1); }
   .kmv small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--dim); margin-left: 8px; }
 
+  .ampel { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; } .ampel b { display: block; }
+  .ampel i { width: 20px; height: 20px; flex: none; border: 1.5px solid var(--text); border-radius: 50%; } .ampel.knapp i { background: linear-gradient(90deg, var(--text) 50%, transparent 50%); }
+  .ampel.drueber { background: var(--text); color: var(--inv); --dim: var(--inv); --muted: var(--inv); } .ampel.drueber i { background: var(--inv); border-color: var(--inv); }
+  .nf { margin-bottom: 8px; } #notiz .chk span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
   /* Kasse */
+  .barbei { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px; background: var(--fill); border-radius: 12px; } .barbei > div { flex: 1; } .barbei .mini { margin: 0; background: var(--card); }
+  .offenl { margin-top: 12px; } .offenl > div { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); } .offenl > div > span { flex: 1; min-width: 0; } .offenl small { display: block; color: var(--dim); }
+  .etext { width: 100%; min-height: 132px; padding: 12px; background: var(--fill); color: var(--text); border: 1px solid var(--edge); border-radius: 12px; font: inherit; resize: vertical; }
   .meter { height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; margin: 16px 0 8px; } .meter i { display: block; height: 100%; border-radius: 999px; background: var(--text); transition: width .8s var(--ease); }
   .ahnums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 16px 0 12px; } .ahnums b { font-size: clamp(13px, 3.8vw, 16px); }
   .offen { margin-top: 12px; } .offen span { border: 1px solid var(--edge); border-radius: 999px; padding: 4px 12px; font-size: 13px; line-height: 18px; }
@@ -245,7 +256,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   dialog::backdrop { background: rgba(0, 0, 0, .6); opacity: 0; transition: opacity .28s, overlay .28s allow-discrete, display .28s allow-discrete; } dialog[open]::backdrop { opacity: 1; } @starting-style { dialog[open]::backdrop { opacity: 0; } }
   dialog h3 { margin: 0 0 4px; font-size: 20px; line-height: 26px; font-weight: 600; } dialog label, dialog .lbl { display: block; margin: 16px 0 4px; font-size: 13px; line-height: 18px; color: var(--muted); }
   dialog .row { display: flex; gap: 8px; margin-top: 20px; flex-wrap: wrap; } dialog .row > * { flex: 1 1 140px; margin: 0; } dialog .row:empty { display: none; }
-  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 96px); z-index: 9; max-width: calc(100vw - 40px); padding: 12px 20px; background: var(--text); color: var(--inv); border-radius: 12px; font-size: 15px; line-height: 20px; font-weight: 600; opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .2s, transform .2s var(--ease); } .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .toast { position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 96px); z-index: 9; max-width: calc(100vw - 40px); padding: 12px 20px; background: var(--text); color: var(--inv); border-radius: 12px; font-size: 15px; line-height: 20px; font-weight: 600; opacity: 0; transform: translate(-50%, 12px); pointer-events: none; transition: opacity .2s, transform .2s var(--ease); } .toast button { margin: -4px -8px -4px 12px; padding: 8px; background: none; border: 0; color: inherit; font: inherit; text-decoration: underline; } .toast.on:has(button) { pointer-events: auto; } .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
   /* Menüleiste unten */
   .areas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(6, 1fr); padding: 8px 4px calc(env(safe-area-inset-bottom) + 12px); background: var(--card); border-top: 1px solid var(--line); }
@@ -254,7 +265,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .areas .pille { position: absolute; left: 0; top: 0; width: 52px; height: 30px; border-radius: 999px; background: var(--sel); transition: transform .24s var(--ease); }
 
   /* Desktop: feste Seitenleiste mit den Themen, daneben der Hauptbereich */
-  body.pc #gbtn, body.pc #msbtn { display: none; } .marke { display: none; }
+  .marke { display: none; }
   @media (min-width: 900px) {
     body { padding: 32px 40px 40px 288px; }
     .wrap { max-width: 1520px; min-height: 0; margin: 0; } .platz, .zeichen, .app { display: none; } .clock { display: block; }
@@ -353,11 +364,18 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
       <h2>Fristen <span class="sp"></span><button class="mini" id="addbtn">+ Neu</button></h2>
       <div class="list" id="fristen"></div>
       <form class="addf" id="addf">
-        <input type="date" id="fd" required aria-label="Datum">
         <input type="text" id="ft" placeholder="Was?" required aria-label="Titel">
+        <div class="row2"><input type="date" id="fd" required aria-label="Fällig am"><input type="text" inputmode="decimal" id="fb" placeholder="Betrag €" aria-label="Betrag in Euro (optional)"></div>
         <input type="text" id="fi" placeholder="Info (optional)" aria-label="Info">
         <button class="cta" type="submit">Speichern</button>
+        <button class="hbtn" type="button" id="fdel" hidden>Löschen</button>
       </form>
+    </section>
+
+    <section class="tile" id="t-notiz" data-a="heute">
+      <h2>Notizen <span class="sp"></span><span class="badge zero" id="notizN">0</span></h2>
+      <form class="row2 nf" id="notizF"><input type="text" id="nT" maxlength="500" placeholder="Schnell notieren" aria-label="Neue Notiz" autocomplete="off" enterkeyhint="done"><button class="cta" type="submit">Merken</button></form>
+      <div id="notiz"></div>
     </section>
 
     <section class="tile" id="t-wetter" data-a="heute">
@@ -423,7 +441,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     </section>
 
     <section class="tile" id="t-ah" data-a="verein">
-      <h2>Kasse <span class="sp"></span><button class="mini" id="msbtn">Microsoft</button></h2>
+      <h2>Kasse</h2>
       <div id="ah"></div>
       <div id="bar"></div>
     </section>
@@ -457,23 +475,14 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   <form method="dialog" id="setform">
     <h3>Einstellungen</h3>
     <div class="hint">Einträge werden zwischen Handy und PC abgeglichen.</div>
-    <div class="hint nokeyonly">Google und Microsoft: keine Anmeldung nötig, Mails, Termine und AH-Kasse kommen direkt vom Pi.</div>
-    <label for="sGid" class="keyf">Google Client-ID</label>
-    <input id="sGid" class="keyf" placeholder="…apps.googleusercontent.com" autocomplete="off">
-    <label for="sMs" class="keyf">Microsoft Client-ID (für die AH-Kasse)</label>
-    <input id="sMs" class="keyf" placeholder="z. B. 1234abcd-…" autocomplete="off">
-    <label for="sTmdb" class="tmdbf">TMDB-Schlüssel (API Key oder Lesezugriffs-Token)</label>
-    <input id="sTmdb" class="tmdbf" autocomplete="off">
     <div class="lbl">Darstellung</div>
     <div class="seg" id="sTheme"><button type="button" data-t="auto">Automatisch</button><button type="button" data-t="light">Hell</button><button type="button" data-t="dark">Dunkel</button></div>
     <label for="sVip">Wichtige Namen (mit Komma)</label>
     <input id="sVip">
-    <div class="row" id="setmehr"><button type="button" class="hbtn" id="gbtn">Google verbinden</button><button type="button" class="hbtn" id="pushbtn" style="display:none">Push einschalten</button></div>
+    <div class="row" id="setmehr"><button type="button" class="hbtn" id="pushbtn" style="display:none">Push einschalten</button></div>
     <div class="row">
       <button class="cta" value="save" id="sSave">Speichern</button>
       <button class="hbtn" value="cancel">Abbrechen</button>
-      <button class="hbtn keyf" value="logout" id="sOut">Google abmelden</button>
-      <button class="hbtn keyf" value="mslogout">Microsoft abmelden</button>
     </div>
   </form>
 </dialog>
@@ -491,7 +500,11 @@ const store = {
   del(k) { try { localStorage.removeItem('wi.' + k); } catch {} },
 };
 let ab = store.get('ab', {}); // Abgleich Handy ↔ PC, siehe unten
-function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 2600); }
+function toast(t, zurueck) { // zurueck = Funktion für „Rückgängig“
+  const el = $('toast'); el.textContent = t;
+  if (zurueck) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Rückgängig'; b.onclick = () => { el.classList.remove('on'); zurueck(); }; el.append(b); }
+  el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), zurueck ? 6000 : 2600);
+}
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const pad = n => String(n).padStart(2, '0');
 const hm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
@@ -514,13 +527,26 @@ tick(); setInterval(tick, 10e3);
 const DEF_VIP = [];
 // Wichtige Namen kommen ebenfalls über den persönlichen Einrichtungs-Link (#v=Name1,Name2)
 try { const m = location.hash.match(/(?:^#|&)v=([^&]+)/); if (m) { const c = store.get('cfg', {}); c.vip = decodeURIComponent(m[1]).split(',').map(x => x.trim()).filter(Boolean); store.set('cfg', c); } } catch {}
-let cfg = Object.assign({ gid: '', ms: '', tmdb: '', vip: DEF_VIP }, store.get('cfg', {}));
+let cfg = { vip: store.get('cfg', {}).vip || DEF_VIP };
 // ---------- PC-Modus: dieselbe App läuft auch als PC-Dashboard (localhost:8765), Daten kommen dann vom PC ----------
 const PC = !!window.PC;
 // ---------- Pi-Modus: einmal den Link vom Pi antippen (#pi=…), danach kommen alle Daten verschlüsselt vom Pi, ohne Anmeldung ----------
 if (location.hash.startsWith('#pi=')) { const [g, k] = location.hash.slice(4).split('.'); if (g && k) store.set('pi', { g, k }); history.replaceState(null, '', location.pathname); }
 const PI = !PC && !!store.get('pi', null);
-if (PI || PC) document.body.classList.add('nokey');
+const DA = PI || PC; // ohne Pi oder PC gibt es keine persönlichen Daten
+const KEIN_PI = '<div class="hint">Noch nicht verbunden: einmal den Einrichtungs-Link vom Pi antippen.</div>';
+// frühere Google-, Microsoft- und TMDB-Anmeldung aufräumen
+['gtok', 'gtry', 'gstate', 'mstok', 'mstry', 'msver', 'msstate'].forEach(k => store.del(k)); store.set('cfg', cfg);
+// Datei holen: am Handy aus dem Pi-Paket, am PC direkt vom Pi. Ergebnis { r: Response, t: Zeitpunkt } oder null, wenn es sie nicht gibt
+const OD = 'Apps/Wichtig-Dashboard/';
+async function datei(p) {
+  if (PI) { const f = (await piLoad()).files[p]; return f ? { r: new Response(f.b ? b64bytes(f.d) : f.d), t: +new Date(f.t) } : null; }
+  const od = m => fetch('/od?m=' + m + '&p=' + encodeURIComponent(p), { cache: 'no-store' });
+  const meta = await od('meta'); if (meta.status === 404) return null; if (!meta.ok) throw new Error('Pi: Fehler ' + meta.status);
+  const r = await od('raw'); if (!r.ok) throw new Error('Pi: Fehler ' + r.status);
+  return { r, t: Date.parse((await meta.json()).lastModifiedDateTime) };
+}
+const dateiJson = async p => { const f = await datei(p); return f && f.r.json(); };
 const b64bytes = b => Uint8Array.from(atob(b.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 async function piDecrypt(txt) {
   const raw = b64bytes(txt.trim()), key = await crypto.subtle.importKey('raw', b64bytes(store.get('pi').k), 'AES-GCM', false, ['decrypt']);
@@ -541,24 +567,6 @@ async function piHol() {
   }
   piHol.neu = false; piCache = { t: Date.now(), d }; return d;
 }
-if (PI) {
-  cfg.ms = cfg.ms || 'pi'; cfg.gid = cfg.gid || 'pi';
-  store.set('mstok', { tok: 'pi', exp: 9e15 }); store.set('gtok', { tok: 'pi', exp: 9e15 });
-  const _fetch = window.fetch.bind(window), G = 'https://graph.microsoft.com/v1.0/me/drive/root:/';
-  const json = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { 'Content-Type': 'application/json' } });
-  window.fetch = async (u, o) => {
-    if (typeof u === 'string' && u.startsWith('pi:')) { const f = (await piLoad()).files[u.slice(3)]; return f ? new Response(f.b ? b64bytes(f.d) : f.d) : json({}, 404); }
-    if (typeof u === 'string' && u.startsWith(G)) {
-      let p = decodeURIComponent(u.slice(G.length));
-      if (p.endsWith(':/children')) { await piLoad(); return json({ value: Object.entries(piPoster.urls || {}).map(([name, url]) => ({ name, '@microsoft.graph.downloadUrl': url })) }); }
-      if (p.endsWith(':/content')) p = p.slice(0, -9);
-      const f = (await piLoad()).files[p];
-      return f ? json({ name: p.split('/').pop(), lastModifiedDateTime: new Date(f.t).toISOString(), '@microsoft.graph.downloadUrl': 'pi:' + p }) : json({ error: 'fehlt' }, 404);
-    }
-    return _fetch(u, o);
-  };
-  $('gbtn').style.display = 'none'; $('msbtn') && ($('msbtn').style.display = 'none');
-}
 const WEBMAIL = { gmail: 'https://mail.google.com/mail/u/0/#inbox', webde: 'https://web.de/', telekom: 'https://email.t-online.de/' };
 async function piMails() {
   const f = (await piLoad()).files['Apps/Wichtig-Dashboard/mails.json'];
@@ -570,45 +578,22 @@ function mailListe(j) {
   return j.konten.flatMap(k => (k.mails || []).map(m => ({ id: k.id + ':' + m.zeit + ':' + m.betreff, from: m.von || m.adresse, subject: m.betreff, snippet: k.name, time: m.zeit, mid: m.mid || '', unread: !!m.ungelesen, imp: !!(m.vip || m.persoenlich || m.paypal || !m.massen), link: WEBMAIL[k.id] || '' }))).sort((a, b) => b.time - a.time);
 }
 if (PC) {
-  cfg.ms = cfg.ms || 'pc'; cfg.gid = cfg.gid || 'pc';
-  store.set('mstok', { tok: 'pc', exp: 9e15 }); store.set('gtok', { tok: 'pc', exp: 9e15 });
-  // OneDrive-Zugriffe (Graph) auf die lokalen OneDrive-Dateien umleiten
-  const _fetch = window.fetch.bind(window), G = 'https://graph.microsoft.com/v1.0/me/drive/root:/';
-  window.fetch = (u, o) => {
-    if (typeof u === 'string' && u.startsWith(G)) {
-      let p = u.slice(G.length), m = 'meta';
-      if (p.endsWith(':/children')) { p = p.slice(0, -10); m = 'list'; } else if (p.endsWith(':/content')) { p = p.slice(0, -9); m = 'raw'; }
-      return _fetch('/od?m=' + m + '&p=' + encodeURIComponent(decodeURIComponent(p)));
-    }
-    return _fetch(u, o);
-  };
   document.body.classList.add('pc');
-  $('t-mail').insertAdjacentHTML('afterend', `<section class="tile" id="t-wa" data-a="heute"><h2>WhatsApp <span class="sp"></span><span class="badge zero" id="waN">0</span></h2><div class="list" id="wa"></div></section>`);
   $('setmehr').insertAdjacentHTML('beforeend', '<a class="hbtn" href="/settings">PC-Einstellungen</a>');
 }
 let pcState = null;
 async function pcLoad() { if (!pcState || Date.now() - pcState.t > 20e3) pcState = { t: Date.now(), d: await (await fetch('/api/state')).json() }; return pcState.d; }
-function renderWa(list) {
-  if (!$('wa')) return;
-  const imp = list.filter(m => m.important);
-  $('waN').textContent = imp.length; $('waN').classList.toggle('zero', !imp.length);
-  $('wa').innerHTML = imp.length ? imp.slice(0, 12).map(m => `<div class="item"><a class="body" href="whatsapp://send" rel="noopener">
-    <div class="top"><span class="who">${esc(m.chat)}${m.sender && m.sender !== m.chat ? ' · ' + esc(m.sender) : ''}</span><span class="when">${esc(ago(m.time))}</span></div>
-    <div class="text">${esc(m.body)}</div></a></div>`).join('') : '<div class="empty">Keine wichtigen Nachrichten.</div>';
-}
-$('setbtn').onclick = () => { $('sGid').value = cfg.gid; $('sMs').value = cfg.ms; $('sTmdb').value = cfg.tmdb; $('sVip').value = cfg.vip.join(', '); themeBtns(); if (!$('dlg').open) $('dlg').showModal(); };
+$('setbtn').onclick = () => { $('sVip').value = cfg.vip.join(', '); themeBtns(); if (!$('dlg').open) $('dlg').showModal(); };
 function themeBtns() { const t = store.get('theme', 'auto'); document.querySelectorAll('#sTheme button').forEach(b => { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-pressed', b.dataset.t === t); }); }
 $('sTheme').onclick = e => { const b = e.target.closest('button'); if (!b) return; store.set('theme', b.dataset.t); setTheme(); themeBtns(); };
 $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close('cancel'); }); // daneben tippen schließt
 $('dlg').addEventListener('close', () => {
   const v = $('dlg').returnValue;
   if (v === 'save') {
-    cfg.gid = $('sGid').value.trim(); cfg.ms = $('sMs').value.trim(); cfg.tmdb = $('sTmdb').value.trim();
     const vip = $('sVip').value.split(',').map(s => s.trim()).filter(Boolean);
     if (vip.join() !== cfg.vip.join()) { cfg.vip = vip; abSet('vip', vip); }
     store.set('cfg', cfg); toast('Gespeichert'); loadAll();
-  } else if (v === 'logout') { store.del('gtok'); store.del('mailCache'); store.del('kalCache'); renderGoogleBtn(); renderMail(null); renderKal(null); toast('Google abgemeldet'); }
-  else if (v === 'mslogout') { store.del('mstok'); store.del('ahCache'); renderAh(null); toast('Microsoft abgemeldet'); }
+  }
 });
 
 // ---------- Fristen (Abgleich Handy ↔ PC) ----------
@@ -630,30 +615,89 @@ try {
   }
 } catch {}
 let fristen = store.get('fristen', null) || FRISTEN_START;
+const fKey = f => f.datum + '|' + f.titel;
+let fEdit = null, fAlle = false; // Schlüssel der Frist im Formular, Erledigte aufgeklappt
 function renderFristen() {
   const today = midnight();
-  const list = fristen.map((f, i) => { const d = new Date(f.datum + 'T00:00:00'); return { ...f, i, tage: Math.round((d - today) / 864e5) }; })
-    .filter(f => f.tage >= (f.ab ? -30 : 0)).sort((a, b) => a.tage - b.tage);
-  $('fristen').innerHTML = list.length ? list.map(f => {
-    const big = f.tage === 0 ? 'Heute' : f.tage === 1 ? 'Morgen' : f.tage < 0 ? 'läuft' : f.tage;
-    const small = f.tage > 1 ? 'Tage' : '';
-    return `<div class="frist${f.tage <= 3 && f.tage >= 0 ? ' hot' : ''}"><div class="cd"><b>${esc(big)}</b><span>${small}</span></div>
-      <div class="fb"><div class="fn">${f.icon ? `<span class="emo">${esc(f.icon)}</span> ` : ''}${esc(f.titel)}</div><div class="fi">${esc(dmy(new Date(f.datum + 'T00:00:00')))}${f.info ? ' · ' + esc(f.info) : ''}</div></div>
-      <button class="del" data-i="${f.i}" aria-label="Löschen">${ic('x', 20)}</button></div>`;
-  }).join('') : '<div class="empty">Keine Fristen.</div>';
+  const alle = fristen.map(f => ({ ...f, tage: Math.round((new Date(f.datum + 'T00:00:00') - today) / 864e5) }));
+  // „ab“ = Zeitraum, der an dem Tag beginnt (kein Zahltermin): läuft 30 Tage mit. Alles andere bleibt stehen, bis es abgehakt ist.
+  const list = alle.filter(f => !f.ok && (!f.ab || f.tage >= -30)).sort((a, b) => a.tage - b.tage);
+  const fertig = alle.filter(f => f.ok && Date.now() - f.ok < 60 * 864e5).sort((a, b) => b.ok - a.ok);
+  const zeile = f => {
+    const spaet = !f.ok && !f.ab && f.tage < 0, dt = new Date(f.datum + 'T00:00:00'), j = dt.getFullYear() !== today.getFullYear() ? dt.getFullYear() : '';
+    const big = f.ok ? ic('ok') : f.tage === 0 ? 'Heute' : f.tage === 1 ? 'Morgen' : f.tage < 0 ? (f.ab ? 'läuft' : -f.tage) : f.tage;
+    const small = f.ok ? '' : spaet ? (f.tage === -1 ? 'Tag drüber' : 'Tage drüber') : f.tage > 1 ? 'Tage' : '';
+    return `<div class="frist${f.ok ? ' weg' : spaet ? ' alt' : f.tage <= 3 && f.tage >= 0 ? ' hot' : ''}"><div class="cd"><b>${big}</b><span>${small}</span></div>
+      <button type="button" class="fb" data-e="${esc(fKey(f))}" aria-label="${esc(f.titel)} bearbeiten"><div class="fn">${f.icon ? `<span class="emo">${esc(f.icon)}</span> ` : ''}${esc(f.titel)}</div><div class="fi">${f.betrag ? `<span class="btr">${esc(eur(f.betrag))}</span> · ` : ''}${f.ok ? (f.betrag ? 'bezahlt ' : 'erledigt ') + esc(dmy(new Date(f.ok))) : esc(dmy(dt)) + j}${f.info ? ' · ' + esc(f.info) : ''}</div></button>
+      ${f.ok ? `<button type="button" class="mini" data-z="${esc(fKey(f))}">Zurück</button>` : `<button type="button" class="ok" data-ok="${esc(fKey(f))}" aria-label="${esc(f.titel)} ${f.betrag ? 'bezahlt' : 'erledigt'}"><i></i></button>`}</div>`;
+  };
+  $('fristen').innerHTML = (list.length ? list.map(zeile).join('') : '<div class="empty">Keine Fristen.</div>') +
+    (fertig.length ? `<button type="button" class="more" id="fertigBtn">${fAlle ? 'Erledigte ausblenden' : 'Erledigt (' + fertig.length + ')'}</button>${fAlle ? fertig.map(zeile).join('') : ''}` : '');
+}
+function fristSetzen(k, ok) { // abhaken oder zurückholen
+  const f = fristen.find(x => fKey(x) === k); if (!f) return;
+  const { ok: _, ...rest } = f; abSet('fr:' + k, ok ? { ...rest, ok: Date.now() } : rest, true);
+}
+function fristForm(f) { // f = vorhandene Frist bearbeiten, sonst neu
+  fEdit = f ? fKey(f) : null;
+  $('fd').value = f ? f.datum : localIso(new Date()); $('ft').value = f?.titel || ''; $('fi').value = f?.info || '';
+  $('fb').value = f?.betrag ? f.betrag.toFixed(2).replace('.', ',') : '';
+  $('fdel').hidden = !f; $('fdel').textContent = 'Löschen'; $('addf').classList.add('on');
+  if (f) $('addf').scrollIntoView({ block: 'nearest', behavior: ruhig.matches ? 'auto' : 'smooth' });
 }
 $('fristen').onclick = e => {
-  const b = e.target.closest('.del'); if (!b) return;
-  const i = +b.dataset.i; const old = fristen[i];
-  fristen = fristen.filter((_, k) => k !== i); store.set('fristen', fristen);
-  const del = store.get('fristen.del', []); del.push(old.datum + '|' + old.titel); store.set('fristen.del', del.slice(-200));
-  abSet('fr:' + old.datum + '|' + old.titel, null); renderFristen(); toast('„' + old.titel + '“ gelöscht');
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'fertigBtn') { fAlle = !fAlle; return renderFristen(); }
+  if (b.dataset.z) return fristSetzen(b.dataset.z, false);
+  if (b.dataset.e) return fristForm(fristen.find(f => fKey(f) === b.dataset.e));
+  const k = b.dataset.ok, f = fristen.find(x => fKey(x) === k); if (!f) return;
+  fristSetzen(k, true); toast(f.betrag ? 'Bezahlt' : 'Erledigt', () => fristSetzen(k, false));
 };
-$('addbtn').onclick = () => { $('addf').classList.toggle('on'); if ($('addf').classList.contains('on')) $('fd').value = localIso(new Date()); };
+$('addbtn').onclick = () => { if ($('addf').classList.contains('on') && !fEdit) $('addf').classList.remove('on'); else fristForm(null); };
+$('fdel').onclick = () => {
+  if ($('fdel').textContent === 'Löschen') { $('fdel').textContent = 'Wirklich löschen?'; return; }
+  const k = fEdit, f = fristen.find(x => fKey(x) === k); $('addf').classList.remove('on'); fEdit = null; if (!f) return;
+  abSet('fr:' + k, null, true); toast('Gelöscht', () => abSet('fr:' + k, f, true));
+};
+// „1.654“, „1.654,50“, „94,96“ und „94.96“ verstehen
+function betrag(t) {
+  t = t.replace(/[€\s]/g, ''); if (!t) return undefined;
+  t = t.includes(',') ? t.replace(/\./g, '').replace(',', '.') : /^\d{1,3}(\.\d{3})+$/.test(t) ? t.replace(/\./g, '') : t;
+  const n = /^\d+(\.\d{1,2})?$/.test(t) ? +t : NaN; return n > 0 ? n : NaN;
+}
 $('addf').onsubmit = e => {
   e.preventDefault();
-  const f = { datum: $('fd').value, titel: $('ft').value.trim(), info: $('fi').value.trim() || undefined };
-  abSet('fr:' + f.datum + '|' + f.titel, f, true); $('ft').value = $('fi').value = ''; $('addf').classList.remove('on'); renderFristen(); toast('Frist gespeichert');
+  const b = betrag($('fb').value); if (Number.isNaN(b)) return toast('Betrag nicht lesbar, z. B. 94,96');
+  const alt = fEdit && fristen.find(x => fKey(x) === fEdit);
+  const f = { ...alt, datum: $('fd').value, titel: $('ft').value.trim(), info: $('fi').value.trim() || undefined, betrag: b };
+  if (!f.titel) return;
+  if (fEdit && fEdit !== fKey(f)) abSet('fr:' + fEdit, null, true);
+  abSet('fr:' + fKey(f), f, true); fEdit = null; $('addf').reset(); $('addf').classList.remove('on'); toast('Frist gespeichert');
+};
+
+// ---------- Notizen (Abgleich Handy ↔ PC) ----------
+let nAlle = false;
+function renderNotiz() {
+  const l = store.get('notiz', []), offen = l.filter(n => !n.ok).sort((a, b) => b.z - a.z), fertig = l.filter(n => n.ok).sort((a, b) => b.ok - a.ok);
+  const zeile = n => `<label class="chk${n.ok ? ' done' : ''}"><input type="checkbox" data-n="${esc(n.k)}"${n.ok ? ' checked' : ''}><span>${esc(n.t)}</span></label>`;
+  $('notizN').textContent = offen.length; $('notizN').classList.toggle('zero', !offen.length);
+  $('notiz').innerHTML = (offen.length ? offen.map(zeile).join('') : '<div class="empty">Nichts offen.</div>') +
+    (fertig.length ? `<button type="button" class="more" id="nBtn">${nAlle ? 'Erledigte ausblenden' : 'Erledigt (' + fertig.length + ')'}</button>${nAlle ? fertig.map(zeile).join('') + '<button type="button" class="hbtn" id="nClr">Erledigte löschen</button>' : ''}` : '');
+}
+$('notizF').onsubmit = e => {
+  e.preventDefault(); const t = $('nT').value.trim(); if (!t) return;
+  const z = Date.now(), k = z.toString(36) + Math.random().toString(36).slice(2, 6); abSet('no:' + k, { k, t, z }, true); $('nT').value = '';
+};
+$('notiz').onchange = e => {
+  const n = store.get('notiz', []).find(x => x.k === e.target.dataset.n); if (!n) return;
+  const { ok: _, ...rest } = n; abSet('no:' + n.k, e.target.checked ? { ...rest, ok: Date.now() } : rest, true);
+  if (e.target.checked) toast('Erledigt', () => abSet('no:' + n.k, rest, true));
+};
+$('notiz').onclick = e => {
+  if (e.target.id === 'nBtn') { nAlle = !nAlle; return renderNotiz(); }
+  if (e.target.id !== 'nClr') return;
+  const weg = store.get('notiz', []).filter(n => n.ok); weg.forEach(n => abSet('no:' + n.k, null, true)); nAlle = false; renderNotiz();
+  toast(weg.length === 1 ? 'Gelöscht' : weg.length + ' gelöscht', () => weg.forEach(n => abSet('no:' + n.k, n, true)));
 };
 
 // ---------- Wetter (Open-Meteo, ohne Schlüssel) ----------
@@ -731,69 +775,27 @@ function renderWetter(w) {
       <div>${Math.round(x.max)}°/${Math.round(x.min)}°</div><div class="r">${mm(x.rain)}</div></div>`; }).join('')}</div>`;
 }
 
-// ---------- Google (Gmail + Kalender) ----------
-const SCOPES = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.readonly';
-const APP_URL = location.origin + location.pathname;
-function gToken() { const t = store.get('gtok', null); return t && t.exp > Date.now() + 60e3 ? t.tok : null; }
-function googleLogin(silent) {
-  if (!cfg.gid) { if (!silent) { toast('Erst Google Client-ID eintragen'); $('setbtn').click(); } return; }
-  if (silent) { const last = store.get('gtry', 0); if (Date.now() - last < 5 * 60e3) return; store.set('gtry', Date.now()); }
-  const st = Math.random().toString(36).slice(2); store.set('gstate', st);
-  const p = new URLSearchParams({ client_id: cfg.gid, redirect_uri: APP_URL, response_type: 'token', scope: SCOPES, include_granted_scopes: 'true', state: st });
-  location.href = 'https://accounts.google.com/o/oauth2/v2/auth?' + p;
-}
-// Rückkehr von der Google-Anmeldung
-if (location.hash.includes('access_token=')) {
-  const h = new URLSearchParams(location.hash.slice(1));
-  if (h.get('state') === store.get('gstate', null)) store.set('gtok', { tok: h.get('access_token'), exp: Date.now() + (+h.get('expires_in') || 3600) * 1000 });
-  history.replaceState(null, '', APP_URL);
-} else if (location.hash.includes('error=')) { history.replaceState(null, '', APP_URL); setTimeout(() => toast('Google-Anmeldung abgebrochen'), 300); }
-function renderGoogleBtn() { const ok = !!gToken(); $('gbtn').textContent = ok ? 'Google verbunden' : 'Google verbinden'; }
-$('gbtn').onclick = () => googleLogin(false);
-async function gget(url) {
-  const tok = gToken(); if (!tok) throw new Error('login');
-  const r = await fetch(url, { headers: { Authorization: 'Bearer ' + tok } });
-  if (r.status === 401) { store.del('gtok'); throw new Error('login'); }
-  if (!r.ok) throw new Error('Google: Fehler ' + r.status);
-  return r.json();
-}
-
+// ---------- Mails und Kalender (vom Pi) ----------
 // Mails
 let doneMails = store.get('doneMails', {});
 const mailKey = m => m.time + '|' + String(m.subject || '').slice(0, 60); // auf Handy und PC gleich, die id nicht
 // Antippen: Handy → FairEmail (diese Mail per Message-ID, sonst Posteingang), PC → neues Outlook
 const ANDROID = /Android/i.test(navigator.userAgent);
 const mailHref = m => ANDROID ? 'intent:' + encodeURIComponent((m.mid || '0').replace(/^<|>$/g, '')) + '#Intent;scheme=mid;package=eu.faircode.email;end' : 'ms-outlook:';
-function important(m) {
-  if (m.imp != null) return m.imp;
-  const hay = (m.from + ' ' + m.subject).toLowerCase();
-  if (cfg.vip.some(v => hay.includes(v.toLowerCase()))) return true;
-  if (m.unsub || /newsletter|no-?reply|noreply|angebot|rabatt|deals|% /i.test(hay)) return false;
-  return true;
-}
 async function loadMail() {
   if (PI) return piMails();
-  if (PC) { const d = await pcLoad(); renderWa(d.wa || []);
+  if (PC) { const d = await pcLoad();
     const r = await fetch('/api/mails', { cache: 'no-store' }).catch(() => null);
     const mails = r?.ok ? mailListe(await r.json()) : (d.mail || []).map(m => ({ id: m.id, from: m.fromName || m.fromAddr, subject: m.subject, snippet: m.account || '', time: m.time, unread: false, imp: !!m.important, link: m.link }));
     store.set('mailCache', mails); renderMail(mails); return; }
-  const list = await gget('https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=30&q=' + encodeURIComponent('in:inbox newer_than:7d -category:promotions -category:social'));
-  const ids = (list.messages || []).map(m => m.id);
-  const msgs = await Promise.all(ids.map(id => gget(`https://gmail.googleapis.com/gmail/v1/users/me/messages/${id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=List-Unsubscribe`).catch(() => null)));
-  const mails = msgs.filter(Boolean).map(m => {
-    const h = n => (m.payload.headers.find(x => x.name.toLowerCase() === n.toLowerCase()) || {}).value || '';
-    const from = h('From').replace(/<.*>/, '').replace(/"/g, '').trim() || h('From');
-    return { id: m.id, from, subject: h('Subject') || '(kein Betreff)', snippet: m.snippet || '', time: +m.internalDate, unread: (m.labelIds || []).includes('UNREAD'), unsub: !!h('List-Unsubscribe') };
-  }).sort((a, b) => b.time - a.time);
-  store.set('mailCache', mails); renderMail(mails);
 }
 function renderMail(mails, err) {
-  if (err === 'login' || (!mails && !gToken())) { $('mail').innerHTML = googleHint(); $('mailN').textContent = '–'; return; }
+  if (!DA) { $('mail').innerHTML = KEIN_PI; $('mailN').textContent = '–'; return; }
   if (err) { $('mail').innerHTML = `<div class="err">${esc(err)}</div>`; return; }
   if (!mails) return;
-  if (PC || PI) mails.forEach(m => { if (doneMails[m.id] && !ab['dm:' + mailKey(m)]) abSet('dm:' + mailKey(m), 1); }); // früher Abgehaktes übernehmen
+  mails.forEach(m => { if (doneMails[m.id] && !ab['dm:' + mailKey(m)]) abSet('dm:' + mailKey(m), 1); }); // früher Abgehaktes übernehmen
   const open = mails.filter(m => !doneMails[m.id] && !doneMails[mailKey(m)]);
-  const imp = open.filter(important);
+  const imp = open.filter(m => m.imp);
   $('mailN').textContent = imp.length; $('mailN').classList.toggle('zero', !imp.length);
   const row = m => `<div class="item"><a class="body" href="${esc(mailHref(m))}">
       <div class="top"><span class="who">${m.unread ? '<span class="neu" role="img" aria-label="ungelesen"></span>' : ''}${esc(m.from)}</span><span class="when">${esc(ago(m.time))}</span></div>
@@ -815,25 +817,9 @@ async function loadKal() {
   if (PC) { const d = await pcLoad();
     const list = (d.events || []).filter(e => e.end > Date.now()).map(e => ({ id: e.id, title: e.title, loc: e.location || '', start: e.start, end: e.end, allDay: !!e.allDay, link: '', cal: e.calendar || '' })).sort((a, b) => a.start - b.start);
     store.set('kalCache', list); renderKal(list); return; }
-  const cals = await gget('https://www.googleapis.com/calendar/v3/users/me/calendarList?minAccessRole=reader');
-  const from = midnight(), to = new Date(from.getTime() + 8 * 864e5);
-  const evs = [];
-  await Promise.all((cals.items || []).filter(c => c.selected !== false && !c.hidden).map(async c => {
-    const r = await gget(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(c.id)}/events?singleEvents=true&orderBy=startTime&maxResults=50&timeMin=${from.toISOString()}&timeMax=${to.toISOString()}`).catch(() => ({ items: [] }));
-    for (const e of r.items || []) {
-      if (e.status === 'cancelled') continue;
-      const allDay = !!e.start.date;
-      const s = allDay ? new Date(e.start.date + 'T00:00:00') : new Date(e.start.dateTime);
-      const en = allDay ? new Date(e.end.date + 'T00:00:00') : new Date(e.end.dateTime);
-      evs.push({ id: c.id + e.id, title: e.summary || '(ohne Titel)', loc: e.location || '', start: s.getTime(), end: en.getTime(), allDay, link: e.htmlLink, cal: c.summaryOverride || c.summary });
-    }
-  }));
-  const seen = new Set();
-  const list = evs.filter(e => e.end > Date.now() && !seen.has(e.title + e.start) && seen.add(e.title + e.start)).sort((a, b) => a.start - b.start);
-  store.set('kalCache', list); renderKal(list);
 }
 function renderKal(list, err) {
-  if (err === 'login' || (!list && !gToken())) { $('kal').innerHTML = googleHint(); $('kalN').textContent = '–'; return; }
+  if (!DA) { $('kal').innerHTML = KEIN_PI; $('kalN').textContent = '–'; return; }
   if (err) { $('kal').innerHTML = `<div class="err">${esc(err)}</div>`; return; }
   if (!list) return;
   const today = midnight().getTime();
@@ -851,67 +837,14 @@ function renderKal(list, err) {
       <div>${e === nx ? `<span class="nx">${!e.allDay && e.start <= nowMs ? 'Läuft gerade' : 'Nächster Termin'}</span>` : ''}<div><b>${esc(e.title)}</b></div>${e.loc ? `<div class="loc">${esc(e.loc)}</div>` : ''}</div></a>`;
   }).join('') : '<div class="empty">Keine Termine in den nächsten 7 Tagen.</div>';
 }
-function googleHint() {
-  return cfg.gid ? '<div class="hint">Nicht mit Google verbunden.</div><button class="cta glog">Google verbinden</button>'
-                 : '<div class="hint">Noch nicht eingerichtet: Google Client-ID unter Einstellungen eintragen.</div>';
-}
-document.addEventListener('click', e => { if (e.target.closest('.glog')) googleLogin(false); });
-
-// ---------- AH-Kasse (Excel direkt aus deinem OneDrive, nur aufs Handy) ----------
-const MS_AUTH = 'https://login.microsoftonline.com/consumers/oauth2/v2.0/';
-const MS_SCOPE = 'Files.Read offline_access';
-const AH_PATH = ['FCR', '2_Beiträge_und_Kasse', 'Beiträge_und_Kassenbuch_AH.xlsx'];
+// ---------- AH-Kasse (Excel vom Pi) ----------
+const AH_PATH = 'FCR/2_Beiträge_und_Kasse/Beiträge_und_Kassenbuch_AH.xlsx';
 const AH_JAHR = '2027', AH_FRIST = '2027-01-20';
-const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-async function msLogin(silent) {
-  if (!cfg.ms) { if (!silent) { toast('Erst Microsoft Client-ID eintragen'); $('setbtn').click(); } return; }
-  if (silent) { const last = store.get('mstry', 0); if (Date.now() - last < 5 * 60e3) return false; store.set('mstry', Date.now()); }
-  const ver = b64url(crypto.getRandomValues(new Uint8Array(32)));
-  const chal = b64url(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ver)));
-  const st = 'ms' + Math.random().toString(36).slice(2);
-  store.set('msver', ver); store.set('msstate', st);
-  const p = new URLSearchParams({ client_id: cfg.ms, response_type: 'code', redirect_uri: APP_URL, scope: MS_SCOPE, state: st, code_challenge: chal, code_challenge_method: 'S256', ...(silent ? { prompt: 'none' } : {}) });
-  location.href = MS_AUTH + 'authorize?' + p;
-  return true;
-}
-async function msTokenReq(params) {
-  const r = await fetch(MS_AUTH + 'token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ client_id: cfg.ms, scope: MS_SCOPE, ...params }) });
-  const j = await r.json();
-  if (!r.ok) throw new Error(j.error === 'invalid_grant' ? 'login' : 'Microsoft: ' + (j.error_description || j.error || r.status).toString().split('\n')[0].slice(0, 120));
-  store.set('mstok', { tok: j.access_token, exp: Date.now() + (j.expires_in || 3600) * 1000, rt: j.refresh_token });
-  return j.access_token;
-}
-// Rückkehr von der Microsoft-Anmeldung
-const msBack = (() => {
-  const q = new URLSearchParams(location.search);
-  if (!(q.get('state') || '').startsWith('ms')) return null;
-  history.replaceState(null, '', APP_URL);
-  if (q.get('state') !== store.get('msstate', null)) return null;
-  if (q.get('error')) { if (q.get('error') !== 'interaction_required' && q.get('error') !== 'login_required') setTimeout(() => toast('Microsoft-Anmeldung abgebrochen'), 300); return null; }
-  return msTokenReq({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: APP_URL, code_verifier: store.get('msver', '') }).catch(e => { setTimeout(() => toast(e.message === 'login' ? 'Microsoft: bitte neu anmelden' : e.message), 300); });
-})();
-async function msToken() {
-  if (msBack) await msBack;
-  const t = store.get('mstok', null);
-  if (!t) throw new Error('login');
-  if (t.exp > Date.now() + 60e3) return t.tok;
-  if (t.rt) return msTokenReq({ grant_type: 'refresh_token', refresh_token: t.rt }).catch(e => { if (e.message === 'login') store.del('mstok'); throw e; });
-  throw new Error('login');
-}
 const num = v => typeof v === 'number' ? v : 0;
 const eur = v => v.toLocaleString('de-DE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
 async function loadAh() {
-  const tok = await msToken();
-  const itemUrl = 'https://graph.microsoft.com/v1.0/me/drive/root:/' + AH_PATH.map(encodeURIComponent).join('/');
-  const r = await fetch(itemUrl, { headers: { Authorization: 'Bearer ' + tok } });
-  if (r.status === 401) { store.del('mstok'); throw new Error('login'); }
-  if (r.status === 404) throw new Error('Excel nicht gefunden: OneDrive/' + AH_PATH.join('/'));
-  if (!r.ok) throw new Error('OneDrive: Fehler ' + r.status);
-  const meta = await r.json();
-  const dl = meta['@microsoft.graph.downloadUrl'];
-  const fr = dl ? await fetch(dl) : await fetch(itemUrl + ':/content', { headers: { Authorization: 'Bearer ' + tok } });
-  if (!fr.ok) throw new Error('Excel-Download: Fehler ' + fr.status);
-  const buf = await fr.arrayBuffer();
+  const f0 = await datei(AH_PATH); if (!f0) throw new Error('Excel nicht gefunden');
+  const buf = await f0.r.arrayBuffer();
   const head = new Uint8Array(buf.slice(0, 2));
   if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('Download ist keine Excel-Datei (' + buf.byteLength + ' Bytes)');
   if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.mini.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('Excel-Leser fehlt')); document.head.appendChild(sc); });
@@ -921,11 +854,11 @@ async function loadAh() {
   const v = (sh, a) => sh[a] ? sh[a].v : null;
   // gleiche Rechnung wie ah.py status
   const rates = { Aktiv: v(ws, 'C5') || 60, Passiv: v(ws, 'C6') || 30 };
-  let soll = 0, ein = 0; const paid = [], open = [], mitglieder = [];
+  let soll = 0, ein = 0, bar = 0; const paid = [], open = [], mitglieder = [];
   for (let row = 15; row <= 70; row++) {
     const nn = v(ws, 'B' + row); if (!nn) continue;
     const beitrag = rates[v(ws, 'D' + row)] || 0, bez = num(v(ws, 'F' + row));
-    soll += beitrag; ein += bez;
+    soll += beitrag; ein += bez; if (/^bar$/i.test(String(v(ws, 'H' + row) || '').trim())) bar += bez;
     mitglieder.push({ n: String(nn), vn: String(v(ws, 'C' + row) || ''), st: String(v(ws, 'D' + row) || '–'), ok: !!beitrag && bez >= beitrag });
     (bez >= beitrag && beitrag ? paid : open).push({ n: String(nn), vn: String(v(ws, 'C' + row) || ''), rest: beitrag - bez });
   }
@@ -935,35 +868,72 @@ async function loadAh() {
     if (typeof E === 'number') { e += E; if (v(kb, 'C' + row) === 'Spende') sp += E; }
     if (typeof F === 'number') f += F;
   }
-  const ah = { kasse: Math.round((num(v(kb, 'G4')) + e - f) * 100) / 100, paid: paid.length, open: open.sort((a, b) => a.n.localeCompare(b.n, 'de')), mitglieder: mitglieder.sort((a, b) => a.n.localeCompare(b.n, 'de')), soll, ein, spenden: sp, aus: f, stand: Date.parse(meta.lastModifiedDateTime), at: Date.now() };
+  const ah = { kasse: Math.round((num(v(kb, 'G4')) + e - f) * 100) / 100, paid: paid.length, open: open.sort((a, b) => a.n.localeCompare(b.n, 'de')), mitglieder: mitglieder.sort((a, b) => a.n.localeCompare(b.n, 'de')), soll, ein, bar, spenden: sp, aus: f, stand: f0.t, at: Date.now() };
   store.set('ahCache', ah); renderAh(ah);
 }
 let showOpen = false, showAll = false;
 function renderAh(a, err) {
   if (a && barQ.length) a = barMix(a);
-  const linked = !!store.get('mstok', null);
-  $('msbtn').textContent = linked ? 'Microsoft verbunden' : 'Microsoft verbinden';
-  let top = '';
-  if (err === 'login' || (!linked && !a)) top = cfg.ms ? '<div class="hint">Nicht mit Microsoft (OneDrive) verbunden.</div><button class="cta mslog">Microsoft verbinden</button>'
-    : '<div class="hint">Noch nicht eingerichtet: Microsoft Client-ID unter Einstellungen eintragen.</div>';
-  else if (err) top = `<div class="err">${esc(err)}</div>`;
+  const top = !DA ? KEIN_PI : err ? `<div class="err">${esc(err)}</div>` : '';
   if (!a) { $('ah').innerHTML = top; return; }
   const n = a.paid + a.open.length, pct = n ? Math.round(a.paid / n * 100) : 0;
   const tage = Math.round((new Date(AH_FRIST + 'T00:00:00') - midnight()) / 864e5);
   const st = a.stand ? new Date(a.stand) : null;
   const anim = (!ahAnimDone || performance.now() - ahT0 < 900) && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tippt = ['etT', 'einB'].map(i => [i, $(i)?.value]); // Eingaben beim Neuzeichnen behalten
   $('ah').innerHTML = top + `<div class="ahtop"><div class="k" data-to="${a.kasse}">${esc(eur(anim ? 0 : a.kasse))}</div><div class="hint">Kassenstand</div></div>
     <div class="meter" role="img" aria-label="${pct} Prozent bezahlt"><i style="width:${anim ? 0 : pct}%" data-w="${pct}"></i></div>
     <div class="hint"><b>${a.paid}</b> bezahlt · <b>${a.open.length}</b> offen${tage >= 0 ? ` · Frist in <b>${tage}</b> Tagen` : ''}</div>
     <div class="ahnums"><div><b data-to="${a.ein}">${esc(eur(anim ? 0 : a.ein))}</b><span>Beiträge drin</span></div><div><b data-to="${a.soll}">${esc(eur(anim ? 0 : a.soll))}</b><span>Beiträge Soll</span></div><div><b data-to="${a.spenden}">${esc(eur(anim ? 0 : a.spenden))}</b><span>Spenden</span></div></div>
+    ${barBei(a)}
     ${a.open.length ? `<button class="more" id="openbtn">${showOpen ? 'Offene ausblenden' : 'Wer ist noch offen?'}</button>` : ''}
-    ${showOpen ? `<div class="offen">${a.open.map(o => `<span>${esc(o.vn)} ${esc(o.n)} (${esc(String(o.rest))} €)</span>`).join('')}</div>` : ''}
+    ${showOpen ? offenListe(a) : ''}
     ${a.mitglieder ? `<button class="more" id="allbtn">${showAll ? 'Mitglieder ausblenden' : 'Alle Mitglieder (' + a.mitglieder.length + ')'}</button>` : ''}
     ${showAll && a.mitglieder ? `<div class="hint" style="margin-top:6px">Aktiv: <b>${a.mitglieder.filter(m => m.st === 'Aktiv').length}</b> · Passiv: <b>${a.mitglieder.filter(m => m.st === 'Passiv').length}</b></div>
       <div class="mitgl">${a.mitglieder.map(m => `<div>${ic(m.ok ? 'ok' : 'leer', 20)}<span>${esc(m.vn)} ${esc(m.n)}</span><span class="st ${m.st === 'Aktiv' ? 'a' : 'p'}">${esc(m.st)} · ${m.ok ? 'bezahlt' : 'offen'}</span></div>`).join('')}</div>` : ''}
     <div class="hint" style="margin-top:12px">Excel zuletzt geändert: ${st ? esc(WD[st.getDay()] + ' ' + dmy(st) + ' ' + hm(st)) : '–'}</div>`;
+  tippt.forEach(([i, v]) => { if (v != null && $(i)) $(i).value = v; });
   renderBar();
   if (anim && area === 'verein') { if (ahAnimDone) $('ah').querySelectorAll('.meter i').forEach(i => i.style.width = i.dataset.w + '%'); else ahCount(); }
+}
+// Bargeld, das noch bei Bob liegt = bar bezahlte Beiträge laut Excel minus eingezahlt (Eintrag bz: im Abgleich)
+let barEin = false;
+const barRest = a => Math.round(((a.bar || 0) - store.get('bar.ein', []).reduce((s, x) => s + x.b, 0)) * 100) / 100;
+function barBei(a) {
+  if (a.bar == null) return '';
+  const rest = barRest(a);
+  return `<div class="barbei"><div><b>${esc(eur(rest))}</b><div class="hint">Bargeld noch bei dir (nur Beiträge)</div></div>${rest > 0 ? `<button type="button" class="mini" id="einBtn">${barEin ? 'Abbrechen' : 'Eingezahlt'}</button>` : ''}</div>` +
+    (barEin && rest > 0 ? `<form class="row2" id="einF" style="margin-top:8px"><input type="text" inputmode="decimal" id="einB" value="${esc(rest.toFixed(2).replace('.', ','))}" aria-label="Eingezahlter Betrag"><button class="cta" type="submit">Speichern</button></form>` : '');
+}
+$('ah').onsubmit = e => {
+  e.preventDefault(); const b = betrag($('einB').value), a = store.get('ahCache', null), rest = barRest(barMix(a));
+  if (!b) return toast('Betrag nicht lesbar, z. B. 60');
+  if (b > rest) return toast('Mehr als ' + eur(rest) + ' liegt nicht bei dir');
+  const k = 'bz:' + sid(); barEin = false; abSet(k, { t: Date.now(), b }, true); toast(eur(b) + ' eingezahlt', () => abSet(k, null, true));
+};
+// Erinnerung: Text je Mitglied, verschickt wird immer von Hand. Wer dran war, steht im Abgleich (er:Name)
+const ERINNERUNG = 'Servus {Name}, kleine Erinnerung vom Kassier: Dein AH-Beitrag {Jahr} über {Betrag} ist noch offen. Bis {Frist} kannst du bar bei mir oder per PayPal zahlen. Merci dir!';
+let textAuf = false;
+const erText = () => store.get('ertext', '') || ERINNERUNG;
+const erFertig = o => erText().replace(/\{(\w+)\}/g, (x, k) => ({ Name: o.vn || o.n, Jahr: AH_JAHR, Betrag: String(o.rest).replace('.', ',') + ' €', Frist: dmy(new Date(AH_FRIST + 'T00:00:00')) }[k] ?? x));
+function offenListe(a) {
+  const er = store.get('erinnert', {});
+  return `<div class="offenl">${a.open.map((o, i) => { const w = er[mname(o)]; return `<div><span>${esc(mname(o))}<small>${esc(String(o.rest))} €${w ? ' · erinnert ' + esc(dmy(new Date(w))) : ''}</small></span><button type="button" class="mini" data-er="${i}">${w ? 'Nochmal' : 'Erinnern'}</button></div>`; }).join('')}</div>
+    <button type="button" class="more" id="etBtn">${textAuf ? 'Text schließen' : 'Erinnerungstext ändern'}</button>
+    ${textAuf ? `<div style="margin-top:8px"><textarea class="etext" id="etT" maxlength="900" aria-label="Erinnerungstext">${esc(erText())}</textarea><div class="hint">{Name}, {Betrag}, {Jahr} und {Frist} werden automatisch ersetzt.</div><div class="row2" style="margin-top:8px"><button type="button" class="cta" id="etS">Speichern</button><button type="button" class="hbtn" id="etR">Standardtext</button></div></div>` : ''}`;
+}
+async function kopieren(t) {
+  if (navigator.clipboard) return navigator.clipboard.writeText(t);
+  const x = document.createElement('textarea'); x.value = t; x.style.position = 'fixed'; x.style.opacity = 0; document.body.append(x); x.select(); // PC läuft über http, dort fehlt navigator.clipboard
+  const ok = document.execCommand('copy'); x.remove(); if (!ok) throw new Error('kopieren');
+}
+async function erinnern(o) {
+  const text = erFertig(o), k = 'er:' + mname(o), alt = store.get('erinnert', {})[mname(o)] || null;
+  try {
+    if (ANDROID && navigator.share) await navigator.share({ text }); // Teilen-Menü: WhatsApp und Empfänger wählt Bob selbst
+    else await kopieren(text);
+  } catch (e) { if (e.name !== 'AbortError') toast('Text konnte nicht kopiert werden'); return; }
+  abSet(k, Date.now(), true); toast(ANDROID && navigator.share ? 'Als erinnert vermerkt' : 'Text kopiert, als erinnert vermerkt', () => abSet(k, alt, true));
 }
 // ---------- Barzahlung: Name + Aktiv/Passiv, Betrag automatisch, Datum intern. Geht verschlüsselt über ntfy an den Pi (wie Schalen) ----------
 const BAR_B = { Aktiv: 60, Passiv: 30 }, BL = 'Apps/Wichtig-Dashboard/bar.json';
@@ -974,7 +944,7 @@ function barMix(a) { // noch nicht vom Pi gebuchte Zahlungen schon mitrechnen
   for (const o of barQ) {
     const k = a.open.findIndex(x => x.n === o.n && x.vn === o.vn); if (k < 0) continue;
     const rest = a.open[k].rest - o.b; if (rest > 0) a.open[k] = { ...a.open[k], rest }; else { a.open.splice(k, 1); a.paid++; }
-    a.ein += o.b; a.kasse = Math.round((a.kasse + o.b) * 100) / 100;
+    a.ein += o.b; if (a.bar != null) a.bar += o.b; a.kasse = Math.round((a.kasse + o.b) * 100) / 100;
     a.mitglieder.forEach(m => { if (m.n === o.n && m.vn === o.vn && rest <= 0) m.ok = true; });
   }
   return a;
@@ -1153,15 +1123,15 @@ function m2s(m) { const t = m.tore; const a = m.heim ? t.pointsTeam1 : t.pointsT
 // ---------- Reise (Daten nur per Einrichtungs-Link, Haken im Abgleich Handy ↔ PC) ----------
 function renderReise() {
   const r = store.get('reise', null), done = store.get('reise.done', {}), extra = store.get('reise.extra', []);
-  if (!r) { $('reise').innerHTML = '<div class="hint">Noch keine Reise hinterlegt. Sie kommt über deinen persönlichen Einrichtungs-Link.</div>'; return; }
+  const vorbei = !r || midnight() > new Date((r.ende || r.start) + 'T00:00:00');
+  $('t-reise').classList.toggle('weg', vorbei); if (vorbei) return; // nach der Reise ausgeblendet, bis eine neue da ist
   const start = new Date(r.start + 'T00:00:00'), ende = new Date((r.ende || r.start) + 'T00:00:00');
   const tage = Math.round((start - midnight()) / 864e5);
   const items = (r.todos || []).concat(extra).map((t, i) => ({ ...t, k: t.k || ('x' + i + t.t) }));
   const offen = items.filter(t => !done[t.k]).length;
-  const cd = tage > 0 ? `Noch <b>${tage}</b> Tage` : midnight() <= ende ? 'Gute Reise!' : 'Reise vorbei';
-  const cdHtml = tage > 0 ? `<div class="vnum">${tage}</div><div class="vlbl">${tage === 1 ? 'Tag' : 'Tage'} bis zur Kreuzfahrt</div>` : `<div class="vlbl solo">${cd}</div>`;
+  const cdHtml = tage > 0 ? `<div class="vnum">${tage}</div><div class="vlbl">${tage === 1 ? 'Tag' : 'Tage'} bis zur Reise</div>` : `<div class="vlbl solo">Gute Reise!</div>`;
   $('reise').innerHTML = `<div class="vcd">${cdHtml}</div>
-    <div class="vinfo"><div class="big">${esc(r.titel)}</div><div class="hint">${dmy(start)}–${dmy(ende)}${ende.getFullYear()} · ${esc(r.ort || '')}</div><span class="pill">${offen ? offen + ' Punkte offen' : 'alles erledigt'}</span></div>` +
+    <div class="vinfo"><div class="big">${esc(r.titel)}</div><div class="hint">${dmy(start)}–${dmy(ende)}${ende.getFullYear()} · ${esc(r.ort || '')}</div><span class="pill">${offen ? offen + (offen === 1 ? ' Punkt offen' : ' Punkte offen') : 'alles erledigt'}</span></div>` +
     items.sort((a, b) => (a.d || '9') < (b.d || '9') ? -1 : 1).map(t => {
       const late = t.d && !done[t.k] && new Date(t.d + 'T00:00:00') <= new Date(Date.now() + 3 * 864e5);
       return `<label class="chk ${done[t.k] ? 'done' : ''} ${late ? 'late' : ''}"><input type="checkbox" data-k="${esc(t.k)}" ${done[t.k] ? 'checked' : ''}><span>${esc(t.t)}${t.d ? `<small>bis ${dmy(new Date(t.d + 'T00:00:00'))}</small>` : ''}</span></label>`;
@@ -1171,14 +1141,24 @@ $('reise').onchange = e => { const k = e.target.dataset.k; if (!k) return; abSet
 $('reiseAdd').onclick = () => $('reiseForm').classList.toggle('on');
 $('rSave').onclick = () => { const t = $('rT').value.trim(); if (!t) return; const x = { t, d: $('rD').value || undefined, k: 'u' + Date.now() }; abSet('rx:' + x.k, x, true); $('rT').value = $('rD').value = ''; $('reiseForm').classList.remove('on'); renderReise(); };
 
-// ---------- Audi A6 Avant C9: nur km-Stand (Audi-Abruf geht zurzeit nicht) ----------
+// ---------- Audi A6 Avant C9: km-Stand von Hand (Audi-Abruf geht zurzeit nicht), Vergleich mit dem Leasing-Soll ----------
+// Soll = Start-km + Jahres-km anteilig bis zum Ablesetag. Die Vertragswerte kommen vom Pi (reise-auto.json), nicht aus dem Code
+function kmAmpel(c, last) {
+  if (!c?.start || !(c.kmJahr > 0) || !last) return '';
+  const tag = d => Date.parse(d + 'T12:00:00Z') / 864e5, tage = tag(last.d) - tag(c.start); if (tage < 0) return '';
+  const diff = Math.round(last.km - ((c.startKm || 0) + c.kmJahr * tage / 365)), monat = c.kmJahr / 12;
+  const [art, text] = diff <= 0 ? ['gut', 'Im Plan'] : diff <= monat ? ['knapp', 'Leicht drüber'] : ['drueber', 'Deutlich drüber'];
+  const z = n => Math.abs(n).toLocaleString('de-DE');
+  return `<div class="ampel ${art}"><i></i><div><b>${text}</b><div class="hint">${diff === 0 ? 'genau auf dem Soll' : z(diff) + ' km ' + (diff > 0 ? 'über' : 'unter') + ' dem Soll'} bei ${z(c.kmJahr)} km im Jahr</div></div></div>`;
+}
 function renderAudi() {
   let log = store.get('audi.km', []); const c = store.get('audiCfg', null);
   if (c && !log.length && Array.isArray(c.log)) { log = c.log; store.set('audi.km', log); }
   const last = log[log.length - 1], d = last ? new Date(last.d + 'T00:00:00') : null;
   const tipp = $('kmIn')?.value || '';
-  $('audi').innerHTML = `<div class="carpic"><img src="audi.webp" alt="Schwarzer Audi A6 Avant C9"></div>
-    <div class="kmbox"><div class="hint">km-Stand</div><div class="kmv">${last ? last.km.toLocaleString('de-DE') + '<small>km</small>' : '–'}</div>${d ? `<div class="hint">Stand ${WD[d.getDay()]}, ${dmy(d)}${d.getFullYear()}</div>` : '<div class="hint">Noch nichts eingetragen</div>'}</div>
+  $('audi').innerHTML = `<div class="auto"><div class="kmbox"><div class="hint">km-Stand</div><div class="kmv">${last ? last.km.toLocaleString('de-DE') + '<small>km</small>' : '–'}</div>${d ? `<div class="hint">Stand ${WD[d.getDay()]}, ${dmy(d)}${d.getFullYear()}</div>` : '<div class="hint">Noch nichts eingetragen</div>'}</div>
+      <div class="carpic"><img src="audi.webp" alt="Schwarzer Audi A6 Avant C9"></div></div>
+    ${kmAmpel(c, last)}
     <div class="row2"><input type="number" inputmode="numeric" id="kmIn" placeholder="Neuer km-Stand" aria-label="km-Stand"><button class="cta" type="button" id="kmSave">Speichern</button></div>`;
   $('kmIn').value = tipp;
   $('kmSave').onclick = () => { const v = parseInt($('kmIn').value, 10); if (!(v > 0)) return; $('kmIn').value = ''; abSet('km:' + localIso(new Date()), v, true); toast('km-Stand gespeichert'); };
@@ -1236,17 +1216,12 @@ function renderArbeit(j) {
 
 $('arbeit').onclick = e => { const c = e.target.closest('.day3 > div'); if (!c) return; arbeitSel = +c.dataset.i; renderArbeit(store.get('arbeit', null)); };
 
-// ---------- Zuhause (Homematic IP über PC-Dashboard → OneDrive) ----------
+// ---------- Zuhause (Homematic IP vom Pi) ----------
 const FENSTER = { OPEN: 'offen', TILTED: 'gekippt', CLOSED: 'zu' };
 let zuhErr = null;
 async function loadZuhause() {
-  if (!cfg.ms) { if (!store.get('zuhause', null)) $('zuhause').innerHTML = '<div class="hint">Zuerst Microsoft verbinden (wie bei der AH-Kasse).</div>'; return; }
-  const tok = await msToken();
-  const r = await fetch(BAFF_DIR + '/zuhause.json', { headers: { Authorization: 'Bearer ' + tok } });
-  if (r.status === 401) { store.del('mstok'); throw new Error('login'); }
-  if (r.status === 404) throw new Error('Noch keine Heizungsdaten vom Raspberry Pi.');
-  if (!r.ok) throw new Error('OneDrive: Fehler ' + r.status);
-  const z = await (await fetch((await r.json())['@microsoft.graph.downloadUrl'])).json();
+  if (!DA) { $('zuhause').innerHTML = KEIN_PI; return; }
+  const z = await dateiJson(OD + 'zuhause.json'); if (!z) throw new Error('Noch keine Heizungsdaten vom Pi.');
   store.set('zuhause', z); renderZuhause(z);
 }
 // Symbole für Räume, Fenster und Türen
@@ -1276,8 +1251,7 @@ function renderZuhause(z) {
   h += z.raeume.map(r => `<div class="tonne" style="justify-content:space-between"><div><b class="znm">${hausIcon(r.raum)}${esc(r.raum)}</b>${r.fenster && r.fenster !== 'CLOSED' ? ` <small>${FENSTER[r.fenster] || ''}</small>` : ''}<div class="hint">Soll ${r.soll != null ? r.soll.toFixed(1).replace('.', ',') + '°' : '–'}${r.feuchte != null ? ' · Feuchte ' + r.feuchte + ' %' : ''}</div></div><span class="big">${r.ist != null ? r.ist.toFixed(1).replace('.', ',') + '°' : '–'}</span></div>`).join('');
   if (z.kontakte.length) h += '<div class="hint" style="margin-top:10px">Fenster &amp; Türen:</div>' + z.kontakte.map(k => `<div class="tonne ${k.zustand !== 'CLOSED' ? 'morgen' : ''}" style="justify-content:space-between"><div><b class="znm">${hausIcon(k.name, k.zustand)}${esc(k.name)}</b><div class="hint">${esc(k.raum)}</div></div><span style="text-align:right">${FENSTER[k.zustand] || esc(k.zustand)}${k.batterie ? '<div class="hint">Batterie schwach</div>' : ''}${k.seit && k.zustand !== 'CLOSED' ? `<div class="hint">${seitText(k.seit)}</div>` : ''}</span></div>`).join('');
   h += `<div class="hint" style="margin-top:8px">${alt ? 'Veraltet: ' : ''}Stand ${WD[st.getDay()]} ${hm(st)}${alt && !zuhErr ? ' (Pi aus?)' : ''}</div>`;
-  if (zuhErr) h += zuhErr === 'login' ? '<div class="err" style="margin-top:8px">Nicht neu geladen: Microsoft-Anmeldung abgelaufen. Der Pi läuft.</div><button class="cta mslog">Microsoft neu anmelden</button>'
-    : `<div class="err" style="margin-top:8px">Nicht neu geladen: ${esc(zuhErr)}</div>`;
+  if (zuhErr) h += `<div class="err" style="margin-top:8px">Nicht neu geladen: ${esc(zuhErr)}</div>`;
   $('zuhause').innerHTML = h;
 }
 
@@ -1287,7 +1261,7 @@ const tonne = t => (TONNE.find(x => x[0].test(t)) || [0, 'tonne', t]);
 function renderMuell() {
   const today = localIso(new Date()), morgen = localIso(new Date(Date.now() + 864e5));
   const list = store.get('muell', []).filter(m => m.d >= today).sort((a, b) => a.d < b.d ? -1 : 1);
-  if (!list.length) { $('muell').innerHTML = '<div class="hint">Noch keine Abfuhrtermine. Tippe „+ / Import“ und lade den Abfuhrkalender (.ics) oder trage Termine ein.</div>'; return; }
+  if (!list.length) { $('muell').innerHTML = '<div class="hint">Noch keine Abfuhrtermine. Tippe auf „+ Neu“ und lade den Abfuhrkalender (.ics) oder trage Termine ein.</div>'; return; }
   const first = list[0].d;
   $('muell').innerHTML = list.slice(0, 5).map(m => {
     const d = new Date(m.d + 'T00:00:00'), [, bild, name] = tonne(m.t);
@@ -1297,35 +1271,26 @@ function renderMuell() {
 }
 function addMuell(items) { const cur = store.get('muell', []); const key = m => m.d + '|' + m.t; const have = new Set(cur.map(key)); const all = cur.concat(items.filter(m => !have.has(key(m)))); store.set('muell', all.filter(m => m.d >= localIso(new Date(Date.now() - 864e5))).slice(-400)); renderMuell(); }
 function muellNeu(items) { addMuell(items); items.forEach(m => abSet('mu:' + m.d + '|' + m.t, 1)); }
-// Fristen vom PC-Dashboard (OneDrive Apps/Wichtig-Dashboard/fristen.json) dazunehmen; am Handy gelöschte bleiben weg
+// Fristen vom Pi (fristen.json) dazunehmen; in der App gelöschte bleiben weg
 async function loadFristenOD() {
-  if (!cfg.ms) return;
-  const tok = await msToken();
-  const r = await fetch(BAFF_DIR + '/fristen.json', { headers: { Authorization: 'Bearer ' + tok } });
-  if (!r.ok) return;
-  const j = await (await fetch((await r.json())['@microsoft.graph.downloadUrl'])).json();
+  if (!DA) return;
+  const j = await dateiJson(OD + 'fristen.json'); if (!j) return;
   const del = new Set(store.get('fristen.del', [])), have = new Set(fristen.map(f => f.datum + '|' + f.titel));
   const neu = (j.fristen || []).filter(f => f.datum && f.titel && !del.has(f.datum + '|' + f.titel) && !have.has(f.datum + '|' + f.titel));
   if (neu.length) { fristen = fristen.concat(neu); store.set('fristen', fristen); renderFristen(); }
 }
-// Reise- und Audi-Daten vom PC (OneDrive Apps/Wichtig-Dashboard/reise-auto.json)
+// Reise- und Audi-Daten vom Pi (reise-auto.json)
 async function loadReiseOD() {
-  if (!cfg.ms) return;
-  const tok = await msToken();
-  const r = await fetch(BAFF_DIR + '/reise-auto.json', { headers: { Authorization: 'Bearer ' + tok } });
-  if (!r.ok) return;
-  const j = await (await fetch((await r.json())['@microsoft.graph.downloadUrl'])).json();
+  if (!DA) return;
+  const j = await dateiJson(OD + 'reise-auto.json'); if (!j) return;
   if (j.reise) store.set('reise', j.reise);
   if (j.audi) store.set('audiCfg', j.audi);
   renderReise(); renderAudi();
 }
-// Abfuhrkalender vom PC (OneDrive Apps/Wichtig-Dashboard/muell.json), einmal pro Tag
+// Abfuhrkalender vom Pi (muell.json), einmal pro Tag
 async function loadMuellOD() {
-  if (!cfg.ms || (store.get('muell.od', '') === localIso(new Date()) && store.get('ab.mu', 0))) return;
-  const tok = await msToken();
-  const r = await fetch(BAFF_DIR + '/muell.json', { headers: { Authorization: 'Bearer ' + tok } });
-  if (!r.ok) return;
-  const j = await (await fetch((await r.json())['@microsoft.graph.downloadUrl'])).json();
+  if (!DA || (store.get('muell.od', '') === localIso(new Date()) && store.get('ab.mu', 0))) return;
+  const j = await dateiJson(OD + 'muell.json'); if (!j) return;
   if (Array.isArray(j.termine)) {
     if (!store.get('ab.mu', 0)) { // einmalig: von Hand eingetragene Termine in den Abgleich nehmen
       const od = new Set(j.termine.map(m => m.d + '|' + m.t));
@@ -1351,39 +1316,23 @@ $('mIcs').onchange = async () => {
 
 // Startsound ist entfernt: früher gespeicherte Tondatei und Einstellung einmalig aufräumen
 try { indexedDB.deleteDatabase('wi-ton'); } catch {}
-if ('ton' in cfg) { delete cfg.ton; store.set('cfg', cfg); }
 $('ah').onclick = e => {
-  if (e.target.id === 'openbtn') { showOpen = !showOpen; renderAh(store.get('ahCache', null)); }
-  if (e.target.id === 'allbtn') { showAll = !showAll; renderAh(store.get('ahCache', null)); }
+  const b = e.target.closest('button'), neu = () => renderAh(store.get('ahCache', null)); if (!b) return;
+  if (b.id === 'openbtn') { showOpen = !showOpen; neu(); }
+  else if (b.id === 'allbtn') { showAll = !showAll; neu(); }
+  else if (b.id === 'einBtn') { barEin = !barEin; neu(); }
+  else if (b.id === 'etBtn') { textAuf = !textAuf; neu(); }
+  else if (b.id === 'etS') { textAuf = false; abSet('ertext', $('etT').value.trim() || null, true); toast('Text gespeichert'); }
+  else if (b.id === 'etR') $('etT').value = ERINNERUNG;
+  else if (b.dataset.er) { let a = store.get('ahCache', null); if (barQ.length) a = barMix(a); erinnern(a.open[+b.dataset.er]); }
 };
-$('msbtn').onclick = () => msLogin(false);
-document.addEventListener('click', e => { if (e.target.closest('.mslog')) msLogin(false); });
 
-// ---------- Filme (TMDB) ----------
+// ---------- Filme (Listen vom Pi) ----------
 let filmTab = 'baff';
-async function tmdb(path, params = {}) {
-  if (PC) { const r = await fetch(`/tmdb/${path}?${new URLSearchParams({ language: 'de-DE', ...params })}`); if (!r.ok) throw new Error('TMDB: Fehler ' + r.status); return r.json(); }
-  const k = cfg.tmdb; const bearer = k.length > 40;
-  const q = new URLSearchParams({ language: 'de-DE', ...params, ...(bearer ? {} : { api_key: k }) });
-  const r = await fetch(`https://api.themoviedb.org/3/${path}?${q}`, bearer ? { headers: { Authorization: 'Bearer ' + k } } : {});
-  if (!r.ok) throw new Error(r.status === 401 ? 'TMDB-Schlüssel stimmt nicht' : 'TMDB: Fehler ' + r.status);
-  return r.json();
-}
-// BaFF-Filme: das PC-Dashboard legt die Liste 1×/Tag in OneDrive ab (Apps/Wichtig-Dashboard), hier über die Microsoft-Anmeldung lesen
-const BAFF_DIR = 'https://graph.microsoft.com/v1.0/me/drive/root:/Apps/Wichtig-Dashboard';
 async function loadBaff() {
-  if (!cfg.ms) { $('film').innerHTML = '<div class="hint">Für die BaFF-Filme zuerst Microsoft verbinden (wie bei der AH-Kasse).</div>'; return; }
-  const tok = await msToken();
-  const h = { headers: { Authorization: 'Bearer ' + tok } };
-  const r = await fetch(BAFF_DIR + '/baff-filme.json', h);
-  if (r.status === 401) { store.del('mstok'); throw new Error('login'); }
-  if (r.status === 404) throw new Error('Noch keine Filmliste in OneDrive. Das PC-Dashboard legt sie an, sobald es läuft.');
-  if (!r.ok) throw new Error('OneDrive: Fehler ' + r.status);
-  const meta = await r.json();
-  const data = await (await fetch(meta['@microsoft.graph.downloadUrl'])).json();
-  const pl = await fetch(BAFF_DIR + '/poster:/children', h).then(x => x.ok ? x.json() : { value: [] }).catch(() => ({ value: [] }));
-  const urls = {}; for (const it of pl.value || []) urls[it.name] = it['@microsoft.graph.downloadUrl'];
-  const out = { stand: data.stand, filme: (data.filme || []).map(f => ({ ...f, posterUrl: f.poster ? urls[f.poster] || null : null })) };
+  const data = await dateiJson(OD + 'baff-filme.json'); if (!data) throw new Error('Noch keine Filmliste vom Pi.');
+  const bild = PI ? n => piPoster.urls?.[n] || null : n => '/od?m=raw&p=' + encodeURIComponent(OD + 'poster/' + n);
+  const out = { stand: data.stand, filme: (data.filme || []).map(f => ({ ...f, posterUrl: f.poster ? bild(f.poster) : null })) };
   store.set('film.baff', { ...out, filme: out.filme.map(f => ({ ...f, posterUrl: null })) });
   renderBaff(out);
 }
@@ -1394,7 +1343,7 @@ function renderBaff(d) {
     const i = f.info && f.info.found ? f.info : null;
     const meta = [i && i.jahr, i && i.bewertung ? String(i.bewertung).replace('.', ',') + ' / 10' : '', i && i.laufzeit ? i.laufzeit + ' Min.' : '', i && i.genres ? i.genres.slice(0, 2).join(', ') : ''].filter(Boolean).join(' · ');
     return `<div class="film">
-      ${f.posterUrl && (PC || PI || /^https:\/\//.test(f.posterUrl)) ? `<img loading="lazy" alt="" src="${esc(f.posterUrl)}">` : `<div class="np">${ic('frei')}</div>`}
+      ${f.posterUrl ? `<img loading="lazy" alt="" src="${esc(f.posterUrl)}">` : `<div class="np">${ic('frei')}</div>`}
       <div class="fb"><a class="ft" href="${esc(safeUrl(f.link))}" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">${f.gezogen ? '<span class="badge">gezogen</span> ' : ''}${esc(i ? i.titel : f.title.split('|')[0])}</a>
       <div class="fd">${esc(meta)}${f.gepostet ? ' · im Forum ' + esc(dmy(new Date(f.gepostet))) : ''}</div>
       ${i && i.handlung ? `<div class="fo">${esc(i.handlung)}</div>` : ''}
@@ -1403,22 +1352,10 @@ function renderBaff(d) {
   (d.stand ? `<div class="hint" style="margin-top:12px">Liste vom Pi: ${esc(WD[new Date(d.stand).getDay()] + ' ' + dmy(new Date(d.stand)) + ' ' + hm(new Date(d.stand)))}</div>` : '');
 }
 async function loadFilme() {
+  if (!DA) { $('film').innerHTML = KEIN_PI; return; }
   if (filmTab === 'baff') return loadBaff();
   if (PC) { const r = await fetch('/api/kino', { cache: 'no-store' }); if (!r.ok) throw new Error('Kino-Liste vom Pi: Fehler ' + r.status); const out = (await r.json())[filmTab] || []; store.set('film.' + filmTab, out); renderFilme(out); return; }
-  if (PI) { const out = ((await piLoad()).kino || {})[filmTab] || []; store.set('film.' + filmTab, out); renderFilme(out); return; }
-  if (!PC && !cfg.tmdb) { $('film').innerHTML = '<div class="hint">Noch nicht eingerichtet: TMDB-Schlüssel unter Einstellungen eintragen.</div>'; return; }
-  const d = await tmdb('movie/' + filmTab, { region: 'DE' });
-  const films = (d.results || []).sort((a, b) => (b.release_date || '').localeCompare(a.release_date || '')).slice(0, 10);
-  await Promise.all(films.map(async f => {
-    try {
-      let v = await tmdb(`movie/${f.id}/videos`);
-      let t = (v.results || []).find(x => x.site === 'YouTube' && x.type === 'Trailer');
-      if (!t) { v = await tmdb(`movie/${f.id}/videos`, { language: 'en-US' }); t = (v.results || []).find(x => x.site === 'YouTube' && x.type === 'Trailer'); f.trlEn = !!t; }
-      f.trl = t ? t.key : null;
-    } catch { f.trl = null; }
-  }));
-  const out = films.map(f => ({ id: f.id, title: f.title, date: f.release_date, vote: f.vote_average, poster: f.poster_path, over: f.overview, trl: f.trl, trlEn: f.trlEn }));
-  store.set('film.' + filmTab, out); renderFilme(out);
+  const out = ((await piLoad()).kino || {})[filmTab] || []; store.set('film.' + filmTab, out); renderFilme(out);
 }
 function renderFilme(list) {
   if (!list) return;
@@ -1605,7 +1542,7 @@ if (PI || PC) $('sXlBtn').style.display = 'none'; // Kundenliste kommt automatis
 // PC direkt im Heimnetz (/api/abgleich), Handy verschlüsselt (AES-GCM, Pi-Schlüssel) über ein ntfy-Postfach, das der Pi nur ausgehend abholt.
 const AL = 'Apps/Wichtig-Dashboard/abgleich.json', AB_WARTE = 10 * 60e3;
 const abNeuer = (a, b) => !b || a[0] > b[0] || (a[0] === b[0] && JSON.stringify(a[1]) > JSON.stringify(b[1]));
-const abAlt = (k, e) => (/^(dm|be):/.test(k) && e[0] < Date.now() - 20 * 864e5) || (k.startsWith('mu:') && k.slice(3, 13) < localIso(new Date(Date.now() - 7 * 864e5)));
+const abAlt = (k, e) => (/^(dm|be):/.test(k) && e[0] < Date.now() - 20 * 864e5) || (k.startsWith('mu:') && k.slice(3, 13) < localIso(new Date(Date.now() - 7 * 864e5))) || (/^no:/.test(k) && e[1] === null && e[0] < Date.now() - 90 * 864e5);
 const abSent = {}; let abOffen = new Set(), abBox = store.get('ab.box', ''), abStream = null, abSeit = store.get('ab.seit', 0), abV = 0, abSv = 0, abBv = 0, abLauf = false;
 const abGesehen = new Set();
 function abSet(k, v, zeigen) { // eigene Änderung
@@ -1627,10 +1564,16 @@ function abZeig(liste) { // Werte in die Kacheln übernehmen
     else if (p === 'rx:') store.set('reise.extra', abUp(store.get('reise.extra', []), x => x.k === r, v));
     else if (p === 'km:') store.set('audi.km', abUp(store.get('audi.km', []), x => x.d === r, v && { d: r, km: v }).sort((a, b) => a.d < b.d ? -1 : 1).slice(-50));
     else if (p === 'mu:') { const d = r.slice(0, 10), t = r.slice(11); store.set('muell', abUp(store.get('muell', []), m => m.d === d && m.t === t, v && { d, t })); }
+    else if (p === 'no:') store.set('notiz', abUp(store.get('notiz', []), n => n.k === r, v));
+    else if (p === 'bz:') store.set('bar.ein', abUp(store.get('bar.ein', []), x => x.k === r, v && { ...v, k: r }));
+    else if (p === 'er:') { const m = store.get('erinnert', {}); if (v) m[r] = v; else delete m[r]; store.set('erinnert', m); }
+    else if (k === 'ertext') store.set('ertext', v || '');
     else if (k === 'vip' && Array.isArray(v)) { cfg.vip = v; store.set('cfg', cfg); }
   }
   if (was.has('fr:')) renderFristen();
   if (was.has('dm:') || was.has('vip')) renderMail(store.get('mailCache', null));
+  if (was.has('no:')) renderNotiz();
+  if (['bz:', 'er:', 'ert'].some(p => was.has(p))) renderAh(store.get('ahCache', null));
   if (was.has('be:')) renderBar();
   if (was.has('rd:') || was.has('rx:')) renderReise();
   if (was.has('km:')) renderAudi();
@@ -1718,18 +1661,17 @@ document.addEventListener('visibilitychange', () => { if (PC) abPc(); else { abL
 if (PI) abLive();
 
 // ---------- Laden ----------
-function run(fn, onErr) { return Promise.resolve().then(fn).catch(e => onErr(e.message === 'login' ? 'login' : (e.message || 'Fehler'))); }
+function run(fn, onErr) { return Promise.resolve().then(fn).catch(e => onErr(e.message || 'Fehler')); }
 async function loadAll() {
-  renderGoogleBtn();
   $('stand').textContent = 'lädt…';
   await Promise.all([
     run(loadWetter, e => { if (!store.get('wetter')) $('wetter').innerHTML = `<div class="err">Wetter: ${esc(e)}</div>`; }),
-    run(loadFilme, e => { $('film').querySelectorAll('.err').forEach(x => x.remove()); $('film').insertAdjacentHTML('afterbegin', `<div class="err">${esc(e === 'login' ? 'Microsoft neu verbinden (AH-Kasse-Kachel)' : e)}</div>`); }),
-    gToken() ? run(loadMail, e => renderMail(null, e)) : renderMail(null, 'login'),
-    gToken() ? run(loadKal, e => renderKal(null, e)) : renderKal(null, 'login'),
-    cfg.ms ? run(loadAh, e => renderAh(store.get('ahCache', null), e)) : renderAh(null, 'login'),
+    run(loadFilme, e => { $('film').querySelectorAll('.err').forEach(x => x.remove()); $('film').insertAdjacentHTML('afterbegin', `<div class="err">${esc(e)}</div>`); }),
+    DA ? run(loadMail, e => renderMail(null, e)) : renderMail(null),
+    DA ? run(loadKal, e => renderKal(null, e)) : renderKal(null),
+    DA ? run(loadAh, e => renderAh(store.get('ahCache', null), e)) : renderAh(null),
     run(loadBayern, e => renderBayern(store.get('bayern', null), 'FC-Bayern-Spielplan: ' + e)),
-    run(async () => { zuhErr = null; await loadZuhause(); }, e => { zuhErr = e; const z = store.get('zuhause', null); if (z) renderZuhause(z); else $('zuhause').innerHTML = `<div class="err">${esc(e === 'login' ? 'Microsoft-Anmeldung abgelaufen' : e)}</div>` + (e === 'login' ? '<button class="cta mslog">Microsoft neu anmelden</button>' : ''); }),
+    run(async () => { zuhErr = null; await loadZuhause(); }, e => { zuhErr = e; const z = store.get('zuhause', null); if (z) renderZuhause(z); else $('zuhause').innerHTML = `<div class="err">${esc(e)}</div>`; }),
     run(loadMuellOD, () => {}),
     run(loadFristenOD, () => {}),
     run(loadReiseOD, () => {}),
@@ -1739,25 +1681,17 @@ async function loadAll() {
     run(loadArbeit, e => { if (!store.get('arbeit')) $('arbeit').innerHTML = `<div class="err">${esc(e)}</div>`; }),
   ]);
   renderReise(); renderAudi(); renderMuell();
-  renderGoogleBtn();
-  // Microsoft-Anmeldung abgelaufen (hält bei Web-Apps nur 24 Std.): deutlich oben anzeigen
-  const msOut = !PC && cfg.ms && !store.get('mstok', null);
-  $('msWarn')?.remove();
-  if (msOut) document.querySelector('.grid').insertAdjacentHTML('beforebegin', '<button class="cta mslog" id="msWarn" style="width:100%;margin:0 0 16px">Microsoft-Anmeldung abgelaufen: hier tippen, dann lädt alles neu</button>');
   $('stand').textContent = 'Stand ' + hm(new Date());
   if (PI && piCache) $('stand').textContent += ' · Pi ' + hm(new Date(piCache.d.stand));
 }
 // Erst den letzten Stand zeigen, dann frisch laden
-renderFristen();
+renderFristen(); renderNotiz();
 renderWetter(store.get('wetter', null));
 renderBaff(store.get('film.baff', null));
-if (gToken()) { renderMail(store.get('mailCache', null)); renderKal(store.get('kalCache', null)); }
+renderMail(store.get('mailCache', null)); renderKal(store.get('kalCache', null));
 renderAh(store.get('ahCache', null));
 renderZuhause(store.get('zuhause', null)); renderBayern(store.get('bayern', null)); renderArbeit(store.get('arbeit', null)); renderSchalen(); renderReise(); renderAudi(); renderMuell();
-// Immer frisch laden. Abgelaufene Google-Anmeldung danach still erneuern, aber nicht in der installierten App
-// (dort landet die Rückkehr im Browser); dort zeigt die Mail-Kachel den Knopf „Google verbinden“.
-const pwa = matchMedia('(display-mode: standalone)').matches;
-loadAll().then(() => { if (!PC && !pwa && cfg.gid && !gToken() && store.get('gtok', null)) googleLogin(true); });
+loadAll();
 $('reload').onclick = async () => { $('reload').classList.add('busy'); try { await loadAll(); } finally { $('reload').classList.remove('busy'); } };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (loadAll.last || 0) > 5 * 60e3) { loadAll.last = Date.now(); renderFristen(); loadAll(); } });
 loadAll.last = Date.now();

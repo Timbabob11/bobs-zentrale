@@ -5,11 +5,12 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 
-const TAG = 864e5, ERLAUBT = /^(fr|dm|be|rd|rx|km|mu):.{1,200}$|^vip$/s;
+const TAG = 864e5, ERLAUBT = /^(fr|dm|be|rd|rx|km|mu|no|bz|er):.{1,200}$|^(vip|ertext)$/s;
 const lies = f => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
 const neuer = (a, b) => !b || a[0] > b[0] || (a[0] === b[0] && JSON.stringify(a[1]) > JSON.stringify(b[1]));
 const alt = (k, e) => (/^(dm|be):/.test(k) && e[0] < Date.now() - 20 * TAG)
-  || (k.startsWith('mu:') && k.slice(3, 13) < new Date(Date.now() - 7 * TAG).toISOString().slice(0, 10));
+  || (k.startsWith('mu:') && k.slice(3, 13) < new Date(Date.now() - 7 * TAG).toISOString().slice(0, 10))
+  || (k.startsWith('no:') && e[1] === null && e[0] < Date.now() - 90 * TAG);
 const gueltig = (k, e) => ERLAUBT.test(k) && Array.isArray(e) && e.length === 2 && Number.isFinite(e[0])
   && e[0] < Date.now() + 36e5 && JSON.stringify(e[1]).length < 2000 && !alt(k, e);
 
