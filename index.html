@@ -154,9 +154,11 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .item .body { flex: 1; text-decoration: none; display: block; }
   .item .top { display: flex; gap: 8px; font-size: 13px; line-height: 18px; color: var(--dim); }
   .item .who { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-weight: 600; } .item .when { margin-left: auto; white-space: nowrap; }
-  .item .neu { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--text); margin-right: 8px; }
+  .item .neu, .mname .neu { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--text); margin-right: 8px; }
   .item .text { margin-top: 4px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; color: var(--muted); } .item .text b { color: var(--text); }
-  .item .ok { width: 48px; height: 48px; flex: none; margin-right: -8px; display: grid; place-items: center; background: none; border: 0; border-radius: 50%; }
+  .mname { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 12px 0; background: none; border: 0; border-top: 1px solid var(--line); color: inherit; font: inherit; text-align: left; } .mname:first-child { border-top: 0; }
+  .mname > span:first-child { flex: 1; min-width: 0; } .mname small { display: block; overflow: hidden; color: var(--dim); font-size: 13px; line-height: 18px; text-overflow: ellipsis; white-space: nowrap; } .mname .when { flex: none; color: var(--dim); font-size: 13px; line-height: 18px; }
+  .mliste { margin-bottom: 8px; padding-left: 12px; border-left: 2px solid var(--edge); } .mliste small { color: var(--dim); } .mleer { padding-top: 12px; }
   #kal { max-height: 340px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .ev { align-items: flex-start; text-decoration: none; } .ev .tm { width: 76px; flex: none; font-weight: 600; font-size: 15px; line-height: 24px; }
   .ev .tm small { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--dim); }
@@ -428,7 +430,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     </section>
 
     <section class="tile" id="t-mail" data-a="heute">
-      <h2>Mails <span class="sp"></span><span class="badge zero" id="mailN">0</span></h2>
+      <h2>Mails <span class="sp"></span><button class="mini" id="mailNamen">Namen</button></h2>
       <div class="list" id="mail"></div>
     </section>
 
@@ -477,8 +479,9 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     <div class="hint">Einträge werden zwischen Handy und PC abgeglichen.</div>
     <div class="lbl">Darstellung</div>
     <div class="seg" id="sTheme"><button type="button" data-t="auto">Automatisch</button><button type="button" data-t="light">Hell</button><button type="button" data-t="dark">Dunkel</button></div>
-    <label for="sVip">Wichtige Namen (mit Komma)</label>
-    <input id="sVip">
+    <label for="sVip">Mails anzeigen von (Personen oder Firmen, mit Komma)</label>
+    <input id="sVip" placeholder="z. B. Sabine, MSC, Allianz" autocomplete="off">
+    <div class="hint">Unter „Heute“ stehen dann die letzten 5 Mails von jedem Namen.</div>
     <div class="row" id="setmehr"><button type="button" class="hbtn" id="pushbtn" style="display:none">Push einschalten</button></div>
     <div class="row">
       <button class="cta" value="save" id="sSave">Speichern</button>
@@ -567,16 +570,6 @@ async function piHol() {
   }
   piHol.neu = false; piCache = { t: Date.now(), d }; return d;
 }
-const WEBMAIL = { gmail: 'https://mail.google.com/mail/u/0/#inbox', webde: 'https://web.de/', telekom: 'https://email.t-online.de/' };
-async function piMails() {
-  const f = (await piLoad()).files['Apps/Wichtig-Dashboard/mails.json'];
-  const mails = f ? mailListe(JSON.parse(f.d)) : [];
-  store.set('mailCache', mails); renderMail(mails);
-}
-// gleiche Liste auf Handy und PC
-function mailListe(j) {
-  return j.konten.flatMap(k => (k.mails || []).map(m => ({ id: k.id + ':' + m.zeit + ':' + m.betreff, from: m.von || m.adresse, subject: m.betreff, snippet: k.name, time: m.zeit, mid: m.mid || '', unread: !!m.ungelesen, imp: !!(m.vip || m.persoenlich || m.paypal || !m.massen), link: WEBMAIL[k.id] || '' }))).sort((a, b) => b.time - a.time);
-}
 if (PC) {
   document.body.classList.add('pc');
   $('setmehr').insertAdjacentHTML('beforeend', '<a class="hbtn" href="/settings">PC-Einstellungen</a>');
@@ -590,8 +583,8 @@ $('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').cl
 $('dlg').addEventListener('close', () => {
   const v = $('dlg').returnValue;
   if (v === 'save') {
-    const vip = $('sVip').value.split(',').map(s => s.trim()).filter(Boolean);
-    if (vip.join() !== cfg.vip.join()) { cfg.vip = vip; abSet('vip', vip); }
+    const vip = [...new Set($('sVip').value.split(',').map(s => s.trim()).filter(s => s.length > 1))].slice(0, 30);
+    if (vip.join() !== cfg.vip.join()) { abSet('vip', vip, true); }
     store.set('cfg', cfg); toast('Gespeichert'); loadAll();
   }
 });
@@ -776,38 +769,37 @@ function renderWetter(w) {
 }
 
 // ---------- Mails und Kalender (vom Pi) ----------
-// Mails
-let doneMails = store.get('doneMails', {});
-const mailKey = m => m.time + '|' + String(m.subject || '').slice(0, 60); // auf Handy und PC gleich, die id nicht
+// Mails: je Name aus den Einstellungen die letzten 5, gesucht werden sie auf dem Pi
 // Antippen: Handy → FairEmail (diese Mail per Message-ID, sonst Posteingang), PC → neues Outlook
 const ANDROID = /Android/i.test(navigator.userAgent);
 const mailHref = m => ANDROID ? 'intent:' + encodeURIComponent((m.mid || '0').replace(/^<|>$/g, '')) + '#Intent;scheme=mid;package=eu.faircode.email;end' : 'ms-outlook:';
 async function loadMail() {
-  if (PI) return piMails();
-  if (PC) { const d = await pcLoad();
-    const r = await fetch('/api/mails', { cache: 'no-store' }).catch(() => null);
-    const mails = r?.ok ? mailListe(await r.json()) : (d.mail || []).map(m => ({ id: m.id, from: m.fromName || m.fromAddr, subject: m.subject, snippet: m.account || '', time: m.time, unread: false, imp: !!m.important, link: m.link }));
-    store.set('mailCache', mails); renderMail(mails); return; }
+  let j;
+  if (PI) j = await dateiJson(OD + 'mails.json');
+  else if (PC) { const r = await fetch('/api/mails', { cache: 'no-store' }); if (!r.ok) throw new Error('Mails vom Pi: Fehler ' + r.status); j = await r.json(); }
+  if (!j) return;
+  const m = { stand: j.stand, namen: j.namen || [], aus: (j.konten || []).filter(k => !k.ok).map(k => k.name) };
+  store.set('mailCache', m); renderMail(m);
 }
-function renderMail(mails, err) {
-  if (!DA) { $('mail').innerHTML = KEIN_PI; $('mailN').textContent = '–'; return; }
+let mAuf = new Set(); // aufgeklappte Namen
+function renderMail(d, err) {
+  if (!DA) { $('mail').innerHTML = KEIN_PI; return; }
   if (err) { $('mail').innerHTML = `<div class="err">${esc(err)}</div>`; return; }
-  if (!mails) return;
-  mails.forEach(m => { if (doneMails[m.id] && !ab['dm:' + mailKey(m)]) abSet('dm:' + mailKey(m), 1); }); // früher Abgehaktes übernehmen
-  const open = mails.filter(m => !doneMails[m.id] && !doneMails[mailKey(m)]);
-  const imp = open.filter(m => m.imp);
-  $('mailN').textContent = imp.length; $('mailN').classList.toggle('zero', !imp.length);
-  const row = m => `<div class="item"><a class="body" href="${esc(mailHref(m))}">
-      <div class="top"><span class="who">${m.unread ? '<span class="neu" role="img" aria-label="ungelesen"></span>' : ''}${esc(m.from)}</span><span class="when">${esc(ago(m.time))}</span></div>
-      <div class="text"><b>${esc(m.subject)}</b> – ${esc(m.snippet)}</div></a><button class="ok" data-id="${esc(mailKey(m))}" aria-label="Erledigt">${ic('ok')}</button></div>`;
-  $('mail').innerHTML = imp.length ? imp.map(row).join('') : '<div class="empty">Nichts Wichtiges.</div>';
+  if (!cfg.vip.length) { $('mail').innerHTML = '<div class="empty">Noch keine Namen eingetragen. Tippe oben auf „Namen“.</div>'; return; }
+  const da = Object.fromEntries((d?.namen || []).map(n => [n.name, n.mails]));
+  const wann = t => { const x = new Date(t); return x.getFullYear() === new Date().getFullYear() ? ago(t) : dmy(x) + x.getFullYear(); };
+  const punkt = m => m.ungelesen ? '<span class="neu" role="img" aria-label="ungelesen"></span>' : '';
+  const liste = cfg.vip.map(n => ({ n, m: da[n] })), mit = liste.filter(x => x.m?.length).sort((a, b) => b.m[0].zeit - a.m[0].zeit);
+  const sucht = liste.filter(x => !x.m).map(x => x.n), leer = liste.filter(x => x.m && !x.m.length).map(x => x.n);
+  $('mail').innerHTML = (d?.aus?.length ? `<div class="err">${esc(d.aus.join(', '))}: Anmeldung oder Abruf klappt nicht, diese Mails fehlen.</div>` : '') +
+    mit.map(({ n, m }) => { const auf = mAuf.has(n); return `<button type="button" class="mname" data-m="${esc(n)}" aria-expanded="${auf}"><span><b>${m.some(x => x.ungelesen) ? punkt({ ungelesen: 1 }) : ''}${esc(n)}</b><small>${esc(m[0].betreff)}</small></span><span class="when">${esc(wann(m[0].zeit))}</span></button>` +
+      (auf ? `<div class="mliste">${m.map(x => `<div class="item"><a class="body" href="${esc(mailHref(x))}"><div class="top"><span class="who">${punkt(x)}${esc(x.von || x.adresse)}</span><span class="when">${esc(wann(x.zeit))}</span></div><div class="text">${esc(x.betreff)} <small>${esc(x.konto)}</small></div></a></div>`).join('')}</div>` : ''); }).join('') +
+    (sucht.length ? `<div class="hint mleer">Pi sucht noch: ${esc(sucht.join(', '))}</div>` : '') + (leer.length ? `<div class="hint mleer">Keine Mails gefunden: ${esc(leer.join(', '))}</div>` : '');
 }
-$('mail').onclick = e => {
-  const b = e.target.closest('.ok'); if (!b) return;
-  abSet('dm:' + b.dataset.id, 1, true);
-  for (const [k, t] of Object.entries(doneMails)) if (Date.now() - t > 14 * 864e5) delete doneMails[k];
-  store.set('doneMails', doneMails); toast('Erledigt');
-};
+$('mail').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const n = b.dataset.m; mAuf.has(n) ? mAuf.delete(n) : mAuf.add(n); renderMail(store.get('mailCache', null)); };
+$('mailNamen').onclick = () => { $('setbtn').click(); $('sVip').focus(); };
+// Neue Namen: der Pi sucht sofort, das Ergebnis kommt nach einigen Sekunden (PC) bis gut einer Minute (Handy)
+function mailWarten() { clearInterval(mailWarten.t); let n = 0; mailWarten.t = setInterval(() => { if (++n > 12) return clearInterval(mailWarten.t); run(async () => { await loadMail(); const d = store.get('mailCache', null); if (cfg.vip.every(v => d?.namen?.some(x => x.name === v))) clearInterval(mailWarten.t); }, () => {}); }, 15e3); }
 
 // Kalender
 async function loadKal() {
@@ -1558,7 +1550,7 @@ function abZeig(liste) { // Werte in die Kacheln übernehmen
     if (p === 'fr:') {
       fristen = abUp(fristen, f => f.datum + '|' + f.titel === r, v); store.set('fristen', fristen);
       store.set('fristen.del', abUp(store.get('fristen.del', []), x => x === r, v ? null : r).slice(-200));
-    } else if (p === 'dm:') { doneMails[r] = ab[k][0]; store.set('doneMails', doneMails); }
+    }
     else if (p === 'be:') store.set('bar.errOk', abUp(store.get('bar.errOk', []), x => x === r, r).slice(-50));
     else if (p === 'rd:') store.set('reise.done', { ...store.get('reise.done', {}), [r]: v });
     else if (p === 'rx:') store.set('reise.extra', abUp(store.get('reise.extra', []), x => x.k === r, v));
@@ -1568,10 +1560,10 @@ function abZeig(liste) { // Werte in die Kacheln übernehmen
     else if (p === 'bz:') store.set('bar.ein', abUp(store.get('bar.ein', []), x => x.k === r, v && { ...v, k: r }));
     else if (p === 'er:') { const m = store.get('erinnert', {}); if (v) m[r] = v; else delete m[r]; store.set('erinnert', m); }
     else if (k === 'ertext') store.set('ertext', v || '');
-    else if (k === 'vip' && Array.isArray(v)) { cfg.vip = v; store.set('cfg', cfg); }
+    else if (k === 'vip' && Array.isArray(v)) { cfg.vip = v; store.set('cfg', cfg); mailWarten(); }
   }
   if (was.has('fr:')) renderFristen();
-  if (was.has('dm:') || was.has('vip')) renderMail(store.get('mailCache', null));
+  if (was.has('vip')) renderMail(store.get('mailCache', null));
   if (was.has('no:')) renderNotiz();
   if (['bz:', 'er:', 'ert'].some(p => was.has(p))) renderAh(store.get('ahCache', null));
   if (was.has('be:')) renderBar();
@@ -1689,6 +1681,7 @@ async function loadAll() {
 renderFristen(); renderNotiz();
 renderWetter(store.get('wetter', null));
 renderBaff(store.get('film.baff', null));
+store.del('doneMails'); if (Array.isArray(store.get('mailCache', null))) store.del('mailCache'); // altes Format
 renderMail(store.get('mailCache', null)); renderKal(store.get('kalCache', null));
 renderAh(store.get('ahCache', null));
 renderZuhause(store.get('zuhause', null)); renderBayern(store.get('bayern', null)); renderArbeit(store.get('arbeit', null)); renderSchalen(); renderReise(); renderAudi(); renderMuell();
