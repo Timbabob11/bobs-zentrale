@@ -27,13 +27,13 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   /* Monochrom: 8 Graustufen je Modus. Dringendes = umgedrehte Fläche (--text als Grund, --inv als Schrift) */
   :root, #t-bayern {
     --bg: #0A0A0A; --card: #161616; --fill: #222222; --line: #333333; --edge: #7A7A7A;
-    --text: #FAFAFA; --muted: #B8B8B8; --dim: #949494; --inv: #0A0A0A; color-scheme: dark; }
+    --text: #FAFAFA; --muted: #B8B8B8; --dim: #949494; --inv: #0A0A0A; --sel: #404040; color-scheme: dark; }
   @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
     --bg: #F5F5F5; --card: #FFFFFF; --fill: #EBEBEB; --line: #D6D6D6; --edge: #8A8A8A;
-    --text: #0A0A0A; --muted: #4A4A4A; --dim: #666666; --inv: #FAFAFA; color-scheme: light; } }
+    --text: #0A0A0A; --muted: #4A4A4A; --dim: #666666; --inv: #FAFAFA; --sel: #CFCFCF; color-scheme: light; } }
   :root[data-theme="light"] {
     --bg: #F5F5F5; --card: #FFFFFF; --fill: #EBEBEB; --line: #D6D6D6; --edge: #8A8A8A;
-    --text: #0A0A0A; --muted: #4A4A4A; --dim: #666666; --inv: #FAFAFA; color-scheme: light; }
+    --text: #0A0A0A; --muted: #4A4A4A; --dim: #666666; --inv: #FAFAFA; --sel: #CFCFCF; color-scheme: light; }
   :root { --ease: cubic-bezier(.2, .8, .2, 1); interpolate-size: allow-keywords; }
 
   * { box-sizing: border-box; min-width: 0; }
@@ -113,7 +113,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .frist.hot, .ev.next, .tonne.morgen, .chk.late { background: var(--text); color: var(--inv); border-top: 0; border-radius: 12px; padding: 12px; margin: 4px 0; --dim: var(--inv); --muted: var(--inv); --edge: var(--inv); }
   .frist.hot + *, .ev.next + *, .tonne.morgen + *, .chk.late + * { border-top: 0; }
 
-  .frist .cd { width: 72px; flex: none; }
+  .frist .cd { width: 84px; flex: none; }
   .frist .cd b { display: block; font-size: 20px; line-height: 26px; }
   .frist .cd span { display: block; font-size: 12px; line-height: 16px; color: var(--dim); } .frist .cd span:empty { display: none; }
   .frist .fb { flex: 1; } .frist .fi { color: var(--dim); font-size: 13px; line-height: 18px; }
@@ -155,21 +155,20 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .item .text { margin-top: 4px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; color: var(--muted); } .item .text b { color: var(--text); }
   .item .ok { width: 48px; height: 48px; flex: none; margin-right: -8px; display: grid; place-items: center; background: none; border: 0; border-radius: 50%; }
   #kal { max-height: 340px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-  .ev { align-items: flex-start; text-decoration: none; } .ev .tm { width: 64px; flex: none; font-weight: 600; font-size: 15px; line-height: 24px; }
+  .ev { align-items: flex-start; text-decoration: none; } .ev .tm { width: 76px; flex: none; font-weight: 600; font-size: 15px; line-height: 24px; }
   .ev .tm small { display: block; font-size: 12px; line-height: 16px; font-weight: 400; color: var(--dim); }
   .ev .loc { color: var(--dim); font-size: 13px; line-height: 18px; } .ev .nx { display: block; font-size: 12px; line-height: 16px; }
   .dayhead { position: sticky; top: 0; z-index: 1; background: var(--card); padding: 8px 0 4px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--dim); } .dayhead:first-child { padding-top: 0; }
 
-  /* Arbeitswetter: nur von außen grau gestellt, Code der Kachel unverändert */
-  #arbeit { filter: grayscale(1); }
+  /* Arbeitswetter */
   .day3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .day3 > div { cursor: pointer; font-size: 15px; line-height: 20px; border: 2px solid transparent; transition: border-color .2s; } .day3 > div > b { display: block; } .day3 .ic { display: block; margin: 8px 0; }
-  .day3 > div small { display: block; font-size: 12px; line-height: 16px; margin-top: 4px; hyphens: auto; }
+  .day3 > div small { display: block; font-size: 13px; line-height: 18px; margin-top: 4px; hyphens: auto; }
   .day3 .warn { background: var(--text); color: var(--inv); } .day3 > div.sel { border-color: var(--edge); } .day3 .warn.sel { border-color: var(--text); box-shadow: inset 0 0 0 2px var(--inv); }
-  .day3 .fit { font-size: 16px; margin-top: 8px; }
+  .day3 .fit { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
   .outfit { margin-top: 16px; } .outfit h3 { margin: 0 0 8px; font-size: 15px; line-height: 20px; font-weight: 600; }
   .outfit .chips, .tags, .offen { display: flex; flex-wrap: wrap; gap: 8px; }
-  .outfit .chips span { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; font-size: 13px; line-height: 20px; } .outfit .chips i { font-style: normal; font-size: 16px; }
+  .outfit .chips span { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 12px; font-size: 15px; line-height: 20px; }
 
   /* Tonnen, Räume, Checkliste */
   .tonne > div { flex: 1; } .tonne > span { flex: none; font-size: 15px; line-height: 20px; }
@@ -186,7 +185,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   /* Kino */
   .tabs, .seg { display: flex; padding: 4px; gap: 4px; background: var(--fill); border-radius: 12px; }
   .tabs { margin-bottom: 8px; } .tabs button, .seg button { flex: 1 1 auto; min-height: 44px; padding: 0 4px; background: none; border: 0; border-radius: 8px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--muted); transition: background-color .2s, color .2s; }
-  .tabs button.on, .seg button.on { background: var(--text); color: var(--inv); }
+  .tabs button.on, .seg button.on { background: var(--sel); color: var(--text); }
   body.nokey .tmdbf, body.nokey .keyf { display: none; } .nokeyonly { display: none; } body.nokey .nokeyonly { display: block; }
   .film { align-items: flex-start; }
   .film img, .film .np { width: 64px; height: 96px; flex: none; border-radius: 8px; object-fit: cover; background: var(--fill); display: grid; place-items: center; color: var(--dim); }
@@ -197,15 +196,16 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .trl { align-self: flex-start; display: inline-flex; align-items: center; min-height: 48px; font-size: 13px; font-weight: 600; } 
 
   /* FC Bayern: Arena in Graustufen, Kachel immer dunkel */
-  #t-bayern::before { content: ""; position: absolute; inset: 0; pointer-events: none; filter: grayscale(1);
-    background: linear-gradient(180deg, rgba(22,22,22,.72) 0, rgba(22,22,22,.86) 160px, #161616 320px), url(arena.jpg) 30% top / auto 340px no-repeat, #161616; }
+  #t-bayern { padding-top: 172px; }
+  #t-bayern::before { content: ""; position: absolute; inset: 0 0 auto; height: 160px; pointer-events: none; filter: grayscale(1);
+    background: linear-gradient(180deg, transparent 55%, #161616), url(arena.jpg) 50% 52% / cover no-repeat; }
   #t-bayern > * { position: relative; }
   .fcbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
   .tab { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 13px; line-height: 18px; }
   .tab td, .tab th { padding: 8px 4px; text-align: right; white-space: nowrap; } .tab th { color: var(--dim); font-weight: 400; }
   .tab td:nth-child(2), .tab th:nth-child(2) { text-align: left; white-space: normal; }
   .tab tr + tr td { border-top: 1px solid var(--line); } .tab tr.cl:nth-child(5) td, .tab tr.abst td { border-bottom: 0; } .tab tr:nth-child(6) td, .tab tr:nth-child(17) td { border-top-color: var(--edge); }
-  .tab tr.fcb-row td { background: var(--text); color: var(--inv); } .tab tr.fcb-row td:first-child { border-radius: 8px 0 0 8px; } .tab tr.fcb-row td:last-child { border-radius: 0 8px 8px 0; }
+  .tab tr.fcb-row td { background: var(--sel); font-weight: 600; } .tab tr.fcb-row td:first-child { border-radius: 8px 0 0 8px; } .tab tr.fcb-row td:last-child { border-radius: 0 8px 8px 0; }
   .tab img { width: 18px; height: 18px; vertical-align: -4px; margin-right: 8px; object-fit: contain; filter: grayscale(1); }
   .credit { margin-top: 12px; font-size: 12px; line-height: 16px; color: var(--dim); }
 
@@ -229,7 +229,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .sf { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 8px; }
   .sf label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 18px; color: var(--muted); } .sf .w, .sf .cta, .sf .kinfo { grid-column: 1 / -1; } .sf .cta { margin: 4px 0 0; } .kinfo:empty { display: none; }
   .tags { gap: 4px; margin-top: 8px; } .tg { border: 1px solid var(--edge); border-radius: 8px; padding: 0 8px; font-size: 12px; line-height: 20px; }
-  .tsum { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; line-height: 18px; color: var(--dim); } .tsum b { color: var(--text); } .tsum .sp { flex: 1; } .tsum .mini { margin: 0 0 0 -12px; }
+  .tsum { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; line-height: 18px; color: var(--dim); } .tsum b { color: var(--text); } .tsum .sp { flex: 1; } .tsum .mini { margin: 0 0 0 -12px; } #tClr.sure { margin-left: 0; background: var(--text); color: var(--inv); }
   .fh { font-size: 20px; line-height: 26px; font-weight: 600; margin: 20px 0 4px; } .anf { font-size: 13px; line-height: 18px; color: var(--dim); margin: 12px 0 4px; }
   .grab { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; padding: 12px 0; border-top: 1px solid var(--line); cursor: pointer; }
   .grab .ok { width: 32px; height: 32px; display: grid; place-items: center; background: none; border: 1.5px solid var(--edge); border-radius: 50%; padding: 0; }
@@ -250,8 +250,8 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   /* Menüleiste unten */
   .areas { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(6, 1fr); padding: 8px 4px calc(env(safe-area-inset-bottom) + 12px); background: var(--card); border-top: 1px solid var(--line); }
   .areas button { position: relative; min-height: 56px; padding: 4px 0 0; background: none; border: 0; border-radius: 12px; font-size: 12px; line-height: 18px; color: var(--dim); transition: color .24s; }
-  .areas .i { display: block; margin: 3px auto 8px; } .areas button.on { color: var(--text); font-weight: 600; } .areas button.on .i { color: var(--inv); }
-  .areas .pille { position: absolute; left: 0; top: 0; width: 52px; height: 30px; border-radius: 999px; background: var(--text); transition: transform .24s var(--ease); }
+  .areas .i { display: block; margin: 3px auto 8px; } .areas button.on { color: var(--text); font-weight: 600; }
+  .areas .pille { position: absolute; left: 0; top: 0; width: 52px; height: 30px; border-radius: 999px; background: var(--sel); transition: transform .24s var(--ease); }
 
   /* Desktop: feste Seitenleiste mit den Themen, daneben der Hauptbereich */
   body.pc #gbtn, body.pc #msbtn { display: none; } .marke { display: none; }
@@ -262,7 +262,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     .areas { right: auto; top: 0; width: 248px; display: flex; flex-direction: column; gap: 4px; padding: 24px 16px; border-top: 0; border-right: 1px solid var(--line); overflow-y: auto; }
     .marke { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 24px; font-size: 16px; line-height: 24px; font-weight: 600; } .marke img { width: 128px; height: 128px; }
     .areas button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 16px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--muted); flex: none; } .areas .i { margin: 0; }
-    .areas button:hover:not(.on) { background: var(--fill); color: var(--text); } .areas button.on { color: var(--inv); }
+    .areas button:hover:not(.on) { background: var(--fill); color: var(--text); } .areas button.on { color: var(--text); }
     .areas .pille { width: calc(100% - 32px); height: 48px; border-radius: 12px; }
     .grid { display: block; columns: 1; column-gap: 20px; } .grid > .tile { break-inside: avoid; margin-bottom: 20px; }
     .toast { left: calc(50% + 124px); bottom: 32px; } #kal { max-height: 420px; }
@@ -315,6 +315,21 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
 <symbol id="i-papier" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></symbol>
 <symbol id="i-sack" viewBox="0 0 24 24"><path d="M9 3h6l-1.5 4h-3zM10.5 7C6 10 5 14 5 17a4 4 0 0 0 4 4h6a4 4 0 0 0 4-4c0-3-1-7-5.5-10"/></symbol>
 <symbol id="i-gift" viewBox="0 0 24 24"><path d="M12 4 3 20h18zM12 10v5M12 17.5v.01"/></symbol>
+<symbol id="i-kappe" viewBox="0 0 24 24"><path d="M4 15a7 7 0 0 1 14 0M4 15h14c2 0 3 1 3.5 2.5H15L4 17zM11 8V6.5"/></symbol>
+<symbol id="i-jacke" viewBox="0 0 24 24"><path d="M9 3 4.5 5.5 2.5 15l3 .8L6.500 12v9h11v-9l1 3.800 3-.8-2-9.500L15 3l-3 3zM12 6v15"/></symbol>
+<symbol id="i-hose" viewBox="0 0 24 24"><path d="M7 3h10l1.500 18h-4.500L12 9.500 10 21H5.500zM6.800 6.500h10.400"/></symbol>
+<symbol id="i-schuh" viewBox="0 0 24 24"><path d="M7 4h6v8l6 2.500a3 3 0 0 1 2 2.800V20H6V13zM6 17h15M10 8h3M10 11h3"/></symbol>
+<symbol id="i-thermo" viewBox="0 0 24 24"><path d="M10 14.500V5a2 2 0 0 1 4 0v9.500a4 4 0 1 1-4 0zM12 9v8"/></symbol>
+<symbol id="i-schal" viewBox="0 0 24 24"><path d="M5 12a7 7 0 0 1 14 0M4 12h16v4H4zM12 5V3M9 12v4M15 12v4"/></symbol>
+<symbol id="i-handschuh" viewBox="0 0 24 24"><path d="M7 21v-6l-3-3.500a1.500 1.500 0 0 1 2.300-1.900L8 11V6a4 4 0 0 1 8 0v9l-1 6zM7.200 17.500h8.400"/></symbol>
+<symbol id="i-pulli" viewBox="0 0 24 24"><path d="M9 4 5 6 2.500 17l3 .8L7 13v8h10v-8l1.500 4.800 3-.8L19 6l-4-2a3 3 0 0 1-6 0zM7 18.500h10"/></symbol>
+<symbol id="i-shirt" viewBox="0 0 24 24"><path d="M9 4 4 6 2.500 11l3.500 1V20h12v-8l3.500-1L20 6l-5-2a3 3 0 0 1-6 0z"/></symbol>
+<symbol id="i-weste" viewBox="0 0 24 24"><path d="M8 3 6 5c1 3 .5 5-1 7v9h14v-9c-1.500-2-2-4-1-7l-2-2-4 6zM12 9v12M5 16h14"/></symbol>
+<symbol id="i-kurz" viewBox="0 0 24 24"><path d="M5 5h14l1.500 12H14l-2-6-2 6H3.500zM4.700 8.500h14.600"/></symbol>
+<symbol id="i-brille" viewBox="0 0 24 24"><path d="M3 10h18M4 10v2.500a3.500 3.500 0 0 0 7 0V10M13 10v2.500a3.500 3.500 0 0 0 7 0V10"/></symbol>
+<symbol id="i-creme" viewBox="0 0 24 24"><path d="M9 3h6v4H9zM8 7h8l1 3v11H7V10zM10 14h4"/></symbol>
+<symbol id="i-tropfen" viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></symbol>
+<symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h11a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h8"/></symbol>
 </defs></svg>
 <div class="wrap">
   <header>
@@ -384,7 +399,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     </section>
 
     <section class="tile" id="t-muell" data-a="heute">
-      <h2>Tonnen <span class="sp"></span><button class="mini" id="muellAdd">+ / Import</button></h2>
+      <h2>Tonnen <span class="sp"></span><button class="mini" id="muellAdd">+ Neu</button></h2>
       <div id="muell"></div>
       <div class="addf" id="muellForm">
         <div class="row2"><input type="date" id="mD" aria-label="Datum"><select id="mT" aria-label="Tonne"><option>Restmüll</option><option>Biotonne</option><option>Papier</option><option>Gelber Sack</option><option>Problemmüll</option></select><button class="cta" type="button" id="mSave">Speichern</button></div>
@@ -414,7 +429,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     </section>
 
     <section class="tile" id="t-reise" data-a="reise">
-      <h2>Reise <span class="sp"></span><button class="mini" id="reiseAdd">+ Punkt</button></h2>
+      <h2>Reise <span class="sp"></span><button class="mini" id="reiseAdd">+ Neu</button></h2>
       <div id="reise"></div>
       <div class="addf" id="reiseForm"><input type="text" id="rT" placeholder="Was noch?" aria-label="Punkt"><input type="date" id="rD" aria-label="bis wann (optional)"><button class="cta" type="button" id="rSave">Speichern</button></div>
     </section>
@@ -1175,20 +1190,20 @@ async function loadArbeit() {
   if (!r.ok) throw new Error('Wetter: Fehler ' + r.status);
   const j = await r.json(); store.set('arbeit', j); renderArbeit(j);
 }
-// Was anziehen? (Arbeitstag draußen) → Liste [Emoji, Text]
+// Was anziehen? (Arbeitstag draußen) → Liste [Symbol, Text]
 function kleidung(min, max, mm, p, g, code, frueh) {
   const t = [], nass = mm >= 1 || p >= 50, k = wxKind(code), sonnig = (k === 'sun' || k === 'partly') && !nass;
-  if (nass) t.push(['🧢', 'Cappy'], ['🧥', 'Regenjacke']);
-  if (mm >= 5 || p >= 80) t.push(['👖', 'Regenhose'], ...(k === 'snow' ? [] : [['🥾', 'wasserdichte Schuhe']]));
-  if (k === 'snow') t.push(['🥾', 'gefütterte Sicherheitsschuhe']);
-  if (max < 3) t.push(['🧥', 'Winterjacke'], ['🔥', 'Thermo-Unterwäsche'], ['🧣', 'Mütze + Schal'], ['🧤', 'Handschuhe']);
-  else if (max < 10) t.push(['🧶', 'Pulli'], ['🧥', 'gefütterte Arbeitsjacke'], ...(frueh <= 5 ? [['🧤', 'Handschuhe']] : []));
-  else if (max < 17) t.push(['👕', 'Langarmshirt'], ['🦺', 'Softshell/Weste'], ['👖', 'lange Arbeitshose']);
-  else if (max < 24 || nass) t.push(['👕', 'T-Shirt'], ['👖', 'lange Arbeitshose'], ...(frueh < 12 ? [['🧶', 'Pulli für morgens']] : []));
-  else t.push(['🩳', 'kurze Hose'], ['👕', 'T-Shirt']);
-  if (sonnig && max >= 20) t.push(['🧢', 'Cappy'], ['🕶️', 'Sonnenbrille'], ['🧴', 'Sonnencreme']);
-  if (max >= 27) t.push(['💧', 'viel trinken']);
-  if (g >= 50 && !nass) t.push(['🌬️', 'winddichte Jacke']);
+  if (nass) t.push(['kappe', 'Cappy'], ['jacke', 'Regenjacke']);
+  if (mm >= 5 || p >= 80) t.push(['hose', 'Regenhose'], ...(k === 'snow' ? [] : [['schuh', 'wasserdichte Schuhe']]));
+  if (k === 'snow') t.push(['schuh', 'gefütterte Sicherheitsschuhe']);
+  if (max < 3) t.push(['jacke', 'Winterjacke'], ['thermo', 'Thermo-Unterwäsche'], ['schal', 'Mütze + Schal'], ['handschuh', 'Handschuhe']);
+  else if (max < 10) t.push(['pulli', 'Pulli'], ['jacke', 'gefütterte Arbeitsjacke'], ...(frueh <= 5 ? [['handschuh', 'Handschuhe']] : []));
+  else if (max < 17) t.push(['shirt', 'Langarmshirt'], ['weste', 'Softshell/Weste'], ['hose', 'lange Arbeitshose']);
+  else if (max < 24 || nass) t.push(['shirt', 'T-Shirt'], ['hose', 'lange Arbeitshose'], ...(frueh < 12 ? [['pulli', 'Pulli für morgens']] : []));
+  else t.push(['kurz', 'kurze Hose'], ['shirt', 'T-Shirt']);
+  if (sonnig && max >= 20) t.push(['kappe', 'Cappy'], ['brille', 'Sonnenbrille'], ['creme', 'Sonnencreme']);
+  if (max >= 27) t.push(['tropfen', 'viel trinken']);
+  if (g >= 50 && !nass) t.push(['wind', 'winddichte Jacke']);
   const seen = new Set(); return t.filter(([, x]) => !seen.has(x) && seen.add(x));
 }
 let arbeitSel = 0;
@@ -1202,20 +1217,20 @@ function renderArbeit(j) {
     const morgens = (j.hourly.temperature_2m || []).slice(i * 24 + 6, i * 24 + 9);
     const frostMorgen = morgens.length && Math.min(...morgens) <= 0;
     const w = [];
-    if (min <= 0) w.push('❄️ Frost: kein Pflaster/Mörtel');
-    else if (min <= 3) w.push('🥶 Bodenfrost möglich');
-    if (frostMorgen && min > 0) w.push('❄️ morgens glatt');
-    if (mm >= 5 || p >= 70) w.push('🌧️ Regen ' + mm.toFixed(1).replace('.', ',') + ' mm');
-    else if (mm >= 1 || p >= 40) w.push('🌦️ Schauer möglich');
-    if (g >= 60) w.push('💨 Sturmböen');
+    if (min <= 0) w.push('Frost: kein Pflaster/<wbr>Mörtel');
+    else if (min <= 3) w.push('Bodenfrost möglich');
+    if (frostMorgen && min > 0) w.push('morgens glatt');
+    if (mm >= 5 || p >= 70) w.push('Regen ' + mm.toFixed(1).replace('.', ',') + '&nbsp;mm');
+    else if (mm >= 1 || p >= 40) w.push('Schauer möglich');
+    if (g >= 60) w.push('Sturmböen');
     const bad = min <= 0 || mm >= 5 || p >= 70 || g >= 60;
     const code = D.weather_code ? D.weather_code[i] : (min <= 0 ? 71 : mm >= 5 || p >= 70 ? 63 : mm >= 1 || p >= 40 ? 80 : 0);
     const kl = kleidung(min, max, mm, p, g, code, morgens.length ? Math.min(...morgens) : min);
     outfits.push({ tag: i === 0 ? 'heute' : i === 1 ? 'morgen' : WD[d.getDay()], kl });
-    return `<div data-i="${i}" class="${bad ? 'warn' : w.length ? '' : 'good'}${i === arbeitSel ? ' sel' : ''}"><b>${i === 0 ? 'Heute' : i === 1 ? 'Morgen' : WD[d.getDay()]}</b><span class="ic">${wxSvg(code, 44)}</span>${Math.round(min)}° / ${Math.round(max)}°<br><small>${w.length ? w.join('<br>') : '✅ gutes Arbeitswetter'}</small><div class="fit">${[...new Set(kl.map(x => x[0]))].slice(0, 3).join('')}</div></div>`;
+    return `<div data-i="${i}" class="${bad ? 'warn' : w.length ? '' : 'good'}${i === arbeitSel ? ' sel' : ''}"><b>${i === 0 ? 'Heute' : i === 1 ? 'Morgen' : WD[d.getDay()]}</b><span class="ic">${wxSvg(code, 44)}</span>${Math.round(min)}° / ${Math.round(max)}°<br><small>${w.length ? w.join('<br>') : 'gutes Arbeits&shy;wetter'}</small><div class="fit">${[...new Set(kl.map(x => x[0]))].slice(0, 3).map(x => ic(x, 20)).join('')}</div></div>`;
   }).join('') + '</div>';
   const o = outfits[arbeitSel] || outfits[0];
-  $('arbeit').innerHTML += `<div class="outfit"><h3>👷 Anziehen ${esc(o.tag)}</h3><div class="chips">${o.kl.map(([e, x], n) => `<span style="animation-delay:${n * .06}s"><i style="animation-delay:${n * .3}s">${e}</i>${esc(x)}</span>`).join('')}</div></div>`;
+  $('arbeit').innerHTML += `<div class="outfit"><h3>Anziehen ${esc(o.tag)}</h3><div class="chips">${o.kl.map(([e, x], n) => `<span style="animation-delay:${n * .06}s">${ic(e, 20)}${esc(x)}</span>`).join('')}</div></div>`;
 }
 
 
@@ -1573,7 +1588,10 @@ $('sform').onsubmit = e => {
 };
 $('t-tour').onclick = e => {
   if (e.target.id === 'tAlle') { tourAlle = !tourAlle; store.set('schalen.alle', tourAlle); return renderSchalen(); }
-  if (e.target.id === 'tClr') return schalenOp({ o: 'clr' });
+  if (e.target.id === 'tClr') {
+    const b = e.target; if (b.classList.contains('sure')) return schalenOp({ o: 'clr' });
+    b.classList.add('sure'); b.textContent = 'Wirklich löschen?'; setTimeout(() => { if (b.isConnected) { b.classList.remove('sure'); b.textContent = 'Erledigte löschen'; } }, 3000); return;
+  }
   const g = e.target.closest('.grab'); if (!g) return;
   const it = sliste.find(x => x.id === g.dataset.id); if (!it) return;
   if (e.target.closest('.x')) { if (g.classList.contains('sure')) schalenOp({ o: 'del', id: it.id }); else { g.classList.add('sure'); g.querySelector('.x').textContent = 'Löschen?'; setTimeout(() => renderSchalen(), 3000); } return; }
