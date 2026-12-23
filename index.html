@@ -1654,6 +1654,7 @@ if ((PC || PI) && !store.get('ab.da', 0)) { // einmalig: was bisher nur auf dies
   if (cfg.vip.length) s('vip', 1, cfg.vip);
   store.set('ab', ab); store.set('ab.da', 1);
 }
+abZeig(Object.entries(ab).filter(([k]) => /^(no|bz|er):|^ertext$/.test(k)).map(([k, e]) => [k, e[1]])); // was eine ältere Fassung schon empfangen, aber nicht angezeigt hat
 if (PC) setInterval(abPc, 2000);
 if (PI) setInterval(() => { abLive(); abSend(); }, 60e3);
 addEventListener('online', () => { abLive(); abSend(); });
