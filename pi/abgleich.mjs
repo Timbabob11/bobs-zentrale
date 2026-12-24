@@ -11,8 +11,11 @@ const neuer = (a, b) => !b || a[0] > b[0] || (a[0] === b[0] && JSON.stringify(a[
 const alt = (k, e) => (/^(dm|be):/.test(k) && e[0] < Date.now() - 20 * TAG)
   || (k.startsWith('mu:') && k.slice(3, 13) < new Date(Date.now() - 7 * TAG).toISOString().slice(0, 10))
   || (k.startsWith('no:') && e[1] === null && e[0] < Date.now() - 90 * TAG);
+// Werte müssen zur Art des Eintrags passen (null = gelöscht)
+const form = (k, w) => w === null || (k.startsWith('km:') ? Number.isFinite(w) : k.startsWith('fr:') ? typeof w === 'object' && typeof w.titel === 'string' && /^\d{4}-\d\d-\d\d$/.test(w.datum) && (w.betrag === undefined || Number.isFinite(w.betrag))
+  : /^(no|bz|rx):/.test(k) ? typeof w === 'object' && !Array.isArray(w) : k === 'vip' ? Array.isArray(w) : k === 'ertext' ? typeof w === 'string' : true);
 const gueltig = (k, e) => ERLAUBT.test(k) && Array.isArray(e) && e.length === 2 && Number.isFinite(e[0])
-  && e[0] < Date.now() + 36e5 && JSON.stringify(e[1]).length < 2000 && !alt(k, e);
+  && e[0] < Date.now() + 36e5 && JSON.stringify(e[1]).length < 2000 && !alt(k, e) && form(k, e[1]);
 
 export function abgleich({ daten, schalenSync, paketBauen, ntfy = 'https://ntfy.sh', log = console.log }) {
   const F = daten + 'abgleich.json', key = Buffer.from(lies(daten + 'paket.json').key, 'base64');

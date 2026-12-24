@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://gist.githubusercontent.com https://ntfy.sh https://api.open-meteo.com https://api.openligadb.de; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0A">
 <meta name="mobile-web-app-capable" content="yes">
@@ -527,14 +528,20 @@ function tick() { const d = new Date(); $('clock').textContent = hm(d); $('date'
 tick(); setInterval(tick, 10e3);
 
 // ---------- Einstellungen ----------
+// Einrichtungs-Links mit Daten (#v, #r, #a, #f) gelten nur auf einem noch nicht verbundenen Gerät, sonst könnte ein fremder Link Daten unterschieben
+const LINK_OK = !window.PC && !store.get('pi', null);
 const DEF_VIP = [];
 // Wichtige Namen kommen ebenfalls über den persönlichen Einrichtungs-Link (#v=Name1,Name2)
-try { const m = location.hash.match(/(?:^#|&)v=([^&]+)/); if (m) { const c = store.get('cfg', {}); c.vip = decodeURIComponent(m[1]).split(',').map(x => x.trim()).filter(Boolean); store.set('cfg', c); } } catch {}
+if (LINK_OK) try { const m = location.hash.match(/(?:^#|&)v=([^&]+)/); if (m) { const c = store.get('cfg', {}); c.vip = decodeURIComponent(m[1]).split(',').map(x => x.trim()).filter(Boolean); store.set('cfg', c); } } catch {}
 let cfg = { vip: store.get('cfg', {}).vip || DEF_VIP };
 // ---------- PC-Modus: dieselbe App läuft auch als PC-Dashboard (localhost:8765), Daten kommen dann vom PC ----------
 const PC = !!window.PC;
 // ---------- Pi-Modus: einmal den Link vom Pi antippen (#pi=…), danach kommen alle Daten verschlüsselt vom Pi, ohne Anmeldung ----------
-if (location.hash.startsWith('#pi=')) { const [g, k] = location.hash.slice(4).split('.'); if (g && k) store.set('pi', { g, k }); history.replaceState(null, '', location.pathname); }
+if (location.hash.startsWith('#pi=')) {
+  const m = location.hash.match(/^#pi=([0-9a-f]{20,40})\.([\w+/-]{43}=?)$/i), alt = store.get('pi', null); // nur echte Gist-Nummer + 32-Byte-Schlüssel
+  if (m && (!alt || (alt.g === m[1] && alt.k === m[2]) || confirm('Dieser Link verbindet die App mit einem anderen Pi-Paket. Nur mit OK bestätigen, wenn du den Link selbst angefordert hast.'))) store.set('pi', { g: m[1], k: m[2] });
+  history.replaceState(null, '', location.pathname);
+}
 const PI = !PC && !!store.get('pi', null);
 const DA = PI || PC; // ohne Pi oder PC gibt es keine persönlichen Daten
 const KEIN_PI = '<div class="hint">Noch nicht verbunden: einmal den Einrichtungs-Link vom Pi antippen.</div>';
@@ -593,12 +600,12 @@ $('dlg').addEventListener('close', () => {
 // Start-Fristen kommen nicht aus dem Code (die Seite ist öffentlich), sondern einmalig über den persönlichen Einrichtungs-Link (#f=…)
 const FRISTEN_START = [];
 const fromB64 = v => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(v).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))));
-try {
+if (LINK_OK) try {
   const r = location.hash.match(/(?:^#|&)r=([^&]+)/); if (r) store.set('reise', fromB64(r[1]));
   const a = location.hash.match(/(?:^#|&)a=([^&]+)/); if (a) store.set('audiCfg', fromB64(a[1]));
   if ((r || a) && !/(?:^#|&)f=/.test(location.hash)) history.replaceState(null, '', location.pathname);
 } catch {}
-try {
+if (LINK_OK) try {
   const m = location.hash.match(/(?:^#|&)f=([^&]+)/);
   if (m) {
     const bin = atob(decodeURIComponent(m[1]).replace(/-/g, '+').replace(/_/g, '/'));
@@ -839,7 +846,7 @@ async function loadAh() {
   const buf = await f0.r.arrayBuffer();
   const head = new Uint8Array(buf.slice(0, 2));
   if (head[0] !== 0x50 || head[1] !== 0x4b) throw new Error('Download ist keine Excel-Datei (' + buf.byteLength + ' Bytes)');
-  if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.mini.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('Excel-Leser fehlt')); document.head.appendChild(sc); });
+  if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'xlsx.mini.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('Excel-Leser fehlt')); document.head.appendChild(sc); });
   const wb = XLSX.read(buf, { type: 'array' });
   const ws = wb.Sheets['Beiträge ' + AH_JAHR], kb = wb.Sheets['Kassenbuch'];
   if (!ws || !kb) throw new Error('Blatt „Beiträge ' + AH_JAHR + '“ oder „Kassenbuch“ fehlt');
@@ -954,7 +961,7 @@ function renderBar() {
     <div class="hint" id="barInfo"></div>
     <button class="cta" id="barGo">${BAR_B[barSt]} € bar eintragen</button></div>
     ${(barPi.err || []).filter(e => !store.get('bar.errOk', []).includes(e.i)).map(e => `<div class="err">Bar ${esc(e.vn + ' ' + e.n)}: ${esc(e.msg)} <button class="mini" data-ok="${esc(e.i)}">OK</button></div>`).join('')}
-    ${log.length ? `<div class="barl">${log.map(o => `<div>${ic(o.w ? 'weg' : 'ok', 20)}<span>${esc(o.vn + ' ' + o.n)} · ${o.b} €</span><span>${o.w ? 'unterwegs · ' : ''}${esc(fmt(o.t))}</span></div>`).join('')}</div>` : ''}`;
+    ${log.length ? `<div class="barl">${log.map(o => `<div>${ic(o.w ? 'weg' : 'ok', 20)}<span>${esc(o.vn + ' ' + o.n)} · ${esc(o.b)} €</span><span>${o.w ? 'unterwegs · ' : ''}${esc(fmt(o.t))}</span></div>`).join('')}</div>` : ''}`;
   barInfo();
 }
 function barInfo() {
@@ -1103,14 +1110,15 @@ async function toggleTabelle() {
 }
 function renderTabelle(rows) {
   $('tabelle').innerHTML = `<table class="tab"><tr><th>#</th><th>Verein</th><th>Sp</th><th>Diff</th><th>Pkt</th></tr>${rows.map((x, i) =>
-    `<tr class="${/Bayern München/.test(x.full) ? 'fcb-row' : ''}${i < 4 ? ' cl' : i >= 15 ? ' abst' : ''}"><td>${i + 1}</td><td>${x.ic ? `<img src="${esc(safeUrl(x.ic))}" alt="" loading="lazy" onerror="this.remove()">` : ''}${esc(x.n)}</td><td>${x.sp}</td><td>${x.d > 0 ? '+' : ''}${x.d}</td><td><b>${x.p}</b></td></tr>`).join('')}</table>`;
+    `<tr class="${/Bayern München/.test(x.full) ? 'fcb-row' : ''}${i < 4 ? ' cl' : i >= 15 ? ' abst' : ''}"><td>${i + 1}</td><td>${x.ic ? `<img src="${esc(safeUrl(x.ic))}" alt="" loading="lazy">` : ''}${esc(x.n)}</td><td>${esc(x.sp)}</td><td>${x.d > 0 ? '+' : ''}${esc(x.d)}</td><td><b>${esc(x.p)}</b></td></tr>`).join('')}</table>`;
 }
 $('tabBtn').onclick = toggleTabelle;
+$('tabelle').addEventListener('error', e => { if (e.target.tagName === 'IMG') e.target.remove(); }, true); // Wappen fehlt
 // Kicktipp: auf Android direkt die App öffnen (sonst Webseite)
 // Tipprunde „Schampionslig 26/27“: Android öffnet den Link direkt in der Kicktipp-App (Paket de.kicktipp.mbookmark)
 const KT = 'www.kicktipp.de/schampionslig-2627/tippabgabe';
 if (/Android/i.test(navigator.userAgent)) $('ktBtn').href = 'intent://' + KT + '#Intent;scheme=https;action=android.intent.action.VIEW;package=de.kicktipp.mbookmark;S.browser_fallback_url=' + encodeURIComponent('https://' + KT) + ';end';
-function m2s(m) { const t = m.tore; const a = m.heim ? t.pointsTeam1 : t.pointsTeam2, b = m.heim ? t.pointsTeam2 : t.pointsTeam1; return `${a > b ? 'Sieg' : a < b ? 'Niederlage' : 'Remis'} ${m.heim ? 'vs.' : '@'} ${esc(m.geg)} <b>${t.pointsTeam1}:${t.pointsTeam2}</b>`; }
+function m2s(m) { const t = m.tore; const a = m.heim ? t.pointsTeam1 : t.pointsTeam2, b = m.heim ? t.pointsTeam2 : t.pointsTeam1; return `${a > b ? 'Sieg' : a < b ? 'Niederlage' : 'Remis'} ${m.heim ? 'vs.' : '@'} ${esc(m.geg)} <b>${esc(t.pointsTeam1)}:${esc(t.pointsTeam2)}</b>`; }
 
 // ---------- Reise (Daten nur per Einrichtungs-Link, Haken im Abgleich Handy ↔ PC) ----------
 function renderReise() {
@@ -1146,6 +1154,7 @@ function kmAmpel(c, last) {
 function renderAudi() {
   let log = store.get('audi.km', []); const c = store.get('audiCfg', null);
   if (c && !log.length && Array.isArray(c.log)) { log = c.log; store.set('audi.km', log); }
+  log = log.filter(x => Number.isFinite(x?.km) && /^\d{4}-\d\d-\d\d$/.test(x.d));
   const last = log[log.length - 1], d = last ? new Date(last.d + 'T00:00:00') : null;
   const tipp = $('kmIn')?.value || '';
   $('audi').innerHTML = `<div class="auto"><div class="kmbox"><div class="hint">km-Stand</div><div class="kmv">${last ? last.km.toLocaleString('de-DE') + '<small>km</small>' : '–'}</div>${d ? `<div class="hint">Stand ${WD[d.getDay()]}, ${dmy(d)}${d.getFullYear()}</div>` : '<div class="hint">Noch nichts eingetragen</div>'}</div>
@@ -1238,9 +1247,9 @@ function seitText(t) {
 function renderZuhause(z) {
   if (!z) return;
   const alt = Date.now() - z.stand > 30 * 60e3, st = new Date(z.stand);
-  let h = z.offen ? `<span class="cd2 hot">${z.offen} ${z.offen === 1 ? 'Fenster/Tür offen' : 'Fenster/Türen offen'}</span>` : '<span class="cd2">Alles zu</span>';
+  let h = z.offen ? `<span class="cd2 hot">${esc(z.offen)} ${z.offen === 1 ? 'Fenster/Tür offen' : 'Fenster/Türen offen'}</span>` : '<span class="cd2">Alles zu</span>';
   renderAussen(z);
-  h += z.raeume.map(r => `<div class="tonne" style="justify-content:space-between"><div><b class="znm">${hausIcon(r.raum)}${esc(r.raum)}</b>${r.fenster && r.fenster !== 'CLOSED' ? ` <small>${FENSTER[r.fenster] || ''}</small>` : ''}<div class="hint">Soll ${r.soll != null ? r.soll.toFixed(1).replace('.', ',') + '°' : '–'}${r.feuchte != null ? ' · Feuchte ' + r.feuchte + ' %' : ''}</div></div><span class="big">${r.ist != null ? r.ist.toFixed(1).replace('.', ',') + '°' : '–'}</span></div>`).join('');
+  h += z.raeume.map(r => `<div class="tonne" style="justify-content:space-between"><div><b class="znm">${hausIcon(r.raum)}${esc(r.raum)}</b>${r.fenster && r.fenster !== 'CLOSED' ? ` <small>${FENSTER[r.fenster] || ''}</small>` : ''}<div class="hint">Soll ${r.soll != null ? r.soll.toFixed(1).replace('.', ',') + '°' : '–'}${r.feuchte != null ? ' · Feuchte ' + esc(r.feuchte) + ' %' : ''}</div></div><span class="big">${r.ist != null ? r.ist.toFixed(1).replace('.', ',') + '°' : '–'}</span></div>`).join('');
   if (z.kontakte.length) h += '<div class="hint" style="margin-top:10px">Fenster &amp; Türen:</div>' + z.kontakte.map(k => `<div class="tonne ${k.zustand !== 'CLOSED' ? 'morgen' : ''}" style="justify-content:space-between"><div><b class="znm">${hausIcon(k.name, k.zustand)}${esc(k.name)}</b><div class="hint">${esc(k.raum)}</div></div><span style="text-align:right">${FENSTER[k.zustand] || esc(k.zustand)}${k.batterie ? '<div class="hint">Batterie schwach</div>' : ''}${k.seit && k.zustand !== 'CLOSED' ? `<div class="hint">${seitText(k.seit)}</div>` : ''}</span></div>`).join('');
   h += `<div class="hint" style="margin-top:8px">${alt ? 'Veraltet: ' : ''}Stand ${WD[st.getDay()]} ${hm(st)}${alt && !zuhErr ? ' (Pi aus?)' : ''}</div>`;
   if (zuhErr) h += `<div class="err" style="margin-top:8px">Nicht neu geladen: ${esc(zuhErr)}</div>`;
@@ -1416,7 +1425,7 @@ $('sXl').onchange = async e => {
   const f = e.target.files[0]; if (!f) return;
   try { await xlsxLib(); setKunden(kundenAusExcel(await f.arrayBuffer())); toast('Kundenliste geladen'); } catch (err) { toast(err.message); }
 };
-async function xlsxLib() { if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.mini.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('Excel-Leser fehlt')); document.head.appendChild(sc); }); }
+async function xlsxLib() { if (!window.XLSX) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'xlsx.mini.min.js'; sc.onload = ok; sc.onerror = () => no(new Error('Excel-Leser fehlt')); document.head.appendChild(sc); }); }
 
 // Ops anwenden (gleiche Regeln wie auf dem Pi)
 function applyOp(L, o) {
