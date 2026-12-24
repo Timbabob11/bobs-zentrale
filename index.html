@@ -19,7 +19,7 @@ function setTheme() {
   let t = 'auto'; try { t = JSON.parse(localStorage.getItem('wi.theme')) || 'auto'; } catch {}
   const h = document.documentElement, hell = t === 'light' || (t === 'auto' && matchMedia('(prefers-color-scheme: light)').matches);
   if (t === 'auto') h.removeAttribute('data-theme'); else h.dataset.theme = t;
-  h.toggleAttribute('data-hell', hell); document.querySelector('meta[name=theme-color]').content = hell ? '#F5F5F5' : '#0A0A0A';
+  h.toggleAttribute('data-hell', hell); document.querySelector('meta[name=theme-color]').content = hell ? '#E9E9E9' : '#0A0A0A';
 }
 setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change', setTheme);
 </script>
@@ -27,19 +27,19 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   @font-face { font-family: "Inter"; src: url(inter.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
   /* Monochrom: 8 Graustufen je Modus. Dringendes = umgedrehte Fläche (--text als Grund, --inv als Schrift) */
   :root, #t-bayern {
-    --bg: #0A0A0A; --card: #161616; --fill: #222222; --line: #333333; --edge: #7A7A7A;
-    --text: #FAFAFA; --muted: #B8B8B8; --dim: #949494; --inv: #0A0A0A; --sel: #404040; color-scheme: dark; }
+    --bg: #0A0A0A; --card: #161616; --glas: rgba(255, 255, 255, .065); --feld: rgba(0, 0, 0, .22); --leiste: rgba(38, 38, 38, .8); --blatt: rgba(28, 28, 28, .8); --fill: rgba(255, 255, 255, .09); --line: rgba(255, 255, 255, .13); --edge: rgba(255, 255, 255, .46);
+    --text: #FAFAFA; --muted: #CACACA; --dim: #ADADAD; --inv: #0A0A0A; --sel: rgba(255, 255, 255, .2); --licht: rgba(255, 255, 255, .34); --licht2: rgba(255, 255, 255, .1); --tief: rgba(0, 0, 0, .34); color-scheme: dark; }
   @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) {
-    --bg: #F5F5F5; --card: #FFFFFF; --fill: #EBEBEB; --line: #D6D6D6; --edge: #8A8A8A;
-    --text: #0A0A0A; --muted: #4A4A4A; --dim: #666666; --inv: #FAFAFA; --sel: #CFCFCF; color-scheme: light; } }
+    --bg: #E9E9E9; --card: #FFFFFF; --glas: rgba(255, 255, 255, .6); --feld: rgba(255, 255, 255, .6); --leiste: rgba(250, 250, 250, .8); --blatt: rgba(248, 248, 248, .84); --fill: rgba(0, 0, 0, .055); --line: rgba(0, 0, 0, .12); --edge: rgba(0, 0, 0, .5);
+    --text: #0A0A0A; --muted: #404040; --dim: #565656; --inv: #FAFAFA; --sel: rgba(0, 0, 0, .13); --licht: #FFFFFF; --licht2: rgba(255, 255, 255, .7); --tief: rgba(0, 0, 0, .1); color-scheme: light; } }
   :root[data-theme="light"] {
-    --bg: #F5F5F5; --card: #FFFFFF; --fill: #EBEBEB; --line: #D6D6D6; --edge: #8A8A8A;
-    --text: #0A0A0A; --muted: #4A4A4A; --dim: #666666; --inv: #FAFAFA; --sel: #CFCFCF; color-scheme: light; }
+    --bg: #E9E9E9; --card: #FFFFFF; --glas: rgba(255, 255, 255, .6); --feld: rgba(255, 255, 255, .6); --leiste: rgba(250, 250, 250, .8); --blatt: rgba(248, 248, 248, .84); --fill: rgba(0, 0, 0, .055); --line: rgba(0, 0, 0, .12); --edge: rgba(0, 0, 0, .5);
+    --text: #0A0A0A; --muted: #404040; --dim: #565656; --inv: #FAFAFA; --sel: rgba(0, 0, 0, .13); --licht: #FFFFFF; --licht2: rgba(255, 255, 255, .7); --tief: rgba(0, 0, 0, .1); color-scheme: light; }
   :root { --ease: cubic-bezier(.2, .8, .2, 1); interpolate-size: allow-keywords; }
 
   * { box-sizing: border-box; min-width: 0; }
   html { background: var(--bg); -webkit-text-size-adjust: 100%; }
-  body { margin: 0; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; background: var(--bg); color: var(--text);
+  body { margin: 0; min-height: 100vh; min-height: 100dvh; overflow-x: hidden; color: var(--text);
     font: 400 16px/24px Inter, Roboto, "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent;
     padding: calc(env(safe-area-inset-top) + 20px) calc(env(safe-area-inset-right) + 20px) calc(env(safe-area-inset-bottom) + 104px) calc(env(safe-area-inset-left) + 20px); }
   button, input, select { font: inherit; color: inherit; }
@@ -99,7 +99,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   @keyframes rise { from { opacity: 0; transform: translateY(-8px); } }
 
   /* Eingaben */
-  input:not([type=checkbox]):not([type=file]), select { width: 100%; min-height: 48px; padding: 11px 12px; background: var(--card); color: var(--text); border: 1px solid var(--edge); border-radius: 12px; font-size: 16px; line-height: 24px; }
+  input:not([type=checkbox]):not([type=file]), select { width: 100%; min-height: 48px; padding: 11px 16px; background: var(--feld); color: var(--text); border: 1px solid var(--edge); border-radius: 12px; font-size: 16px; line-height: 24px; }
   input::placeholder { color: var(--dim); opacity: 1; }
   input[type=file] { width: 100%; font-size: 13px; color: var(--muted); }
   input[type=file]::file-selector-button { min-height: 48px; margin-right: 12px; padding: 0 16px; background: none; color: var(--text); border: 1px solid var(--edge); border-radius: 12px; font: 600 15px/20px Inter, Roboto, sans-serif; }
@@ -229,7 +229,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .nf { margin-bottom: 8px; } #notiz .chk span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
   /* Kasse */
-  .barbei { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px; background: var(--fill); border-radius: 12px; } .barbei > div { flex: 1; } .barbei .mini { margin: 0; background: var(--card); }
+  .barbei { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px; background: var(--fill); border-radius: 12px; } .barbei > div { flex: 1; } .barbei .mini { margin: 0; padding: 0 16px; background: var(--sel); color: var(--text); }
   .offenl { margin-top: 12px; } .offenl > div { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); } .offenl > div > span { flex: 1; min-width: 0; } .offenl small { display: block; color: var(--dim); }
   .etext { width: 100%; min-height: 132px; padding: 12px; background: var(--fill); color: var(--text); border: 1px solid var(--edge); border-radius: 12px; font: inherit; resize: vertical; }
   .meter { height: 6px; border-radius: 999px; background: var(--fill); overflow: hidden; margin: 16px 0 8px; } .meter i { display: block; height: 100%; border-radius: 999px; background: var(--text); transition: width .8s var(--ease); }
@@ -288,6 +288,42 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   }
   @media (min-width: 1080px) { .grid { columns: 2; } .grid:is([data-area="zuhause"], [data-area="frei"]) { columns: 1; } }
   @media (min-width: 1500px) { .grid[data-area="heute"] { columns: 3; } }
+
+  /* Glas: ruhiges Licht hinter allem, durchscheinende Kacheln mit Lichtkante. Echte Unschärfe nur bei Leiste, Blatt und Hinweis,
+     die Kacheln brauchen keine (der Hintergrund ist schon weich), das hält das Scrollen flüssig */
+  body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(90vmax 60vmax at 8% -6%, rgba(255, 255, 255, .2), transparent 70%), radial-gradient(70vmax 60vmax at 108% 40%, rgba(255, 255, 255, .13), transparent 70%), radial-gradient(80vmax 60vmax at 0% 104%, rgba(255, 255, 255, .15), transparent 70%); }
+  :root[data-hell] body::before { background: radial-gradient(80vmax 60vmax at 0% 0%, #FFFFFF, transparent 70%), radial-gradient(70vmax 60vmax at 110% 38%, rgba(0, 0, 0, .13), transparent 70%), radial-gradient(80vmax 60vmax at 0% 104%, rgba(0, 0, 0, .1), transparent 70%); }
+  .tile, .areas, .icb, dialog { --kante: inset 0 1px 0 var(--licht), inset 1px 0 0 var(--licht2), inset -1px 0 0 var(--licht2), inset 0 -1px 0 var(--licht2); }
+  .tile { background: linear-gradient(160deg, var(--licht2), transparent 45%), var(--glas); border: 0; border-radius: 28px; box-shadow: var(--kante), 0 12px 32px -12px var(--tief); }
+  #t-bayern { background: var(--card); } #t-bayern::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: var(--kante); pointer-events: none; }
+  .cta, .hbtn, .fcb, .more, .mini, .toast { border-radius: 999px; }
+  .hbtn, .fcb:not(.kt) { background: var(--fill); border-color: var(--line); }
+  input:not([type=checkbox]):not([type=file]), select, .frist.hot, .frist.alt, .ev.next, .tonne.morgen, .chk.late, .rain div, .ahnums div, .day3 > div, .ampel, .barbei, .etext, .err { border-radius: 18px; }
+  .tabs, .seg, .tabs button, .seg button { border-radius: 999px; } .tabs button.on, .seg button.on { box-shadow: inset 0 1px 0 var(--licht2), 0 2px 8px var(--tief); }
+  .icb { border-radius: 50%; background: var(--glas); box-shadow: var(--kante), 0 6px 16px -6px var(--tief); } .icb + .icb { margin-left: 4px; } .icb:last-child { margin-right: 0; }
+  .areas, dialog, .toast { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+  .areas { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); padding: 6px; background: var(--leiste); border: 0; border-radius: 34px; box-shadow: var(--kante), 0 16px 40px -8px rgba(0, 0, 0, .45); }
+  .areas button { font-size: 11px; letter-spacing: -.01em; border-radius: 28px; }
+  .areas .pille { box-shadow: inset 0 1px 0 var(--licht2); transition: transform .42s cubic-bezier(.3, 1.35, .5, 1); }
+  .dayhead { background: none; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); margin: 0 -8px; padding-left: 8px; border-radius: 10px; }
+  dialog { width: min(560px, 100vw - 16px); margin-bottom: calc(env(safe-area-inset-bottom) + 8px); padding-bottom: 24px; background: var(--blatt); border: 0; border-radius: 34px; box-shadow: var(--kante), 0 24px 64px rgba(0, 0, 0, .4); transform: translateY(calc(100% + 24px)); }
+  @starting-style { dialog[open] { transform: translateY(calc(100% + 24px)); } }
+  dialog::backdrop { background: rgba(0, 0, 0, .42); }
+  .toast { bottom: calc(env(safe-area-inset-bottom) + 104px); background: color-mix(in srgb, var(--text) 86%, transparent); }
+  @media (min-width: 900px) {
+    .areas { left: 16px; right: auto; top: 16px; bottom: 16px; width: 240px; padding: 24px 12px; border-radius: 28px; }
+    .areas button { font-size: 15px; letter-spacing: 0; border-radius: 999px; } .areas .pille { width: calc(100% - 24px); border-radius: 999px; }
+    dialog { margin-bottom: auto; border-radius: 28px; transform: translateY(24px); } @starting-style { dialog[open] { transform: translateY(24px); } }
+    .toast { bottom: 32px; }
+  }
+  /* Weniger Transparenz am Gerät eingestellt: feste Flächen */
+  @media (prefers-reduced-transparency: reduce) { .tile, .areas, dialog, .icb { background: var(--card); } .areas, dialog, .toast { -webkit-backdrop-filter: none; backdrop-filter: none; } .dayhead { background: var(--card); } }
+
+  /* Mails: letzte Telekom-Rechnungen, die Namen zugeklappt darunter */
+  .tk { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); } .tk:first-child { padding-top: 0; border-top: 0; }
+  #mBtn[aria-expanded=true] { margin-bottom: 8px; } #mBtn + .mname { border-top: 0; }
+  .tk > span { flex: 1; } .tk small { display: block; color: var(--dim); } .tk > b { font-size: 20px; line-height: 26px; white-space: nowrap; }
 
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; } }
 </style>
@@ -482,7 +518,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     <div class="seg" id="sTheme"><button type="button" data-t="auto">Automatisch</button><button type="button" data-t="light">Hell</button><button type="button" data-t="dark">Dunkel</button></div>
     <label for="sVip">Mails anzeigen von (Personen oder Firmen, mit Komma)</label>
     <input id="sVip" placeholder="z. B. Sabine, MSC, Allianz" autocomplete="off">
-    <div class="hint">Unter „Heute“ stehen dann die letzten 5 Mails von jedem Namen.</div>
+    <div class="hint">Unter „Heute“, „Wichtige Mails“ stehen dann die letzten 5 Mails von jedem Namen.</div>
     <div class="row" id="setmehr"><button type="button" class="hbtn" id="pushbtn" style="display:none">Push einschalten</button></div>
     <div class="row">
       <button class="cta" value="save" id="sSave">Speichern</button>
@@ -785,25 +821,36 @@ async function loadMail() {
   if (PI) j = await dateiJson(OD + 'mails.json');
   else if (PC) { const r = await fetch('/api/mails', { cache: 'no-store' }); if (!r.ok) throw new Error('Mails vom Pi: Fehler ' + r.status); j = await r.json(); }
   if (!j) return;
-  const m = { stand: j.stand, namen: j.namen || [], aus: (j.konten || []).filter(k => !k.ok).map(k => k.name) };
+  const m = { stand: j.stand, telekom: j.telekom || [], namen: j.namen || [], aus: (j.konten || []).filter(k => !k.ok).map(k => k.name) };
   store.set('mailCache', m); renderMail(m);
 }
-let mAuf = new Set(); // aufgeklappte Namen
+let mAuf = new Set(), mOffen = false; // aufgeklappte Namen, Namensliste offen
+// Telekom läuft per Einzug: je Handy und Festnetz nur die neueste Rechnung, nur zur Ansicht
+function telekomHtml(l) {
+  const tag = d => /^\d{4}-\d\d-\d\d$/.test(d || '') ? new Date(d + 'T00:00:00') : null, heute = midnight();
+  const neu = ['Handy', 'Festnetz'].map(a => l.filter(x => x?.art === a).sort((x, y) => (x.datum || '') < (y.datum || '') ? 1 : -1)[0]).filter(Boolean);
+  return neu.length ? neu.map(x => { const d = tag(x.abbuchung);
+    return `<div class="tk"><span>Telekom ${esc(x.art)}<small>${d ? (d < heute ? 'abgebucht am ' : 'wird abgebucht am ') + dmy(d) : 'Abbuchungstag nicht erkannt'}</small></span><b>${Number.isFinite(x.betrag) ? esc(eur(x.betrag)) : '–'}</b></div>`; }).join('')
+    : '<div class="empty">Noch keine Telekom-Rechnung.</div>';
+}
 function renderMail(d, err) {
   if (!DA) { $('mail').innerHTML = KEIN_PI; return; }
   if (err) { $('mail').innerHTML = `<div class="err">${esc(err)}</div>`; return; }
-  if (!cfg.vip.length) { $('mail').innerHTML = '<div class="empty">Noch keine Namen eingetragen. Tippe oben auf „Namen“.</div>'; return; }
+  const tk = telekomHtml(d?.telekom || []);
+  if (!cfg.vip.length) { $('mail').innerHTML = tk; return; }
   const da = Object.fromEntries((d?.namen || []).map(n => [n.name, n.mails]));
   const wann = t => { const x = new Date(t); return x.getFullYear() === new Date().getFullYear() ? ago(t) : dmy(x) + x.getFullYear(); };
   const punkt = m => m.ungelesen ? '<span class="neu" role="img" aria-label="ungelesen"></span>' : '';
   const liste = cfg.vip.map(n => ({ n, m: da[n] })), mit = liste.filter(x => x.m?.length).sort((a, b) => b.m[0].zeit - a.m[0].zeit);
   const sucht = liste.filter(x => !x.m).map(x => x.n), leer = liste.filter(x => x.m && !x.m.length).map(x => x.n);
-  $('mail').innerHTML = (d?.aus?.length ? `<div class="err">${esc(d.aus.join(', '))}: Anmeldung oder Abruf klappt nicht, diese Mails fehlen.</div>` : '') +
+  const neu = mit.reduce((s, x) => s + x.m.filter(y => y.ungelesen).length, 0);
+  $('mail').innerHTML = (d?.aus?.length ? `<div class="err">${esc(d.aus.join(', '))}: Anmeldung oder Abruf klappt nicht, diese Mails fehlen.</div>` : '') + tk +
+    `<button type="button" class="more" id="mBtn" aria-expanded="${mOffen}">${mOffen ? 'Mails ausblenden' : 'Wichtige Mails' + (neu ? ` (${neu} neu)` : '')}</button>` + (!mOffen ? '' :
     mit.map(({ n, m }) => { const auf = mAuf.has(n); return `<button type="button" class="mname" data-m="${esc(n)}" aria-expanded="${auf}"><span><b>${m.some(x => x.ungelesen) ? punkt({ ungelesen: 1 }) : ''}${esc(n)}</b><small>${esc(m[0].betreff)}</small></span><span class="when">${esc(wann(m[0].zeit))}</span></button>` +
       (auf ? `<div class="mliste">${m.map(x => `<div class="item"><a class="body" href="${esc(mailHref(x))}"><div class="top"><span class="who">${punkt(x)}${esc(x.von || x.adresse)}</span><span class="when">${esc(wann(x.zeit))}</span></div><div class="text">${esc(x.betreff)} <small>${esc(x.konto)}</small></div></a></div>`).join('')}</div>` : ''); }).join('') +
-    (sucht.length ? `<div class="hint mleer">Pi sucht noch: ${esc(sucht.join(', '))}</div>` : '') + (leer.length ? `<div class="hint mleer">Keine Mails gefunden: ${esc(leer.join(', '))}</div>` : '');
+    (sucht.length ? `<div class="hint mleer">Pi sucht noch: ${esc(sucht.join(', '))}</div>` : '') + (leer.length ? `<div class="hint mleer">Keine Mails gefunden: ${esc(leer.join(', '))}</div>` : ''));
 }
-$('mail').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; const n = b.dataset.m; mAuf.has(n) ? mAuf.delete(n) : mAuf.add(n); renderMail(store.get('mailCache', null)); };
+$('mail').onclick = e => { if (e.target.id === 'mBtn') { mOffen = !mOffen; return renderMail(store.get('mailCache', null)); } const b = e.target.closest('[data-m]'); if (!b) return; const n = b.dataset.m; mAuf.has(n) ? mAuf.delete(n) : mAuf.add(n); renderMail(store.get('mailCache', null)); };
 $('mailNamen').onclick = () => { $('setbtn').click(); $('sVip').focus(); };
 // Neue Namen: der Pi sucht sofort, das Ergebnis kommt nach einigen Sekunden (PC) bis gut einer Minute (Handy)
 function mailWarten() { clearInterval(mailWarten.t); let n = 0; mailWarten.t = setInterval(() => { if (++n > 12) return clearInterval(mailWarten.t); run(async () => { await loadMail(); const d = store.get('mailCache', null); if (cfg.vip.every(v => d?.namen?.some(x => x.name === v))) clearInterval(mailWarten.t); }, () => {}); }, 15e3); }
