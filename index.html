@@ -1386,7 +1386,7 @@ function gcm(k, iv, d) { const w = rundenschluessel(k), H = block(w, Array(16).f
 // gzip ohne Kompression, so wie der Pi es erwartet
 function gzip(d) { let c = -1; for (const b of d) { c ^= b; for (let i = 0; i < 8; i++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); } c = ~c; const n = d.length, l = x => [x & 255, x >>> 8 & 255, x >>> 16 & 255, x >>> 24 & 255]; return [31, 139, 8, 0, 0, 0, 0, 0, 0, 3, 1, n & 255, n >> 8, ~n & 255, ~n >> 8 & 255, ...d, ...l(c), ...l(n)]; }
 
-const zeit = Date.now(), text = String(args.shortcutParameter || ""), teile = text.split(";").map(x => parseFloat(x.trim().replace(",", ".")));
+const zeit = Date.now(), text = [].concat(args.shortcutParameter || [], args.plainTexts || []).join(";"), teile = text.split(";").map(x => parseFloat(x.trim().replace(",", ".")));
 let la = teile[0], lo = teile[1], g = 0, meldung;
 try {
   if (!Number.isFinite(la) || !Number.isFinite(lo)) { Location.setAccuracyToBest(); const o = await Location.current(); la = o.latitude; lo = o.longitude; g = Math.round(o.horizontalAccuracy || 0); }
