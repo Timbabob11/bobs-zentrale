@@ -223,6 +223,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .carpic img { display: block; width: 100%; height: auto; filter: grayscale(1); }
   .kmv small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--dim); margin-left: 8px; }
 
+  .park { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); } .park:empty { display: none; } .park > div { flex: 1 1 130px; min-width: 0; } .park b { display: block; } .park .fcb { flex: 0 1 auto; padding: 12px 16px; }
   .ampel { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; } .ampel b { display: block; }
   .ampel i { width: 20px; height: 20px; flex: none; border: 1.5px solid var(--text); border-radius: 50%; } .ampel.knapp i { background: linear-gradient(90deg, var(--text) 50%, transparent 50%); }
   .ampel.drueber { background: var(--text); color: var(--inv); --dim: var(--inv); --muted: var(--inv); } .ampel.drueber i { background: var(--inv); border-color: var(--inv); }
@@ -337,6 +338,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-parken" viewBox="0 0 24 24"><path d="M12 21c-4.500-5-7-8-7-11.500a7 7 0 0 1 14 0c0 3.500-2.500 6.500-7 11.500zM10.500 13V6.500h2.300a2 2 0 0 1 0 4h-2.300"/></symbol>
 <symbol id="i-heute" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
 <symbol id="i-arbeit" viewBox="0 0 24 24"><path d="M12 21v-9M12 13C12 9 9 7 5 7c0 4 3 6 7 6ZM12 10c0-4 3-6 7-6 0 4-3 6-7 6"/></symbol>
 <symbol id="i-verein" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z"/></symbol>
@@ -504,7 +506,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
 
     <section class="tile" id="t-audi" data-a="reise">
       <h2>Audi A6 <span class="sp"></span><span class="hint">Avant C9</span></h2>
-      <div id="audi"></div>
+      <div id="audi"></div><div class="park" id="park"></div>
       
     </section>
 
@@ -530,6 +532,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     <label for="sVip">Mails anzeigen von (Personen oder Firmen, mit Komma)</label>
     <input id="sVip" placeholder="z. B. Sabine, MSC, Allianz" autocomplete="off">
     <div class="hint">Unter „Heute“, „Wichtige Mails“ stehen dann die letzten 5 Mails von jedem Namen.</div>
+    <div id="parkset" style="display:none"><div class="lbl">Parkplatz automatisch merken</div><div class="hint">Skript für MacroDroid. Es enthält einen eigenen Schlüssel, der nur den Parkplatz setzen kann. Bitte nicht weitergeben.</div><div class="row"><button type="button" class="hbtn" id="parkcopy">Skript kopieren</button></div></div>
     <div class="row" id="setmehr"><button type="button" class="hbtn" id="pushbtn" style="display:none">Push einschalten</button></div>
     <div class="row">
       <button class="cta" value="save" id="sSave">Speichern</button>
@@ -1242,6 +1245,140 @@ function renderAudi() {
   $('kmSave').onclick = () => { const v = parseInt($('kmIn').value, 10); if (!(v > 0)) return; $('kmIn').value = ''; abSet('km:' + localIso(new Date()), v, true); toast('km-Stand gespeichert'); };
 }
 
+// ---------- Parkplatz: kommt automatisch von MacroDroid (Bluetooth des Audi getrennt) oder per Knopf, Abgleich über 'pk' ----------
+const parkOk = p => !!p && Number.isFinite(p.la) && Number.isFinite(p.lo) && Math.abs(p.la) <= 90 && Math.abs(p.lo) <= 180 && Number.isFinite(p.t);
+function renderPark() {
+  const p = store.get('audi.park', null), da = parkOk(p); if (!da && !PI) { $('park').innerHTML = ''; return; }
+  const d = da ? new Date(p.t) : null, tag = da ? (midnight(d).getTime() === midnight().getTime() ? 'heute' : WD[d.getDay()] + ', ' + dmy(d)) : '';
+  $('park').innerHTML = `${ic('parken')}<div><b>Parkplatz</b><div class="hint">${da ? `${tag} um ${hm(d)}${p.g > 0 ? ', auf ' + Math.round(p.g) + ' m genau' : ''}` : 'Noch nicht gemerkt'}</div></div>` +
+    (da ? `<a class="fcb" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.la.toFixed(6)},${p.lo.toFixed(6)}&amp;travelmode=walking">Hinführen</a>` : '') +
+    (PI ? '<button class="hbtn" type="button" id="parkhier">Hier geparkt</button>' : '');
+  if (PI) $('parkhier').onclick = parkHier;
+}
+function parkHier() {
+  const b = $('parkhier'); b.disabled = true; b.textContent = 'Suche…';
+  navigator.geolocation.getCurrentPosition(o => {
+    const alt = store.get('audi.park', null), c = o.coords;
+    abSet('pk', { la: +c.latitude.toFixed(6), lo: +c.longitude.toFixed(6), g: Math.round(c.accuracy), t: Date.now() }, true);
+    toast('Parkplatz gemerkt', () => abSet('pk', alt, true));
+  }, e => { renderPark(); toast(e.code === 1 ? 'Standort ist für die App nicht erlaubt' : 'Standort nicht gefunden'); }, { enableHighAccuracy: true, timeout: 20e3, maximumAge: 0 });
+}
+// Skript für MacroDroid (Aktion „Java Code“). Der abgeleitete Schlüssel kann nichts lesen, der Pi nimmt damit nur 'pk' an
+const PARK_SKRIPT = String.raw`import android.content.Context;
+import android.location.Location;
+import android.location.LocationManager;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.Base64;
+import android.widget.Toast;
+import java.io.ByteArrayOutputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.SecureRandom;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
+import java.util.zip.GZIPOutputStream;
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+
+parkKey = "@KEY@";
+parkUrl = "https://ntfy.sh/@BOX@";
+parkZeit = System.currentTimeMillis();
+parkCtx = appContext;
+parkOrt = new Object[1];
+
+parkMelde(String text) {
+  parkText = text;
+  new Handler(Looper.getMainLooper()).post(new Runnable() { public void run() {
+    Toast.makeText(parkCtx, parkText, Toast.LENGTH_LONG).show();
+  } });
+}
+
+parkSuche() {
+  LocationManager lm = (LocationManager) parkCtx.getSystemService(Context.LOCATION_SERVICE);
+  String[] quellen = new String[] { "fused", "gps", "network" };
+  for (int i = 0; i < quellen.length && parkOrt[0] == null; i++) {
+    if (!lm.isProviderEnabled(quellen[i])) continue;
+    parkWarte = new CountDownLatch(1);
+    lm.getCurrentLocation(quellen[i], null, Executors.newSingleThreadExecutor(), new Consumer() { public void accept(Object o) {
+      parkOrt[0] = o; parkWarte.countDown();
+    } });
+    parkWarte.await(25, TimeUnit.SECONDS);
+  }
+}
+
+parkPaket(String json) {
+  ByteArrayOutputStream roh = new ByteArrayOutputStream();
+  GZIPOutputStream gz = new GZIPOutputStream(roh);
+  gz.write(json.getBytes("UTF-8"));
+  gz.close();
+  byte[] iv = new byte[12];
+  new SecureRandom().nextBytes(iv);
+  Cipher c = Cipher.getInstance("AES/GCM/NoPadding");
+  c.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(Base64.decode(parkKey, Base64.DEFAULT), "AES"), new GCMParameterSpec(128, iv));
+  byte[] geheim = c.doFinal(roh.toByteArray());
+  ByteArrayOutputStream alles = new ByteArrayOutputStream();
+  alles.write(iv, 0, iv.length);
+  alles.write(geheim, 0, geheim.length);
+  return "P1." + Base64.encodeToString(alles.toByteArray(), Base64.NO_WRAP);
+}
+
+// Aufruf über die öffentliche Klasse, weil Android die eigentliche Netz-Klasse versteckt
+parkRuf(Class k, Object o, String name, Class[] arten, Object[] werte) {
+  return k.getMethod(name, arten).invoke(o, werte);
+}
+
+parkSende(String text) {
+  Class k = HttpURLConnection.class;
+  Class[] nix = new Class[0];
+  Object[] leer = new Object[0];
+  Object h = new URL(parkUrl).openConnection();
+  parkRuf(k, h, "setRequestMethod", new Class[] { String.class }, new Object[] { "POST" });
+  parkRuf(k, h, "setConnectTimeout", new Class[] { Integer.TYPE }, new Object[] { new Integer(15000) });
+  parkRuf(k, h, "setReadTimeout", new Class[] { Integer.TYPE }, new Object[] { new Integer(15000) });
+  parkRuf(k, h, "setDoOutput", new Class[] { Boolean.TYPE }, new Object[] { Boolean.TRUE });
+  Object aus = parkRuf(k, h, "getOutputStream", nix, leer);
+  parkRuf(OutputStream.class, aus, "write", new Class[] { byte[].class }, new Object[] { text.getBytes("UTF-8") });
+  parkRuf(OutputStream.class, aus, "close", nix, leer);
+  int code = ((Integer) parkRuf(k, h, "getResponseCode", nix, leer)).intValue();
+  parkRuf(k, h, "disconnect", nix, leer);
+  return code;
+}
+
+new Thread(new Runnable() { public void run() {
+  try {
+    parkSuche();
+    if (parkOrt[0] == null) { parkMelde("Parkplatz: kein Standort gefunden"); return; }
+    Location ort = (Location) parkOrt[0];
+    String wert = "{\"la\":" + (Math.round(ort.getLatitude() * 1000000.0) / 1000000.0) + ",\"lo\":" + (Math.round(ort.getLongitude() * 1000000.0) / 1000000.0) + ",\"g\":" + Math.round(ort.getAccuracy()) + ",\"t\":" + parkZeit + "}";
+    String paket = parkPaket("{\"d\":{\"pk\":[" + parkZeit + "," + wert + "]}}");
+    int[] pausen = new int[] { 0, 15, 60, 300, 900 };
+    for (int i = 0; i < pausen.length; i++) {
+      Thread.sleep(pausen[i] * 1000L);
+      try { if (parkSende(paket) == 200) { parkMelde("Parkplatz gemerkt"); return; } } catch (Throwable e) { }
+    }
+    parkMelde("Parkplatz: kein Netz, nicht gesendet");
+  } catch (Throwable e) { parkMelde("Parkplatz: " + e); }
+} }).start();
+`;
+async function parkSkript() {
+  const k = await crypto.subtle.importKey('raw', b64bytes(store.get('pi').k), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const roh = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('parkplatz-v1')));
+  return PARK_SKRIPT.replace('@KEY@', btoa(String.fromCharCode(...roh))).replace('@BOX@', store.get('ab.box', ''));
+}
+if (PI) {
+  $('parkset').style.display = '';
+  $('parkcopy').onclick = async () => {
+    if (!store.get('ab.box', '')) return toast('Bitte die App kurz neu laden');
+    try { await navigator.clipboard.writeText(await parkSkript()); toast('Skript kopiert, jetzt in MacroDroid einfügen'); } catch { toast('Kopieren hat nicht geklappt'); }
+  };
+}
+renderPark();
+
 // ---------- Arbeitswetter (Open-Meteo) ----------
 async function loadArbeit() {
   const r = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${HOME.lat}&longitude=${HOME.lon}&daily=temperature_2m_min,temperature_2m_max,precipitation_sum,precipitation_probability_max,weather_code,wind_gusts_10m_max&hourly=temperature_2m&timezone=Europe%2FBerlin&forecast_days=3`);
@@ -1648,6 +1785,7 @@ function abZeig(liste) { // Werte in die Kacheln übernehmen
     else if (p === 'bz:') store.set('bar.ein', abUp(store.get('bar.ein', []), x => x.k === r, v && { ...v, k: r }));
     else if (p === 'er:') { const m = store.get('erinnert', {}); if (v) m[r] = v; else delete m[r]; store.set('erinnert', m); }
     else if (k === 'ertext') store.set('ertext', v || '');
+    else if (k === 'pk') store.set('audi.park', v);
     else if (k === 'vip' && Array.isArray(v)) { cfg.vip = v; store.set('cfg', cfg); mailWarten(); }
   }
   if (was.has('fr:')) renderFristen();
@@ -1657,6 +1795,7 @@ function abZeig(liste) { // Werte in die Kacheln übernehmen
   if (was.has('be:')) renderBar();
   if (was.has('rd:') || was.has('rx:')) renderReise();
   if (was.has('km:')) renderAudi();
+  if (was.has('pk')) renderPark();
   if (was.has('mu:')) renderMuell();
 }
 function abMerge(d) { // fremde Änderungen
