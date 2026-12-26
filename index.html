@@ -1247,10 +1247,12 @@ function renderAudi() {
 
 // ---------- Parkplatz: kommt automatisch von MacroDroid (Bluetooth des Audi getrennt) oder per Knopf, Abgleich über 'pk' ----------
 const parkOk = p => !!p && Number.isFinite(p.la) && Number.isFinite(p.lo) && Math.abs(p.la) <= 90 && Math.abs(p.lo) <= 180 && Number.isFinite(p.t);
+let parkInfo = ''; // Sendestand am Handy, leer = beim Pi angekommen
+function parkMeldung(t) { if (!PI || t === parkInfo) return; parkInfo = t; renderPark(); }
 function renderPark() {
   const p = store.get('audi.park', null), da = parkOk(p); if (!da && !PI) { $('park').innerHTML = ''; return; }
   const d = da ? new Date(p.t) : null, tag = da ? (midnight(d).getTime() === midnight().getTime() ? 'heute' : WD[d.getDay()] + ', ' + dmy(d)) : '';
-  $('park').innerHTML = `${ic('parken')}<div><b>Parkplatz</b><div class="hint">${da ? `${tag} um ${hm(d)}${p.g > 0 ? ', auf ' + Math.round(p.g) + ' m genau' : ''}` : 'Noch nicht gemerkt'}</div>${da && typeof p.a === 'string' && p.a ? `<div class="hint" title="Adresse: © OpenStreetMap-Mitwirkende">${esc(p.a)} · © OSM</div>` : ''}</div>` +
+  $('park').innerHTML = `${ic('parken')}<div><b>Parkplatz</b><div class="hint">${da ? `${tag} um ${hm(d)}${p.g > 0 ? ', auf ' + Math.round(p.g) + ' m genau' : ''}` : 'Noch nicht gemerkt'}</div>${da && typeof p.a === 'string' && p.a ? `<div class="hint" title="Adresse: © OpenStreetMap-Mitwirkende">${esc(p.a)} · © OSM</div>` : ''}${da && parkInfo ? `<div class="hint">${esc(parkInfo)}</div>` : ''}</div>` +
     (da ? `<a class="fcb" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.la.toFixed(6)},${p.lo.toFixed(6)}&amp;travelmode=walking">Hinführen</a>` : '') +
     (PI ? '<button class="hbtn" type="button" id="parkhier">Hier geparkt</button>' : '');
   if (PI) $('parkhier').onclick = parkHier;
@@ -1806,30 +1808,32 @@ function abMerge(d) { // fremde Änderungen
 function abStand(map) { // ganzer Stand vom Pi: übernehmen, danach senden, was dort noch fehlt
   abMerge(map);
   for (const k of Object.keys(ab)) if (abAlt(k, ab[k])) delete ab[k];
-  store.set('ab', ab); abOffen = new Set(Object.keys(ab).filter(k => abNeuer(ab[k], map[k])));
+  store.set('ab', ab); abOffen = new Set(Object.keys(ab).filter(k => abNeuer(ab[k], map[k]))); if (!abOffen.has('pk')) parkMeldung('');
 }
 async function abPack(o) { return piEncryptRoh(new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())); }
 async function abSend() {
   if (abLauf || !(PC || PI)) return;
   const offen = [...abOffen].filter(k => ab[k] && (PC || !abSent[k] || Date.now() - abSent[k] > AB_WARTE)); if (!offen.length) return;
   abLauf = true; let gut = true, los = offen.slice(); los.forEach(k => abSent[k] = Date.now());
+  const park = los.includes('pk'); let grund = ''; if (park) parkMeldung('wird an den Pi gesendet…');
   try {
     if (PC) abAntwort(await abApi({ method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ d: Object.fromEntries(offen.map(k => [k, ab[k]])) }) }));
-    else if (!abBox) gut = false;
+    else if (!abBox) { gut = false; grund = 'Postfach unbekannt, bitte App neu laden'; }
     else while (offen.length) {
       const teil = []; let n = 0;
       while (offen.length && (!teil.length || n < 4000)) { const k = offen.shift(); teil.push(k); n += JSON.stringify([k, ab[k]]).length; }
-      const r = await fetch('https://ntfy.sh/' + abBox, { method: 'POST', body: 'Y1.' + await abPack({ d: Object.fromEntries(teil.map(k => [k, ab[k]])) }) });
+      const r = await fetch('https://ntfy.sh/' + abBox, { method: 'POST', body: 'Y1.' + await abPack({ d: Object.fromEntries(teil.map(k => [k, ab[k]])) }), signal: AbortSignal.timeout(15e3) }); // ohne Zeitlimit blockiert ein Hänger alles Weitere
       if (!r.ok) throw new Error('Senden: Fehler ' + r.status);
       los = los.filter(k => !teil.includes(k));
     }
-  } catch { gut = false; /* kein Netz: bleibt offen */ }
+  } catch (e) { gut = false; grund = e.name === 'TimeoutError' ? 'keine Antwort von ntfy.sh' : e.message; /* kein Netz: bleibt offen */ }
+  if (park && abOffen.has('pk')) parkMeldung(los.length && !gut ? 'Noch nicht beim Pi: ' + grund + '. Neuer Versuch in 1 Min.' : 'Gesendet, warte auf Antwort vom Pi…');
   if (!gut) los.forEach(k => delete abSent[k]);
   abLauf = false;
   if (gut && [...abOffen].some(k => !abSent[k])) setTimeout(abSend, 400);
 }
 // PC: Stand vom Pi im Heimnetz
-async function abApi(o) { const r = await fetch('/api/abgleich' + (o ? '' : '?v=' + abV), o); if (!r.ok) throw new Error('Pi: Fehler ' + r.status); return r.json(); }
+async function abApi(o) { const r = await fetch('/api/abgleich' + (o ? '' : '?v=' + abV), { ...o, signal: AbortSignal.timeout(15e3) }); if (!r.ok) throw new Error('Pi: Fehler ' + r.status); return r.json(); }
 function abAntwort(j) {
   if (j.map) abStand(j.map);
   abV = j.v || 0;
@@ -1844,6 +1848,7 @@ async function abMsg(m) {
   abGesehen.add(m.id);
   if (o.d) abMerge(o.d);
   if (o.ok) o.ok.forEach(([k, t]) => { if (ab[k] && ab[k][0] <= t) abOffen.delete(k); });
+  if (!abOffen.has('pk')) parkMeldung('');
   if (o.s && o.s.stand > store.get('schalen.pi', 0)) schalenStand({ stand: o.s.stand, ack: o.s.ack, liste: store.get('schalen.basis', sliste).filter(e => !(e.id in o.s.e)).concat(Object.values(o.s.e).filter(Boolean)) });
   if (o.p && o.p > (piCache?.d.stand || 0)) { piCache = null; piHol.neu = true; run(async () => { await loadAh().catch(() => {}); await loadBar(); }, () => {}); }
   if (m.time > abSeit) { abSeit = m.time; store.set('ab.seit', abSeit); }
