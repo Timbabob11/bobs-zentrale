@@ -532,7 +532,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     <label for="sVip">Mails anzeigen von (Personen oder Firmen, mit Komma)</label>
     <input id="sVip" placeholder="z. B. Sabine, MSC, Allianz" autocomplete="off">
     <div class="hint">Unter „Heute“, „Wichtige Mails“ stehen dann die letzten 5 Mails von jedem Namen.</div>
-    <div id="parkset" style="display:none"><div class="lbl">Parkplatz automatisch merken</div><div class="hint">Skript für MacroDroid. Es enthält einen eigenen Schlüssel, der nur den Parkplatz setzen kann. Bitte nicht weitergeben.</div><div class="row"><button type="button" class="hbtn" id="parkcopy">Skript kopieren</button></div></div>
+    <div id="parkset" style="display:none"><div class="lbl">Parkplatz automatisch merken</div><div class="hint">Skript für MacroDroid (Android) oder Scriptable (iPhone). Es enthält einen eigenen Schlüssel, der nur den Parkplatz setzen kann. Bitte nicht weitergeben.</div><div class="row"><button type="button" class="hbtn" id="parkcopy">Skript kopieren</button><button type="button" class="hbtn" id="parkiphone">Skript fürs iPhone</button></div></div>
     <div class="row" id="setmehr"><button type="button" class="hbtn" id="pushbtn" style="display:none">Push einschalten</button></div>
     <div class="row">
       <button class="cta" value="save" id="sSave">Speichern</button>
@@ -1370,17 +1370,50 @@ new Thread(new Runnable() { public void run() {
   } catch (Throwable e) { parkMelde("Parkplatz: " + e); }
 } }).start();
 `;
-async function parkSkript() {
+// Dasselbe für ein iPhone: App Scriptable, ausgelöst von Kurzbefehle
+const PARK_IPHONE = String.raw`// Audi Parkplatz: für die App Scriptable auf dem iPhone. Kurzbefehle übergibt "Breitengrad;Längengrad".
+const SCHLUESSEL = "@KEY@", ZIEL = "https://ntfy.sh/@BOX@";
+const A = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+const ausB64 = s => { const o = []; let b = 0, n = 0; for (const c of s.replace(/=+$/, "")) { b = (b << 6 | A.indexOf(c)) & 0xffffff; n += 6; if (n >= 8) { n -= 8; o.push(b >> n & 255); } } return o; };
+const inB64 = a => { let s = ""; for (let i = 0; i < a.length; i += 3) { const x = a[i] << 16 | (a[i + 1] || 0) << 8 | (a[i + 2] || 0); s += A[x >> 18] + A[x >> 12 & 63] + (i + 1 < a.length ? A[x >> 6 & 63] : "=") + (i + 2 < a.length ? A[x & 63] : "="); } return s; };
+// AES-256-GCM
+const mal2 = x => (x << 1 ^ (x & 128 ? 283 : 0)) & 255;
+const S = (() => { const s = []; let p = 1, q = 1; do { p = p ^ mal2(p); q ^= q << 1; q ^= q << 2; q ^= q << 4; q &= 255; if (q & 128) q ^= 9; const r = n => (q << n | q >> 8 - n) & 255; s[p] = q ^ r(1) ^ r(2) ^ r(3) ^ r(4) ^ 99; } while (p !== 1); s[0] = 99; return s; })();
+function rundenschluessel(k) { const w = []; for (let i = 0; i < 8; i++) w.push(k.slice(4 * i, 4 * i + 4)); let rc = 1; for (let i = 8; i < 60; i++) { let t = w[i - 1].slice(); if (i % 8 === 0) { t = [S[t[1]] ^ rc, S[t[2]], S[t[3]], S[t[0]]]; rc = mal2(rc); } else if (i % 8 === 4) t = t.map(x => S[x]); w.push(t.map((x, j) => x ^ w[i - 8][j])); } return w; }
+function block(w, ein) { let s = ein.map((x, i) => x ^ w[i >> 2][i & 3]); for (let r = 1; r <= 14; r++) { let t = s.map((_, i) => S[s[(i + 4 * (i & 3)) & 15]]); if (r < 14) t = t.map((_, i) => { const c = i & 12, a = t[c | i & 3], b = t[c | i + 1 & 3], d = t[c | i + 2 & 3], e = t[c | i + 3 & 3]; return mal2(a) ^ mal2(b) ^ b ^ d ^ e; }); s = t.map((x, i) => x ^ w[4 * r + (i >> 2)][i & 3]); } return s; }
+function gmal(x, y) { const z = Array(16).fill(0); let v = y.slice(); for (let i = 0; i < 128; i++) { if (x[i >> 3] >> 7 - (i & 7) & 1) for (let j = 0; j < 16; j++) z[j] ^= v[j]; const l = v[15] & 1; for (let j = 15; j > 0; j--) v[j] = v[j] >> 1 | (v[j - 1] & 1) << 7; v[0] >>= 1; if (l) v[0] ^= 225; } return z; }
+function gcm(k, iv, d) { const w = rundenschluessel(k), H = block(w, Array(16).fill(0)), z = n => block(w, [...iv, n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255]), c = []; for (let i = 0; i < d.length; i += 16) { const s = z(2 + i / 16); for (let j = i; j < Math.min(i + 16, d.length); j++) c.push(d[j] ^ s[j - i]); } let y = Array(16).fill(0); const dazu = b => { y = gmal(y.map((x, i) => x ^ (b[i] || 0)), H); }; for (let i = 0; i < c.length; i += 16) dazu(c.slice(i, i + 16)); const n = c.length * 8; dazu([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, n >>> 24, n >>> 16 & 255, n >>> 8 & 255, n & 255]); const e = z(1); return c.concat(y.map((x, i) => x ^ e[i])); }
+// gzip ohne Kompression, so wie der Pi es erwartet
+function gzip(d) { let c = -1; for (const b of d) { c ^= b; for (let i = 0; i < 8; i++) c = c >>> 1 ^ (c & 1 ? 0xedb88320 : 0); } c = ~c; const n = d.length, l = x => [x & 255, x >>> 8 & 255, x >>> 16 & 255, x >>> 24 & 255]; return [31, 139, 8, 0, 0, 0, 0, 0, 0, 3, 1, n & 255, n >> 8, ~n & 255, ~n >> 8 & 255, ...d, ...l(c), ...l(n)]; }
+
+const zeit = Date.now(), text = String(args.shortcutParameter || ""), teile = text.split(";").map(x => parseFloat(x.trim().replace(",", ".")));
+let la = teile[0], lo = teile[1], g = 0, meldung;
+try {
+  if (!Number.isFinite(la) || !Number.isFinite(lo)) { Location.setAccuracyToBest(); const o = await Location.current(); la = o.latitude; lo = o.longitude; g = Math.round(o.horizontalAccuracy || 0); }
+  const r = n => Math.round(n * 1e6) / 1e6, json = JSON.stringify({ d: { pk: [zeit, { la: r(la), lo: r(lo), g, t: zeit }] } });
+  const iv = (UUID.string() + UUID.string()).replace(/-/g, "").match(/../g).map(x => parseInt(x, 16)).filter((_, i) => i % 16 !== 6 && i % 16 !== 8).slice(0, 12);
+  const paket = "P1." + inB64([...iv, ...gcm(ausB64(SCHLUESSEL), iv, gzip([...json].map(c => c.charCodeAt(0))))]);
+  for (let i = 0; i < 4 && meldung !== "Parkplatz gemerkt"; i++) {
+    if (i) await new Promise(f => Timer.schedule(4000, false, f));
+    try { const q = new Request(ZIEL); q.method = "POST"; q.body = paket; q.timeoutInterval = 10; await q.loadString(); meldung = q.response.statusCode === 200 ? "Parkplatz gemerkt" : "Parkplatz: Fehler " + q.response.statusCode; } catch (e) { meldung = "Parkplatz: kein Netz, nicht gesendet"; }
+  }
+} catch (e) { meldung = "Parkplatz: " + e.message; }
+Script.setShortcutOutput(meldung);
+if (config.runsInApp) { const a = new Alert(); a.title = meldung; a.addAction("OK"); await a.present(); }
+Script.complete();
+`;
+async function parkSkript(vorlage = PARK_SKRIPT) {
   const k = await crypto.subtle.importKey('raw', b64bytes(store.get('pi').k), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
   const roh = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('parkplatz-v1')));
-  return PARK_SKRIPT.replace('@KEY@', btoa(String.fromCharCode(...roh))).replace('@BOX@', store.get('ab.box', ''));
+  return vorlage.replace('@KEY@', btoa(String.fromCharCode(...roh))).replace('@BOX@', store.get('ab.box', ''));
 }
 if (PI) {
   $('parkset').style.display = '';
-  $('parkcopy').onclick = async () => {
+  const kopie = (id, vorlage, ziel) => $(id).onclick = async () => {
     if (!store.get('ab.box', '')) return toast('Bitte die App kurz neu laden');
-    try { await navigator.clipboard.writeText(await parkSkript()); toast('Skript kopiert, jetzt in MacroDroid einfügen'); } catch { toast('Kopieren hat nicht geklappt'); }
+    try { await navigator.clipboard.writeText(await parkSkript(vorlage)); toast('Skript kopiert, jetzt ' + ziel); } catch { toast('Kopieren hat nicht geklappt'); }
   };
+  kopie('parkcopy', PARK_SKRIPT, 'in MacroDroid einfügen'); kopie('parkiphone', PARK_IPHONE, 'ans iPhone schicken');
 }
 renderPark();
 
