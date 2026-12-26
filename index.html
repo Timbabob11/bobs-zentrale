@@ -1250,7 +1250,7 @@ const parkOk = p => !!p && Number.isFinite(p.la) && Number.isFinite(p.lo) && Mat
 function renderPark() {
   const p = store.get('audi.park', null), da = parkOk(p); if (!da && !PI) { $('park').innerHTML = ''; return; }
   const d = da ? new Date(p.t) : null, tag = da ? (midnight(d).getTime() === midnight().getTime() ? 'heute' : WD[d.getDay()] + ', ' + dmy(d)) : '';
-  $('park').innerHTML = `${ic('parken')}<div><b>Parkplatz</b><div class="hint">${da ? `${tag} um ${hm(d)}${p.g > 0 ? ', auf ' + Math.round(p.g) + ' m genau' : ''}` : 'Noch nicht gemerkt'}</div></div>` +
+  $('park').innerHTML = `${ic('parken')}<div><b>Parkplatz</b><div class="hint">${da ? `${tag} um ${hm(d)}${p.g > 0 ? ', auf ' + Math.round(p.g) + ' m genau' : ''}` : 'Noch nicht gemerkt'}</div>${da && typeof p.a === 'string' && p.a ? `<div class="hint" title="Adresse: © OpenStreetMap-Mitwirkende">${esc(p.a)} · © OSM</div>` : ''}</div>` +
     (da ? `<a class="fcb" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.la.toFixed(6)},${p.lo.toFixed(6)}&amp;travelmode=walking">Hinführen</a>` : '') +
     (PI ? '<button class="hbtn" type="button" id="parkhier">Hier geparkt</button>' : '');
   if (PI) $('parkhier').onclick = parkHier;
