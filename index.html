@@ -2,7 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://gist.githubusercontent.com https://ntfy.sh https://api.open-meteo.com https://api.openligadb.de; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://gist.githubusercontent.com https://ntfy.adminforge.de https://api.open-meteo.com https://api.openligadb.de; manifest-src 'self'; worker-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0A0A0A">
 <meta name="mobile-web-app-capable" content="yes">
@@ -607,6 +607,8 @@ async function datei(p) {
   return { r, t: Date.parse((await meta.json()).lastModifiedDateTime) };
 }
 const dateiJson = async p => { const f = await datei(p); return f && f.r.json(); };
+// Postfach zum Pi. ntfy.sh nimmt seit 16.12.2026 nichts mehr von Webseiten an, dieser freie ntfy-Server schon. Alles ist mit dem Pi-Schlüssel verschlüsselt
+const POST_SRV = 'https://ntfy.adminforge.de';
 const b64bytes = b => Uint8Array.from(atob(b.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
 async function piDecrypt(txt) {
   const raw = b64bytes(txt.trim()), key = await crypto.subtle.importKey('raw', b64bytes(store.get('pi').k), 'AES-GCM', false, ['decrypt']);
@@ -1053,7 +1055,7 @@ async function barSend() {
     else if (PI) {
       const box = store.get('schalen.inbox', ''), sent = store.get('bar.sent', {}), offen = barQ.filter(o => !sent[o.i] || Date.now() - sent[o.i] > 10 * 60e3);
       if (box && offen.length) {
-        const r = await fetch('https://ntfy.sh/' + box, { method: 'POST', body: 'B1.' + await piEncrypt({ v: 1, ops: offen.slice(0, 10) }) });
+        const r = await fetch(POST_SRV + '/' + box, { method: 'POST', body: 'B1.' + await piEncrypt({ v: 1, ops: offen.slice(0, 10) }), signal: AbortSignal.timeout(15e3) });
         if (r.ok) { offen.slice(0, 10).forEach(o => sent[o.i] = Date.now()); store.set('bar.sent', sent); }
       }
     }
@@ -1674,7 +1676,7 @@ async function schalenSend() {
     const sent = store.get('schalen.sent', {}), offen = squeue.filter(o => !sent[o.i] || Date.now() - sent[o.i] > 10 * 60e3);
     for (let n = 0; n < offen.length; n += 10) {
       const part = offen.slice(n, n + 10);
-      const r = await fetch('https://ntfy.sh/' + box, { method: 'POST', body: 'S1.' + await piEncrypt({ v: 1, ops: part }) });
+      const r = await fetch(POST_SRV + '/' + box, { method: 'POST', body: 'S1.' + await piEncrypt({ v: 1, ops: part }), signal: AbortSignal.timeout(15e3) });
       if (!r.ok) throw new Error('Senden: Fehler ' + r.status);
       part.forEach(o => sent[o.i] = Date.now()); store.set('schalen.sent', sent);
     }
@@ -1822,11 +1824,11 @@ async function abSend() {
     else while (offen.length) {
       const teil = []; let n = 0;
       while (offen.length && (!teil.length || n < 4000)) { const k = offen.shift(); teil.push(k); n += JSON.stringify([k, ab[k]]).length; }
-      const r = await fetch('https://ntfy.sh/' + abBox, { method: 'POST', body: 'Y1.' + await abPack({ d: Object.fromEntries(teil.map(k => [k, ab[k]])) }), signal: AbortSignal.timeout(15e3) }); // ohne Zeitlimit blockiert ein Hänger alles Weitere
+      const r = await fetch(POST_SRV + '/' + abBox, { method: 'POST', body: 'Y1.' + await abPack({ d: Object.fromEntries(teil.map(k => [k, ab[k]])) }), signal: AbortSignal.timeout(15e3) }); // ohne Zeitlimit blockiert ein Hänger alles Weitere
       if (!r.ok) throw new Error('Senden: Fehler ' + r.status);
       los = los.filter(k => !teil.includes(k));
     }
-  } catch (e) { gut = false; grund = e.name === 'TimeoutError' ? 'keine Antwort von ntfy.sh' : e.message; /* kein Netz: bleibt offen */ }
+  } catch (e) { gut = false; grund = e.name === 'TimeoutError' ? 'keine Antwort vom Postfach' : e.message; /* kein Netz: bleibt offen */ }
   if (park && abOffen.has('pk')) parkMeldung(los.length && !gut ? 'Noch nicht beim Pi: ' + grund + '. Neuer Versuch in 1 Min.' : 'Gesendet, warte auf Antwort vom Pi…');
   if (!gut) los.forEach(k => delete abSent[k]);
   abLauf = false;
@@ -1858,7 +1860,7 @@ function abLive() {
   if (!an) { abStream?.close(); abStream = null; return; }
   if (abStream && abStream.readyState !== 2) return;
   let kette = Promise.resolve();
-  abStream = new EventSource(`https://ntfy.sh/${abBox}/sse?since=${abSeit || '12h'}`);
+  abStream = new EventSource(`${POST_SRV}/${abBox}/sse?since=${abSeit || '12h'}`);
   abStream.onmessage = e => { kette = kette.then(() => abMsg(JSON.parse(e.data))).catch(() => {}); };
 }
 async function loadAb() {
@@ -1935,7 +1937,7 @@ async function pushAbo(still) {
   if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
   const j = JSON.stringify(sub);
   if (still && store.get('push.sub', '') === j && Date.now() - store.get('push.at', 0) < 7 * 864e5) return;
-  const r = await fetch('https://ntfy.sh/' + box, { method: 'POST', body: 'W1.' + await piEncrypt({ v: 1, sub: sub.toJSON() }) });
+  const r = await fetch(POST_SRV + '/' + box, { method: 'POST', body: 'W1.' + await piEncrypt({ v: 1, sub: sub.toJSON() }), signal: AbortSignal.timeout(15e3) });
   if (!r.ok) throw new Error('Senden: Fehler ' + r.status);
   store.set('push.sub', j); store.set('push.key', d.wp); store.set('push.at', Date.now());
   if (!still) toast('Push ist an. Test kommt in ein paar Minuten.');
