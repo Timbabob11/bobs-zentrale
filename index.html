@@ -223,7 +223,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .carpic img { display: block; width: 100%; height: auto; filter: grayscale(1); }
   .kmv small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--dim); margin-left: 8px; }
 
-  .park { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); } .park:empty { display: none; } .park > div { flex: 1 1 130px; min-width: 0; } .park b { display: block; } .park .fcb { flex: 0 1 auto; padding: 12px 16px; }
+  .park { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); } .park:empty { display: none; } .pkopf, .port { display: flex; align-items: center; gap: 12px; } .pkopf b { flex: 1; min-width: 0; } .port { margin: 8px 0 0 36px; font-size: 15px; line-height: 20px; } .pzeit { margin: 8px 0 0 36px; } .port > div { flex: 1; min-width: 0; overflow-wrap: break-word; } .park .hbtn, .park .fcb { flex: none; min-height: 44px; margin: 0; padding: 8px 16px; font-size: 14px; white-space: nowrap; } .pzeit + .pzeit { margin-top: 4px; }
   .ampel { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; } .ampel b { display: block; }
   .ampel i { width: 20px; height: 20px; flex: none; border: 1.5px solid var(--text); border-radius: 50%; } .ampel.knapp i { background: linear-gradient(90deg, var(--text) 50%, transparent 50%); }
   .ampel.drueber { background: var(--text); color: var(--inv); --dim: var(--inv); --muted: var(--inv); } .ampel.drueber i { background: var(--inv); border-color: var(--inv); }
@@ -1254,9 +1254,10 @@ function parkMeldung(t) { if (!PI || t === parkInfo) return; parkInfo = t; rende
 function renderPark() {
   const p = store.get('audi.park', null), da = parkOk(p); if (!da && !PI) { $('park').innerHTML = ''; return; }
   const d = da ? new Date(p.t) : null, tag = da ? (midnight(d).getTime() === midnight().getTime() ? 'heute' : WD[d.getDay()] + ', ' + dmy(d)) : '';
-  $('park').innerHTML = `${ic('parken')}<div><b>Parkplatz</b><div class="hint">${da ? `${tag} um ${hm(d)}${p.g > 0 ? ', auf ' + Math.round(p.g) + ' m genau' : ''}` : 'Noch nicht gemerkt'}</div>${da && typeof p.a === 'string' && p.a ? `<div class="hint" title="Adresse: © OpenStreetMap-Mitwirkende">${esc(p.a)} · © OSM</div>` : ''}${da && parkInfo ? `<div class="hint">${esc(parkInfo)}</div>` : ''}</div>` +
-    (da ? `<a class="fcb" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.la.toFixed(6)},${p.lo.toFixed(6)}&amp;travelmode=walking">Hinführen</a>` : '') +
-    (PI ? '<button class="hbtn" type="button" id="parkhier">Hier geparkt</button>' : '');
+  const adr = da && typeof p.a === 'string' ? p.a.split(', ').filter(Boolean) : [], zeit = da ? `${tag} um ${hm(d)}${p.g > 0 ? ', auf ' + Math.round(p.g) + ' m genau' : ''}` : '';
+  $('park').innerHTML = `<div class="pkopf">${ic('parken')}<b>Parkplatz</b>${PI ? '<button class="hbtn" type="button" id="parkhier">Hier geparkt</button>' : ''}</div>
+    <div class="port"><div>${adr.map(x => `<div>${esc(x)}</div>`).join('') || '<span class="hint">' + (da ? Date.now() - p.t > 90 * 60e3 ? 'Keine Adresse gefunden' : 'Adresse wird gesucht…' : 'Noch nicht gemerkt') + '</span>'}</div>${da ? `<a class="fcb" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.la.toFixed(6)},${p.lo.toFixed(6)}&amp;travelmode=walking">Zum Audi</a>` : ''}</div>
+    ${da ? `<div class="hint pzeit"${adr.length ? ' title="Adresse: © OpenStreetMap-Mitwirkende"' : ''}>${zeit}${adr.length ? ' · © OSM' : ''}</div>` : ''}${da && parkInfo ? `<div class="hint pzeit">${esc(parkInfo)}</div>` : ''}`;
   if (PI) $('parkhier').onclick = parkHier;
 }
 function parkHier() {
