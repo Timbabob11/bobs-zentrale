@@ -218,7 +218,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .vnum, .kmv, .ahtop .k { font-size: 44px; line-height: 48px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
   .vlbl { color: var(--dim); font-size: 13px; line-height: 18px; margin-top: 4px; } .vlbl.solo { font-size: 28px; line-height: 34px; font-weight: 600; color: var(--text); }
   .vinfo { margin: 16px 0 8px; } .pill { display: inline-block; margin-top: 8px; padding: 2px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; line-height: 20px; color: var(--muted); }
-  .auto { display: grid; grid-template-columns: minmax(0, 1fr) 104px; gap: 8px; align-items: center; margin-bottom: 16px; }
+  .auto { display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, 104px); gap: 8px; align-items: center; margin-bottom: 16px; }
   .carpic { background: radial-gradient(ellipse 60% 55% at 50% 50%, #5a5a5a, transparent 75%); } :root[data-hell] .carpic { background: none; }
   .carpic img { display: block; width: 100%; height: auto; filter: grayscale(1); }
   .kmv small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--dim); margin-left: 8px; }
@@ -226,6 +226,13 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .ampel { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; } .ampel b { display: block; }
   .ampel i { width: 20px; height: 20px; flex: none; border: 1.5px solid var(--text); border-radius: 50%; } .ampel.knapp i { background: linear-gradient(90deg, var(--text) 50%, transparent 50%); }
   .ampel.drueber { background: var(--text); color: var(--inv); --dim: var(--inv); --muted: var(--inv); } .ampel.drueber i { background: var(--inv); border-color: var(--inv); }
+  .awerte { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 16px; }
+  .awerte > div { min-width: 0; padding: 12px; background: var(--fill); border-radius: 18px; } .awerte .insp { grid-column: 1 / -1; }
+  .awerte .hint, #audi .mitic { display: flex; align-items: center; gap: 8px; } .awerte b { display: block; margin-top: 4px; font-size: 20px; line-height: 26px; font-weight: 600; }
+  .awerte .insp b { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 12px; }
+  .fuell { height: 4px; margin-top: 8px; border-radius: 2px; background: var(--line); overflow: hidden; } .fuell i { display: block; height: 100%; border-radius: 2px; background: var(--text); }
+  .veraltet { display: inline-block; margin-right: 8px; padding: 0 8px; border-radius: 999px; background: var(--text); color: var(--inv); font-weight: 600; }
+  .astand { margin-bottom: 16px; } .kmhand { margin: -8px 0 -12px; } .kmhand summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--dim); font-size: 13px; text-decoration: underline; text-underline-offset: 3px; } .kmhand .row2 { margin: 0 0 12px; }
   .nf { margin-bottom: 8px; } #notiz .chk span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 
   /* Kasse */
@@ -379,6 +386,10 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
 <symbol id="i-brille" viewBox="0 0 24 24"><path d="M3 10h18M4 10v2.500a3.500 3.500 0 0 0 7 0V10M13 10v2.500a3.500 3.500 0 0 0 7 0V10"/></symbol>
 <symbol id="i-creme" viewBox="0 0 24 24"><path d="M9 3h6v4H9zM8 7h8l1 3v11H7V10zM10 14h4"/></symbol>
 <symbol id="i-tropfen" viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></symbol>
+<symbol id="i-tacho" viewBox="0 0 24 24"><path d="M5.500 18.500a9 9 0 1 1 13 0M12 13l4-4M5.500 12.500h1M12 6v1M17.500 12.500h1"/></symbol>
+<symbol id="i-tanken" viewBox="0 0 24 24"><path d="M5 21V5a2 2 0 0 1 2-2h5a2 2 0 0 1 2 2v16M3 21h13M5 10h9M14 13h1.500a1.500 1.500 0 0 1 1.500 1.500V17a1.750 1.750 0 0 0 3.500 0V8.500L17 5"/></symbol>
+<symbol id="i-strecke" viewBox="0 0 24 24"><path d="M8 4 4 20M16 4l4 16M12 4v3M12 10.500v3M12 17v3"/></symbol>
+<symbol id="i-werkzeug" viewBox="0 0 24 24"><path d="M14.500 6.500a4.500 4.500 0 0 1 5.500-3l-3 3 .5 2 2 .5 3-3a4.500 4.500 0 0 1-6 5.500L8 20a2.100 2.100 0 0 1-3-3l8.500-8.500a4.500 4.500 0 0 1 1-2z"/></symbol>
 <symbol id="i-wind" viewBox="0 0 24 24"><path d="M3 9h11a2.500 2.500 0 1 0-2.500-2.500M3 13h15a2.500 2.500 0 1 1-2.500 2.500M3 17h8"/></symbol>
 </defs></svg>
 <div class="wrap">
@@ -1188,7 +1199,7 @@ $('reise').onchange = e => { const k = e.target.dataset.k; if (!k) return; abSet
 $('reiseAdd').onclick = () => $('reiseForm').classList.toggle('on');
 $('rSave').onclick = () => { const t = $('rT').value.trim(); if (!t) return; const x = { t, d: $('rD').value || undefined, k: 'u' + Date.now() }; abSet('rx:' + x.k, x, true); $('rT').value = $('rD').value = ''; $('reiseForm').classList.remove('on'); renderReise(); };
 
-// ---------- Audi A6 Avant C9: km-Stand von Hand (Audi-Abruf geht zurzeit nicht), Vergleich mit dem Leasing-Soll ----------
+// ---------- Audi A6 Avant C9: Werte vom Auto (audi-daten.json vom Pi) oder km-Stand von Hand, Vergleich mit dem Leasing-Soll ----------
 // Soll = Start-km + Jahres-km anteilig bis zum Ablesetag. Die Vertragswerte kommen vom Pi (reise-auto.json), nicht aus dem Code
 function kmAmpel(c, last) {
   if (!c?.start || !(c.kmJahr > 0) || !last) return '';
@@ -1198,16 +1209,35 @@ function kmAmpel(c, last) {
   const z = n => Math.abs(n).toLocaleString('de-DE');
   return `<div class="ampel ${art}"><i></i><div><b>${text}</b><div class="hint">${diff === 0 ? 'genau auf dem Soll' : z(diff) + ' km ' + (diff > 0 ? 'über' : 'unter') + ' dem Soll'} bei ${z(c.kmJahr)} km im Jahr</div></div></div>`;
 }
+// Nur brauchbare Werte: { km: { wert, d: Date }, tank: …, reichweite: …, inspTage: …, inspKm: … }
+function audiAuto() {
+  return Object.fromEntries(Object.entries(store.get('audiAuto', null) || {}).map(([k, x]) => [k, { wert: x?.wert, d: new Date(x?.t) }]).filter(([, x]) => Number.isFinite(x.wert) && !isNaN(x.d)));
+}
 function renderAudi() {
   let log = store.get('audi.km', []); const c = store.get('audiCfg', null);
   if (c && !log.length && Array.isArray(c.log)) { log = c.log; store.set('audi.km', log); }
   log = log.filter(x => Number.isFinite(x?.km) && /^\d{4}-\d\d-\d\d$/.test(x.d));
-  const last = log[log.length - 1], d = last ? new Date(last.d + 'T00:00:00') : null;
-  const tipp = $('kmIn')?.value || '';
-  $('audi').innerHTML = `<div class="auto"><div class="kmbox"><div class="hint">km-Stand</div><div class="kmv">${last ? last.km.toLocaleString('de-DE') + '<small>km</small>' : '–'}</div>${d ? `<div class="hint">Stand ${WD[d.getDay()]}, ${dmy(d)}${d.getFullYear()}</div>` : '<div class="hint">Noch nichts eingetragen</div>'}</div>
+  const hand = log[log.length - 1], auto = audiAuto(), akm = auto.km && { d: localIso(auto.km.d), km: auto.km.wert };
+  const vomAuto = !!akm && (!hand || akm.d > hand.d || (akm.d === hand.d && akm.km >= hand.km)); // gleicher Tag: der höhere Stand ist der neuere
+  const last = vomAuto ? akm : hand, d = last ? new Date(last.d + 'T00:00:00') : null, da = Object.values(auto);
+  const tipp = $('kmIn')?.value || '', auf = $('audi').querySelector('details')?.open;
+  const z = n => Math.abs(n).toLocaleString('de-DE'), alt = t => Date.now() - t > 3 * 864e5, wann = t => `${WD[t.getDay()]} ${dmy(t)} ${hm(t)}`;
+  const stand = da.length ? new Date(Math.max(...da.map(x => +x.d))) : null;
+  const standZeile = stand ? `<div class="hint astand">${alt(stand) ? '<span class="veraltet">veraltet</span>' : ''}vom Auto, ${wann(stand)}</div>` : '';
+  // Ein Wert, der in den letzten Dateien fehlte, nennt seinen eigenen Stand
+  const eigen = x => stand - x.d > 864e5 ? `<div class="hint">Stand ${dmy(x.d)}</div>` : '';
+  const feld = (icon, name, x, inhalt, kl = '') => x ? `<div${kl}><div class="hint">${ic(icon, 20)}${name}</div>${inhalt(x)}${eigen(x)}</div>` : '';
+  const tage = x => { const n = x.wert - Math.round((Date.parse(localIso(new Date())) - Date.parse(localIso(x.d))) / 864e5); return n > 1 ? `in ${z(n)} Tagen` : n === 1 ? 'morgen' : n === 0 ? 'heute' : `${z(n)} ${n === -1 ? 'Tag' : 'Tage'} überfällig`; };
+  const { inspTage: iT, inspKm: iK } = auto;
+  const werte = feld('tanken', 'Tank', auto.tank, x => `<b>${z(x.wert)} %</b><div class="fuell"><i style="width:${Math.min(100, Math.max(0, x.wert))}%"></i></div>`)
+    + feld('strecke', 'Reichweite', auto.reichweite, x => `<b>${z(x.wert)} km</b>`)
+    + feld('werkzeug', 'Inspektion', iT || iK, () => `<b>${iT ? `<span>${tage(iT)}</span>` : ''}${iK ? `<span>${z(iK.wert)} km${iK.wert < 0 ? ' drüber' : ''}</span>` : ''}</b>`, ' class="insp"');
+  const eingabe = `<div class="row2"><input type="number" inputmode="numeric" id="kmIn" placeholder="Neuer km-Stand" aria-label="km-Stand"><button class="cta" type="button" id="kmSave">Speichern</button></div>`;
+  $('audi').innerHTML = `<div class="auto"><div class="kmbox"><div class="hint${stand ? ' mitic' : ''}">${stand ? ic('tacho', 20) : ''}km-Stand</div><div class="kmv">${last ? last.km.toLocaleString('de-DE') + '<small>km</small>' : '–'}</div>${vomAuto ? eigen(auto.km) : d ? `<div class="hint">Stand ${WD[d.getDay()]}, ${dmy(d)}${d.getFullYear()}</div>` : '<div class="hint">Noch nichts eingetragen</div>'}</div>
       <div class="carpic"><img src="audi.webp" alt="Schwarzer Audi A6 Avant C9"></div></div>
+    ${werte ? `<div class="awerte">${werte}</div>` : ''}${standZeile}
     ${kmAmpel(c, last)}
-    <div class="row2"><input type="number" inputmode="numeric" id="kmIn" placeholder="Neuer km-Stand" aria-label="km-Stand"><button class="cta" type="button" id="kmSave">Speichern</button></div>`;
+    ${stand ? `<details class="kmhand"${auf ? ' open' : ''}><summary>km von Hand eintragen</summary>${eingabe}</details>` : eingabe}`;
   $('kmIn').value = tipp;
   $('kmSave').onclick = () => { const v = parseInt($('kmIn').value, 10); if (!(v > 0)) return; $('kmIn').value = ''; abSet('km:' + localIso(new Date()), v, true); toast('km-Stand gespeichert'); };
 }
@@ -1335,6 +1365,8 @@ async function loadReiseOD() {
   if (j.audi) store.set('audiCfg', j.audi);
   renderReise(); renderAudi();
 }
+// Autodaten vom Pi (audi-daten.json); ohne die Datei bleibt die Kachel bei der Handeingabe
+async function loadAudiOD() { if (DA) { store.set('audiAuto', await dateiJson(OD + 'audi-daten.json')); renderAudi(); } }
 // Abfuhrkalender vom Pi (muell.json), einmal pro Tag
 async function loadMuellOD() {
   if (!DA || (store.get('muell.od', '') === localIso(new Date()) && store.get('ab.mu', 0))) return;
@@ -1724,6 +1756,7 @@ async function loadAll() {
     run(loadMuellOD, () => {}),
     run(loadFristenOD, () => {}),
     run(loadReiseOD, () => {}),
+    run(loadAudiOD, () => {}),
     run(loadSchalen, e => schalenInfo('Pi: ' + e)),
     run(loadBar, () => {}),
     run(loadAb, () => {}),
