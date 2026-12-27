@@ -1271,9 +1271,12 @@ function parkHier() {
 // Skript für MacroDroid (Aktion „Java Code“). Der abgeleitete Schlüssel kann nichts lesen, der Pi nimmt damit nur 'pk' an
 const PARK_SKRIPT = String.raw`import android.content.Context;
 import android.location.Location;
+import android.location.LocationListener;
 import android.location.LocationManager;
+import android.location.LocationRequest;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Base64;
 import android.widget.Toast;
 import java.io.ByteArrayOutputStream;
@@ -1295,6 +1298,8 @@ parkUrl = "https://ntfy.sh/@BOX@";
 parkZeit = System.currentTimeMillis();
 parkCtx = appContext;
 parkOrt = new Object[1];
+parkStart = SystemClock.elapsedRealtimeNanos();
+parkPunkte = 0.0;
 
 parkMelde(String text) {
   parkText = text;
@@ -1303,8 +1308,42 @@ parkMelde(String text) {
   } });
 }
 
+// Je länger seit dem Abstellen, desto weiter bist du vom Auto weg: Ungenauigkeit plus Gehstrecke, kleiner ist besser
+parkPruefe(Location l) {
+  double her = (l.getElapsedRealtimeNanos() - parkStart) / 1e9;
+  double p = l.getAccuracy() + (her < 0 ? -10 * her : 1.4 * her);
+  if (parkOrt[0] == null || p < parkPunkte) { parkOrt[0] = l; parkPunkte = p; }
+}
+
+parkMisst(LocationManager lm) {
+  String[] quellen = new String[] { "gps", "fused" };
+  parkHoerer = new LocationListener() {
+    public void onLocationChanged(Object o) {
+      if (o instanceof java.util.List) { for (int i = 0; i < o.size(); i++) parkPruefe((Location) o.get(i)); }
+      else parkPruefe((Location) o);
+    }
+    public void onProviderEnabled(String p) { }
+    public void onProviderDisabled(String p) { }
+    public void onStatusChanged(String p, int s, Object b) { }
+    public void onFlushComplete(int c) { }
+  };
+  LocationRequest genau = new LocationRequest.Builder(1000L).setQuality(100).build();
+  Object reihe = Executors.newSingleThreadExecutor();
+  try {
+    for (int i = 0; i < quellen.length; i++) {
+      if (lm.isProviderEnabled(quellen[i])) lm.requestLocationUpdates(quellen[i], genau, reihe, parkHoerer);
+    }
+    // Schluss, sobald eine spätere Messung nicht mehr besser sein kann, spätestens nach 40 Sekunden
+    for (int s = 1; s <= 40; s++) {
+      Thread.sleep(1000L);
+      if (parkOrt[0] != null && parkPunkte <= 3 + 1.4 * s) break;
+    }
+  } finally { lm.removeUpdates(parkHoerer); reihe.shutdown(); }
+}
+
 parkSuche() {
   LocationManager lm = (LocationManager) parkCtx.getSystemService(Context.LOCATION_SERVICE);
+  try { parkMisst(lm); } catch (Throwable e) { }
   String[] quellen = new String[] { "fused", "gps", "network" };
   for (int i = 0; i < quellen.length && parkOrt[0] == null; i++) {
     if (!lm.isProviderEnabled(quellen[i])) continue;
@@ -1364,7 +1403,7 @@ new Thread(new Runnable() { public void run() {
     int[] pausen = new int[] { 0, 15, 60, 300, 900 };
     for (int i = 0; i < pausen.length; i++) {
       Thread.sleep(pausen[i] * 1000L);
-      try { if (parkSende(paket) == 200) { parkMelde("Parkplatz gemerkt"); return; } } catch (Throwable e) { }
+      try { if (parkSende(paket) == 200) { parkMelde("Parkplatz gemerkt, auf " + Math.round(ort.getAccuracy()) + " m genau"); return; } } catch (Throwable e) { }
     }
     parkMelde("Parkplatz: kein Netz, nicht gesendet");
   } catch (Throwable e) { parkMelde("Parkplatz: " + e); }
