@@ -1,11 +1,11 @@
 // Hält die App-Dateien bereit, damit sie auch ohne Netz startet. Daten (Mails, Wetter …) werden nie hier gespeichert.
-const C = 'wichtig-v61';
-const FILES = ['./', 'index.html', 'manifest.json', 'logo.png', 'icon-512.png', 'arena.jpg', 'audi.webp', 'inter.woff2', 'zeichen.webp', 'icon-mono-512.png', 'icon-mono-192.png', 'xlsx.mini.min.js', 'cinzel.woff2', 'marmor-hell.webp', 'marmor-dunkel.webp', 'platte-hell.webp', 'platte-dunkel.webp', 'adern-fein.webp'];
+const C = 'wichtig-v62';
+const FILES = ['./', 'index.html', 'manifest.json', 'logo.png', 'icon-512.png', 'arena.jpg', 'audi.webp', 'inter.woff2', 'zeichen.webp', 'icon-mono-512.png', 'icon-mono-192.png', 'xlsx.mini.min.js', 'cinzel.woff2', 'marmor-hell.webp', 'marmor-dunkel.webp', 'platte-hell.webp', 'platte-dunkel.webp', 'adern-fein.webp', 'dreh3d.min.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
-self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C && x !== 'audi-modell').map(x => caches.delete(x))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
-  if (u.origin !== location.origin || e.request.method !== 'GET') return;
+  if (u.origin !== location.origin || e.request.method !== 'GET' || u.pathname.endsWith('.enc')) return; // das 3D-Modell verwaltet die App selbst
   // Erst Netz (immer neueste Version), sonst Zwischenspeicher
   e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(C).then(c => c.put(e.request, copy)); return r; })
     .catch(() => caches.match(e.request, { ignoreSearch: true }).then(r => r || caches.match('index.html'))));

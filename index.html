@@ -226,9 +226,14 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .vnum, .kmv, .ahtop .k { font-size: 44px; line-height: 48px; font-weight: 600; letter-spacing: -.03em; white-space: nowrap; }
   .vlbl { color: var(--dim); font-size: 13px; line-height: 18px; margin-top: 4px; } .vlbl.solo { font-size: 28px; line-height: 34px; font-weight: 600; color: var(--text); }
   .vinfo { margin: 16px 0 8px; } .pill { display: inline-block; margin-top: 8px; padding: 2px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: 13px; line-height: 20px; color: var(--muted); }
-  .auto { display: grid; grid-template-columns: minmax(min-content, 1fr) minmax(0, 104px); gap: 8px; align-items: center; margin-bottom: 16px; }
-  .carpic { background: radial-gradient(ellipse 60% 55% at 50% 50%, #5a5a5a, transparent 75%); } :root[data-hell] .carpic { background: none; }
-  .carpic img { display: block; width: 100%; height: auto; filter: grayscale(1); }
+  .auto { margin-bottom: 16px; }
+  /* Drehscheibe: 3D-Audi auf Glasplatte (dreh3d.min.js). Bis er geladen ist oder ohne 3D steht das bisherige Bild da */
+  .dreh { position: relative; aspect-ratio: 330 / 168; max-width: 460px; margin: -4px auto 8px; overflow: clip; overflow-clip-margin: 12px; touch-action: pan-y pinch-zoom; cursor: grab; user-select: none; -webkit-user-select: none; outline-offset: -2px; border-radius: 20px; }
+  .dreh:active { cursor: grabbing; }
+  .dreh::before { content: ""; position: absolute; inset: 0 4% 18%; background: radial-gradient(ellipse 50% 50%, var(--dschein), transparent); }
+  .dreh3d { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .6s; } .dreh[data-da] .dreh3d { opacity: 1; }
+  .dreh > img { position: absolute; left: 50%; top: 50%; width: 56%; translate: -50% -50%; filter: grayscale(1); transition: opacity .4s; pointer-events: none; } .dreh[data-da] > img { opacity: 0; }
+  :root { --dschein: rgba(255, 255, 255, .3); } :root[data-hell] { --dschein: rgba(255, 255, 255, .8); }
   .kmv small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--dim); margin-left: 8px; }
 
   .park { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); } .park:empty { display: none; } .pkopf, .port { display: flex; align-items: center; gap: 12px; } .pkopf b { flex: 1; min-width: 0; } .port { margin: 8px 0 0 36px; font-size: 15px; line-height: 20px; } .pzeit { margin: 8px 0 0 36px; } .port > div { flex: 1; min-width: 0; overflow-wrap: break-word; } .park .hbtn, .park .fcb { flex: none; min-height: 44px; margin: 0; padding: 8px 16px; font-size: 14px; white-space: nowrap; } .pzeit + .pzeit { margin-top: 4px; }
@@ -618,6 +623,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
 
     <section class="tile" id="t-audi" data-a="reise"><i class="ring" aria-hidden="true"></i>
       <h2><span class="mg" data-t="Audi A6">Audi A6</span> <span class="sp"></span><span class="hint">Avant C9</span></h2>
+      <div class="dreh" id="dreh" tabindex="0" role="img" aria-label="Dein Audi A6 Avant auf der Drehscheibe. Wischen oder Pfeiltasten drehen, Antippen hält an."><img src="audi.webp" alt="" draggable="false"></div>
       <div id="audi"></div><div class="park" id="park"></div>
       
     </section>
@@ -1303,7 +1309,7 @@ document.querySelectorAll('.grid > .tile, #fristen').forEach(t => nachruecken.ob
   const quer = el => { for (; el && el !== wrap; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
   wrap.addEventListener('pointerdown', e => {
     if (!e.isPrimary) { ende(e, true); return; }
-    if (e.pointerType === 'mouse' || breit.matches || ruhig.matches || e.clientX < 24 || e.clientX > innerWidth - 24 || e.target.closest('input, select, textarea, .areas') || quer(e.target)) return;
+    if (e.pointerType === 'mouse' || breit.matches || ruhig.matches || e.clientX < 24 || e.clientX > innerWidth - 24 || e.target.closest('input, select, textarea, .areas, .dreh') || quer(e.target)) return;
     z = { id: e.pointerId, x: e.clientX, y: e.clientY, t: tempo(), zieht: false };
   });
   wrap.addEventListener('pointermove', e => {
@@ -1513,13 +1519,41 @@ function renderAudi() {
     + feld('strecke', 'Reichweite', auto.reichweite, x => `<b>${z(x.wert)} km</b>`)
     + feld('werkzeug', 'Inspektion', iT || iK, () => `<b>${iT ? `<span>${tage(iT)}</span>` : ''}${iK ? `<span>${z(iK.wert)} km${iK.wert < 0 ? ' drüber' : ''}</span>` : ''}</b>`, ' class="insp"');
   const eingabe = `<div class="row2"><input type="number" inputmode="numeric" id="kmIn" placeholder="Neuer km-Stand" aria-label="km-Stand"><button class="cta" type="button" id="kmSave">Speichern</button></div>`;
-  $('audi').innerHTML = `<div class="auto"><div class="kmbox"><div class="hint${stand ? ' mitic' : ''}">${stand ? ic('tacho', 20) : ''}km-Stand</div><div class="kmv">${last ? last.km.toLocaleString('de-DE') + '<small>km</small>' : '–'}</div>${vomAuto ? eigen(auto.km) : d ? `<div class="hint">Stand ${WD[d.getDay()]}, ${dmy(d)}${d.getFullYear()}</div>` : '<div class="hint">Noch nichts eingetragen</div>'}</div>
-      <div class="carpic"><img src="audi.webp" alt="Schwarzer Audi A6 Avant C9"></div></div>
+  $('audi').innerHTML = `<div class="auto"><div class="kmbox"><div class="hint${stand ? ' mitic' : ''}">${stand ? ic('tacho', 20) : ''}km-Stand</div><div class="kmv">${last ? last.km.toLocaleString('de-DE') + '<small>km</small>' : '–'}</div>${vomAuto ? eigen(auto.km) : d ? `<div class="hint">Stand ${WD[d.getDay()]}, ${dmy(d)}${d.getFullYear()}</div>` : '<div class="hint">Noch nichts eingetragen</div>'}</div></div>
     ${werte ? `<div class="awerte">${werte}</div>` : ''}${standZeile}
     ${kmAmpel(c, last)}
     ${stand ? `<details class="kmhand"${auf ? ' open' : ''}><summary>km von Hand eintragen</summary>${eingabe}</details>` : eingabe}`;
   $('kmIn').value = tipp;
   $('kmSave').onclick = () => { const v = parseInt($('kmIn').value, 10); if (!(v > 0)) return; $('kmIn').value = ''; abSet('km:' + localIso(new Date()), v, true); toast('km-Stand gespeichert'); };
+}
+
+// ---------- Drehscheibe: 3D-Audi. Modell und Kennzeichen liegen nur verschlüsselt im Repo (audi-3d.enc), der Schlüssel kommt mit dem Pi-Paket ----------
+// Nie offen ins Repo legen (Lizenz, Kennzeichen). Am PC liefert der Pi die Datei direkt, dort gibt es über http keine Entschlüsselung im Browser
+{
+  const el = $('dreh'), LAGER = 'audi-modell';
+  let laeuft = false, fertig = false;
+  const js = () => window.dreh3d || new Promise((ok, nein) => { const s = document.createElement('script'); s.src = 'dreh3d.min.js'; s.onload = ok; s.onerror = () => { s.remove(); nein(new Error('dreh3d fehlt')); }; document.head.append(s); });
+  async function paket() {
+    if (PC) { const f = await datei(OD + 'audi-modell.bin'); return f && f.r.arrayBuffer(); }
+    const a = await dateiJson(OD + 'audi-modell.json'); if (!a) return null;
+    // Einmal geladen bleibt die Datei am Gerät, auch über App-Updates hinweg
+    const u = 'audi-3d.enc?v=' + a.v, c = await caches.open(LAGER); let r = await c.match(u);
+    if (!r) { r = await fetch(u); if (!r.ok) throw new Error('Modell: Fehler ' + r.status); for (const k of await c.keys()) await c.delete(k); await c.put(u, r.clone()); }
+    const roh = await r.arrayBuffer(), key = await crypto.subtle.importKey('raw', b64bytes(a.k), 'AES-GCM', false, ['decrypt']);
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: roh.slice(0, 12) }, key, roh.slice(12));
+  }
+  async function lade() {
+    if (laeuft || fertig || !DA) return; laeuft = true;
+    try {
+      const gz = await paket(); if (!gz) return; await js();
+      const d = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new Uint32Array(d, 0, 3);
+      const t = [12, 12 + n[0], 12 + n[0] + n[1]].map((x, i) => d.slice(x, x + n[i])), bild = (x, type) => URL.createObjectURL(new Blob([x], { type }));
+      dreh3d(el, { modell: t[0], schatten: bild(t[1], 'image/png'), schild: bild(t[2], 'image/webp'), ruhig: ruhig.matches, hell: () => document.documentElement.hasAttribute('data-hell'), fertig: () => { el.dataset.da = 1; } });
+      fertig = true;
+    } catch (e) { console.warn('Drehscheibe:', e.message); el.querySelector('canvas')?.remove(); } finally { laeuft = false; }
+  }
+  // Erst laden, wenn die Scheibe zu sehen ist (Daten und Akku sparen)
+  new IntersectionObserver(([x]) => { if (x.isIntersecting) lade(); }).observe(el);
 }
 
 // ---------- Parkplatz: kommt automatisch von MacroDroid (Bluetooth des Audi getrennt) oder per Knopf, Abgleich über 'pk' ----------
