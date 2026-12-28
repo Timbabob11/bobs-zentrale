@@ -74,8 +74,9 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   @keyframes turn { to { transform: rotate(360deg); } }
 
   /* Knöpfe */
-  .cta, .hbtn, .mini, .more, .fcb, .trl { transition: transform .1s var(--ease), background-color .15s; }
-  .cta:active, .hbtn:active, .mini:active, .more:active, .fcb:active, .trl:active, .icb:active, .ok:active { transform: scale(.97); }
+  .cta, .hbtn, .mini, .more, .fcb, .trl, .icb, .ok { transition: scale .45s var(--feder2), background-color .15s; }
+  /* Druck kommt sofort beim Auflegen (.druck setzt das Skript, :active ist am Handy verzögert), loslassen federt zurück */
+  :is(.cta, .hbtn, .mini, .more, .fcb, .trl, .icb, .ok, .tabs button, .seg button, .day3 > div):is(:active, .druck) { scale: .955; transition-duration: .08s; }
   .cta, .hbtn, .fcb { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 12px 20px; border-radius: 12px; font-size: 15px; line-height: 20px; font-weight: 600; text-decoration: none; text-align: center; }
   .cta { background: var(--text); color: var(--inv); border: 1px solid var(--text); margin-top: 12px; }
   .hbtn, .fcb { background: none; color: var(--text); border: 1px solid var(--edge); }
@@ -100,9 +101,9 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
 
   /* Aufklappen: Höhe wächst weich mit */
   .addf { display: flex; flex-wrap: wrap; gap: 8px; height: 0; margin-top: 0; opacity: 0; visibility: hidden; overflow: clip; overflow-clip-margin: 4px;
-    transition: height .22s var(--ease), margin-top .22s var(--ease), opacity .22s, visibility .22s; }
+    transition: height .45s var(--feder), margin-top .45s var(--feder), opacity .22s, visibility .22s; }
   .addf.on { height: auto; margin-top: 16px; opacity: 1; visibility: visible; }
-  .offen, .mitgl, .tab { animation: rise .22s var(--ease); }
+  .offen, .mitgl, .tab { animation: rise .45s var(--feder); }
   @keyframes rise { from { opacity: 0; transform: translateY(-8px); } }
 
   /* Eingaben */
@@ -175,7 +176,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
 
   /* Arbeitswetter */
   .day3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-  .day3 > div { cursor: pointer; font-size: 15px; line-height: 20px; border: 2px solid transparent; transition: border-color .2s; } .day3 > div > b { display: block; } .day3 .ic { display: block; margin: 8px 0; }
+  .day3 > div { cursor: pointer; font-size: 15px; line-height: 20px; border: 2px solid transparent; transition: scale .45s var(--feder2), border-color .2s; } .day3 > div > b { display: block; } .day3 .ic { display: block; margin: 8px 0; }
   .day3 > div small { display: block; font-size: 13px; line-height: 18px; margin-top: 4px; hyphens: auto; }
   .day3 .warn { background: var(--text); color: var(--inv); } .day3 > div.sel { border-color: var(--edge); } .day3 .warn.sel { border-color: var(--text); box-shadow: inset 0 0 0 2px var(--inv); }
   .day3 .fit { display: flex; justify-content: center; gap: 4px; margin-top: 8px; }
@@ -197,7 +198,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
 
   /* Kino */
   .tabs, .seg { display: flex; padding: 4px; gap: 4px; background: var(--fill); border-radius: 12px; }
-  .tabs { margin-bottom: 8px; } .tabs button, .seg button { flex: 1 1 auto; min-height: 44px; padding: 0 4px; background: none; border: 0; border-radius: 8px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--muted); transition: background-color .2s, color .2s; }
+  .tabs { margin-bottom: 8px; } .tabs button, .seg button { flex: 1 1 auto; min-height: 44px; padding: 0 4px; background: none; border: 0; border-radius: 8px; font-size: 15px; line-height: 20px; font-weight: 600; color: var(--muted); transition: scale .45s var(--feder2), background-color .2s, color .2s; }
   .tabs button.on, .seg button.on { background: var(--sel); color: var(--text); }
   .film { align-items: flex-start; }
   .film img, .film .np { width: 64px; height: 96px; flex: none; border-radius: 8px; object-fit: cover; background: var(--fill); display: grid; place-items: center; color: var(--dim); }
@@ -320,7 +321,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .areas, dialog, .toast { -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
   .areas { left: 12px; right: 12px; bottom: calc(env(safe-area-inset-bottom) + 12px); padding: 6px; background: var(--leiste); border: 0; border-radius: 34px; box-shadow: var(--kante), 0 16px 40px -8px rgba(0, 0, 0, .45); }
   .areas button { font-size: 11px; letter-spacing: -.01em; border-radius: 28px; }
-  .areas .pille { box-shadow: inset 0 1px 0 var(--licht2); transition: transform .42s cubic-bezier(.3, 1.35, .5, 1); }
+  .areas .pille { box-shadow: inset 0 1px 0 var(--licht2); transition: none; } /* bewegt die Feder im Skript */
   .dayhead { background: none; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); margin: 0 -8px; padding-left: 8px; border-radius: 10px; }
   dialog { width: min(560px, 100vw - 16px); margin-bottom: calc(env(safe-area-inset-bottom) + 8px); padding-bottom: 24px; background: var(--blatt); border: 0; border-radius: 34px; box-shadow: var(--kante), 0 24px 64px rgba(0, 0, 0, .4); transform: translateY(calc(100% + 24px)); }
   @starting-style { dialog[open] { transform: translateY(calc(100% + 24px)); } }
@@ -421,6 +422,26 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .tile:nth-child(4n+2) { --ax: -380px; --ay: -240px; } .tile:nth-child(4n+3) { --ax: -700px; --ay: -520px; } .tile:nth-child(4n) { --ax: -160px; --ay: -760px; }
   @media (min-width: 900px) { .areas { background: linear-gradient(var(--adern-schleier), var(--adern-schleier)), url(adern-fein.webp) -560px -100px / 1000px auto, var(--leiste); } }
 
+  /* Bewegung: Finger führt, Feder übernimmt. Glas nur an der Leiste und nur beim Anfassen (ruhig in Ruhe, lebendig bei Berührung) */
+  :root { --feder: var(--ease); --feder2: var(--ease); } /* echte Kurven rechnet das Skript */
+  /* der Punkt darf keine Taps schlucken */ .areas .pille { pointer-events: none; }
+  .areas .linse { position: absolute; left: 0; top: 8px; bottom: 8px; width: calc((100% - 16px) / 6); border-radius: 26px; pointer-events: none; opacity: 0; transition: opacity .25s;
+    background: linear-gradient(160deg, var(--licht2), transparent 60%), var(--fill); box-shadow: var(--kante), 0 4px 12px -4px var(--tief); }
+  .areas.fasst .linse { opacity: 1; transition-duration: .08s; }
+  .areas .i { transition: scale .45s var(--feder2), translate .45s var(--feder2); } .areas.fasst .nah .i { scale: 1.16; translate: 0 -2px; }
+  .griff { margin: -24px -20px 0; padding: 24px 20px 0; }
+  dialog { transition: transform .5s var(--feder), overlay .5s allow-discrete, display .5s allow-discrete; }
+  dialog::backdrop { opacity: 0; } dialog[open]::backdrop { opacity: calc(1 - var(--zug, 0)); } @starting-style { dialog[open]::backdrop { opacity: 0; } }
+  dialog.zieht, dialog.zieht::backdrop { transition: none; }
+  .toast { scale: .94; transition: opacity .2s, transform .45s var(--feder), scale .45s var(--feder); } .toast.on { scale: 1; }
+  @media (max-width: 899px) {
+    .areas, .griff { touch-action: none; }
+    .griff { position: relative; cursor: grab; } .griff::before { content: ""; position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--edge); }
+  }
+  @media (max-width: 899px) and (prefers-reduced-motion: no-preference) { .wrap { touch-action: pan-y pinch-zoom; } }
+  @media (min-width: 900px) { .areas .linse { display: none; }
+    dialog { transform: scale(.94); transform-origin: 100% 0; transition: transform .45s var(--feder), opacity .2s, overlay .45s allow-discrete, display .45s allow-discrete; } dialog[open] { transform: none; } @starting-style { dialog[open] { transform: scale(.94); } } }
+
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; } }
 </style>
 </head>
@@ -493,7 +514,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     <button class="icb" id="reload" aria-label="Aktualisieren"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-neu"/></svg></button>
     <button class="icb" id="setbtn" aria-label="Einstellungen"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-set"/></svg></button>
   </header>
-  <nav class="areas" id="areas" aria-label="Bereiche"><div class="marke"><img src="zeichen.webp" alt="" width="128" height="128">Bob&#39;s Assistent</div><i class="pille"></i><i class="ring" aria-hidden="true"></i>
+  <nav class="areas" id="areas" aria-label="Bereiche"><div class="marke"><img src="zeichen.webp" alt="" width="128" height="128">Bob&#39;s Assistent</div><i class="linse" aria-hidden="true"></i><i class="pille"></i><i class="ring" aria-hidden="true"></i>
     <button data-a="heute"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-heute"/></svg>Heute</button>
     <button data-a="arbeit"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-arbeit"/></svg>Arbeit</button>
     <button data-a="verein"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-verein"/></svg>Fussi</button>
@@ -616,7 +637,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
 
 <dialog id="dlg">
   <form method="dialog" id="setform">
-    <h3>Einstellungen</h3>
+    <div class="griff" id="griff"><h3>Einstellungen</h3></div>
     <div class="hint">Einträge werden zwischen Handy und PC abgeglichen.</div>
     <div class="lbl">Darstellung</div>
     <div class="seg" id="sTheme"><button type="button" data-t="auto">Automatisch</button><button type="button" data-t="light">Hell</button><button type="button" data-t="dark">Dunkel</button></div>
@@ -1181,30 +1202,193 @@ let area = store.get('area', 'heute');
 const breit = matchMedia('(min-width: 900px)');
 const ruhig = matchMedia('(prefers-reduced-motion: reduce)');
 const kacheln = a => [...document.querySelectorAll('.grid > .tile')].filter(t => t.dataset.a === a);
-function pille() { // weiße Markierung unter das aktive Symbol schieben
-  const b = document.querySelector('#areas button.on'), p = document.querySelector('#areas .pille');
-  if (b && p) p.style.transform = `translate(${b.offsetLeft + b.offsetWidth / 2 - p.offsetWidth / 2}px, ${b.offsetTop + (breit.matches ? 0 : 4)}px)`;
+// Feder: läuft immer vom aktuellen Stand weiter, nimmt das Tempo des Fingers mit und lässt sich jederzeit greifen.
+// d = Dämpfung (1 = ohne Nachschwingen), t = Ansprechzeit in Sekunden
+function feder(zeig) {
+  let x = 0, v = 0, ziel = 0, raf = 0, t0 = 0, d = 1, w = 18, fertig = null;
+  const schritt = t => {
+    const s = Math.min(.1, t0 ? (t - t0) / 1000 : .016), n = Math.ceil(s / .004), dt = s / n; t0 = t; // kleine Schritte, damit es auch bei Rucklern gleich schnell bleibt
+    for (let i = 0; i < n; i++) { v += (w * w * (ziel - x) - 2 * d * w * v) * dt; x += v * dt; }
+    if (Math.abs(ziel - x) < .3 && Math.abs(v) < 8) { x = ziel; v = 0; raf = 0; zeig(x); const f = fertig; fertig = null; f?.(); return; }
+    zeig(x); raf = requestAnimationFrame(schritt);
+  };
+  return {
+    get x() { return x; },
+    an(y) { cancelAnimationFrame(raf); raf = 0; x = ziel = y; v = 0; fertig = null; zeig(x); },
+    zu(y, o = {}) {
+      ziel = y; v = o.v ?? v; d = o.d ?? 1; w = 2 * Math.PI / (o.t ?? .35); fertig = o.fertig || null;
+      if (ruhig.matches) { x = y; v = 0; zeig(x); const f = fertig; fertig = null; f?.(); return; }
+      if (!raf) { t0 = 0; raf = requestAnimationFrame(schritt); }
+    },
+  };
+}
+// dieselbe Feder als CSS-Kurve
+const kurve = d => 'linear(' + Array.from({ length: 41 }, (_, i) => { const t = i / 40 * 9, s = Math.sqrt(1 - d * d); return i === 40 ? 1 : +(d === 1 ? 1 - (1 + t) * Math.exp(-t) : 1 - Math.exp(-d * t) * (Math.cos(s * t) + d / s * Math.sin(s * t))).toFixed(4); }).join(',') + ')';
+const FEDER = kurve(1);
+document.documentElement.style.setProperty('--feder', FEDER); document.documentElement.style.setProperty('--feder2', kurve(.7));
+const ausrollen = v => v * .099; // px/s: wo der Schwung hinträgt
+const gummi = (x, b) => x * b * .55 / (b + .55 * Math.abs(x)); // am Ende gibt es nach, statt hart zu stoppen
+function tempo() { // Fingertempo aus den letzten 80 ms
+  let p = [];
+  return { neu(x, t) { p.push([x, t]); p = p.filter(q => t - q[1] < 80); }, v(t) { const a = p[0], b = p.at(-1); return p.length < 2 || t - b[1] > 60 || b[1] === a[1] ? 0 : (b[0] - a[0]) / (b[1] - a[1]) * 1000; } };
+}
+
+const leiste = $('areas'), reiter = [...leiste.querySelectorAll('button')], gridEl = document.querySelector('.grid');
+const pf = { x: 0, y: 0 }, pfZeig = () => { leiste.querySelector('.pille').style.transform = `translate(${pf.x}px, ${pf.y}px)`; };
+const pfx = feder(x => { pf.x = x; pfZeig(); }), pfy = feder(y => { pf.y = y; pfZeig(); });
+const linse = feder(x => { leiste.querySelector('.linse').style.transform = `translateX(${x}px)`; });
+const seite = feder(x => { gridEl.style.transform = x ? `translateX(${x}px)` : ''; });
+const pilleX = b => b.offsetLeft + b.offsetWidth / 2 - leiste.querySelector('.pille').offsetWidth / 2;
+function pille(sofort) { // Markierung unter das aktive Symbol
+  const b = leiste.querySelector('button.on'); if (!b) return;
+  const x = pilleX(b), y = b.offsetTop + (breit.matches ? 0 : 4);
+  if (sofort === true) { pfx.an(x); pfy.an(y); } else { pfx.zu(x, { d: .8, t: .4 }); pfy.zu(y, { d: .8, t: .4 }); }
 }
 let wechsel = 0;
-async function showArea(a, start) {
-  const alt = area, bs = [...document.querySelectorAll('#areas button')], pos = x => bs.findIndex(b => b.dataset.a === x), nr = ++wechsel;
+async function showArea(a, start, wurf) { // wurf = Fingertempo beim Wischen in px/s
+  const alt = area, pos = x => reiter.findIndex(b => b.dataset.a === x), nr = ++wechsel;
   if (pos(a) < 0) a = 'heute';
   area = a; store.set('area', a);
-  bs.forEach(b => { b.classList.toggle('on', b.dataset.a === a); b.dataset.a === a ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
-  pille(); $('titel').textContent = $('titel').dataset.t = bs[pos(a)].textContent.trim();
-  const weich = !start && alt !== a && !ruhig.matches, dx = pos(a) > pos(alt) ? 12 : -12;
-  if (weich) await Promise.all(kacheln(alt).map(t => t.animate({ opacity: [1, 0] }, { duration: 80, fill: 'forwards' }).finished.catch(() => {})));
+  reiter.forEach(b => { b.classList.toggle('on', b.dataset.a === a); b.dataset.a === a ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); });
+  pille(start); $('titel').textContent = $('titel').dataset.t = reiter[pos(a)].textContent.trim();
+  const weich = !start && alt !== a && !ruhig.matches, r = pos(a) > pos(alt) ? 1 : -1, wisch = weich && wurf != null, br = innerWidth;
+  if (weich) {
+    const weg = wisch ? { opacity: [1, .2], transform: [`translateX(${seite.x}px)`, `translateX(${-r * br}px)`] } : { opacity: [1, 0] };
+    const dauer = wisch ? Math.max(90, Math.min(170, (br - Math.abs(seite.x)) / Math.max(Math.abs(wurf), 1) * 1000)) : 70;
+    await gridEl.animate(weg, { duration: dauer, fill: 'forwards' }).finished.catch(() => {});
+  }
   if (nr !== wechsel) return; // inzwischen weitergetippt
+  gridEl.getAnimations().forEach(x => x.cancel()); lage.clear();
   document.querySelectorAll('.grid > .tile').forEach(t => { t.getAnimations().forEach(x => x.cancel()); t.classList.toggle('off', t.dataset.a !== a); });
-  document.querySelector('.grid').dataset.area = a;
+  gridEl.dataset.area = a;
   scrollTo({ top: 0 });
-  if (weich) kacheln(a).forEach((t, i) => t.animate({ opacity: [0, 1], transform: [`translateX(${dx}px)`, 'none'] }, { duration: 200, delay: Math.min(i, 6) * 30, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'backwards' }));
+  if (wisch) { // kommt von der anderen Seite nach, mit dem Schwung des Fingers
+    seite.an(r * br * .45); seite.zu(0, { v: Math.max(-2500, Math.min(2500, wurf)), t: .38 });
+    gridEl.animate({ opacity: [.2, 1] }, { duration: 160 });
+  } else {
+    seite.an(0);
+    // am PC liegen die Bereiche untereinander, also kommt der Inhalt von oben oder unten
+    if (weich) kacheln(a).forEach((t, i) => t.animate([{ opacity: 0, transform: `translate${breit.matches ? 'Y' : 'X'}(${r * 36}px)` }, { opacity: 1, offset: .35 }, { transform: 'none' }], { duration: 480, delay: Math.min(i, 6) * 25, easing: FEDER, fill: 'backwards' }));
+  }
   if (a === 'verein' && typeof ahCount === 'function') setTimeout(ahCount, 60);
   if (a === 'reise') setTimeout(() => { try { renderAudi(); } catch {} }, 30);
 }
-$('areas').onclick = e => { const b = e.target.closest('button'); if (b) showArea(b.dataset.a); };
+
+// Druckgefühl sofort beim Auflegen
+let getippt = -1e4;
+const los = () => { document.querySelectorAll('.druck').forEach(x => x.classList.remove('druck')); };
+document.addEventListener('pointerdown', e => { los(); e.target.closest('button, .cta, .hbtn, .mini, .fcb, .trl, .day3 > div')?.classList.add('druck'); }, { passive: true });
+document.addEventListener('pointerup', los); document.addEventListener('pointercancel', los);
+document.addEventListener('click', () => { getippt = performance.now(); }, true);
+
+// Wird eine Kachel höher oder niedriger, gleiten die anderen an ihren neuen Platz statt zu springen
+const lage = new Map();
+const nachruecken = new ResizeObserver(() => {
+  const weich = performance.now() - getippt < 500 && !ruhig.matches;
+  document.querySelectorAll('.grid > .tile:not(.off, .weg), #fristen > .frist').forEach(t => {
+    const k = t.id || t.querySelector('[data-e]')?.dataset.e, alt = lage.get(k), x = t.offsetLeft, y = t.offsetTop; lage.set(k, [x, y]);
+    if (!weich || !alt) return;
+    const dx = alt[0] - x, dy = alt[1] - y;
+    if (Math.hypot(dx, dy) < 24) return; // kleine Schritte macht schon das weiche Aufklappen
+    const m = new DOMMatrix(getComputedStyle(t).transform); t.getAnimations().forEach(q => q.cancel());
+    t.animate({ transform: [`translate(${dx + m.m41}px, ${dy + m.m42}px)`, 'none'] }, { duration: 500, easing: FEDER });
+  });
+});
+document.querySelectorAll('.grid > .tile, #fristen').forEach(t => nachruecken.observe(t));
+
+// Handy: seitlich wischen wechselt den Bereich, der Inhalt klebt dabei am Finger
+{
+  let z = null;
+  const wrap = document.querySelector('.wrap');
+  const quer = el => { for (; el && el !== wrap; el = el.parentElement) if (el.scrollWidth > el.clientWidth + 1 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true; return false; };
+  wrap.addEventListener('pointerdown', e => {
+    if (!e.isPrimary) { ende(e, true); return; }
+    if (e.pointerType === 'mouse' || breit.matches || ruhig.matches || e.clientX < 24 || e.clientX > innerWidth - 24 || e.target.closest('input, select, textarea, .areas') || quer(e.target)) return;
+    z = { id: e.pointerId, x: e.clientX, y: e.clientY, t: tempo(), zieht: false };
+  });
+  wrap.addEventListener('pointermove', e => {
+    if (!z || e.pointerId !== z.id) return;
+    const dx = e.clientX - z.x, dy = e.clientY - z.y;
+    if (!z.zieht) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) >= Math.abs(dx)) { z = null; return; }
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+      z.zieht = true; z.x = e.clientX; z.von = seite.x; z.i = reiter.findIndex(b => b.dataset.a === area); wrap.setPointerCapture(e.pointerId); los();
+    }
+    z.t.neu(e.clientX, e.timeStamp);
+    let x = z.von + e.clientX - z.x;
+    const zu = reiter[z.i + (x < 0 ? 1 : -1)]; if (!zu) x = gummi(x, innerWidth);
+    seite.an(x);
+    const von = pilleX(reiter[z.i]); pfx.an(von + (zu ? pilleX(zu) - von : -Math.sign(x) * 20) * Math.min(1, Math.abs(x) / innerWidth));
+  });
+  const ende = (e, ab) => {
+    if (!z || (!ab && e.pointerId !== z.id)) return;
+    const y = z; z = null; if (!y.zieht) return;
+    const v = ab ? 0 : y.t.v(e.timeStamp), hin = seite.x + ausrollen(v), zu = reiter[y.i + (hin < 0 ? 1 : -1)];
+    if (!ab && zu && Math.abs(hin) > innerWidth * .33 && Math.sign(hin) === Math.sign(seite.x)) showArea(zu.dataset.a, false, v);
+    else { seite.zu(0, { v, d: .85 }); pille(); }
+  };
+  wrap.addEventListener('pointerup', e => ende(e)); wrap.addEventListener('pointercancel', e => ende(e, true));
+}
+
+// Handy: über die Leiste fahren, die Glaslinse folgt dem Finger, loslassen wählt
+{
+  let z = null, erledigt = -1e4;
+  const mitte = b => b.offsetLeft + b.offsetWidth / 2, lx = x => x - leiste.querySelector('.linse').offsetWidth / 2;
+  const naechster = x => reiter.reduce((a, b) => Math.abs(mitte(b) - x) < Math.abs(mitte(a) - x) ? b : a);
+  const nah = b => reiter.forEach(r => r.classList.toggle('nah', r === b));
+  leiste.addEventListener('pointerdown', e => {
+    const b = e.target.closest('button'); if (!b || breit.matches || !e.isPrimary || e.button) return;
+    z = { b, id: e.pointerId, x: e.clientX, l: leiste.getBoundingClientRect().left, t: tempo(), zieht: false };
+    linse.an(lx(mitte(b))); nah(b); leiste.classList.add('fasst');
+  });
+  leiste.addEventListener('pointermove', e => {
+    if (!z || e.pointerId !== z.id) return;
+    if (!z.zieht) { if (Math.abs(e.clientX - z.x) < 8) return; z.zieht = true; leiste.setPointerCapture(e.pointerId); }
+    z.t.neu(e.clientX, e.timeStamp);
+    const a = mitte(reiter[0]), o = mitte(reiter.at(-1)); let x = e.clientX - z.l;
+    x = x < a ? a + gummi(x - a, 60) : x > o ? o + gummi(x - o, 60) : x;
+    ruhig.matches ? linse.an(lx(x)) : linse.zu(lx(x), { t: .12 }); nah(naechster(x));
+    pfx.zu(x - leiste.querySelector('.pille').offsetWidth / 2, { t: .2 });
+  });
+  const ende = (e, ab) => {
+    if (!z || e.pointerId !== z.id) return;
+    const y = z; z = null; leiste.classList.remove('fasst'); nah(null);
+    if (!ab) erledigt = performance.now();
+    if (!y.zieht) { if (!ab) showArea(y.b.dataset.a); return; }
+    const v = y.t.v(e.timeStamp), b = naechster(e.clientX - y.l + ausrollen(v) * .5);
+    if (ab || b.dataset.a === area) return pille();
+    linse.zu(lx(mitte(b)), { v, d: .8 }); showArea(b.dataset.a);
+  };
+  leiste.onclick = e => { const b = e.target.closest('button'); if (b && performance.now() - erledigt > 400) showArea(b.dataset.a); }; // PC und Tastatur
+  leiste.addEventListener('pointerup', e => ende(e)); leiste.addEventListener('pointercancel', e => ende(e, true));
+}
+
+// Handy: Einstellungen am Griff nach unten ziehen schließt
+{
+  const dlg = $('dlg'), griff = $('griff'); let z = null, h = 1;
+  const blatt = feder(y => { dlg.style.transform = `translateY(${y}px)`; dlg.style.setProperty('--zug', Math.max(0, Math.min(1, y / h))); });
+  const frei = () => { dlg.style.transform = ''; dlg.style.removeProperty('--zug'); dlg.classList.remove('zieht'); };
+  griff.addEventListener('pointerdown', e => {
+    if (breit.matches || !e.isPrimary || e.button) return;
+    const y = new DOMMatrix(getComputedStyle(dlg).transform).m42; // auch mitten in der Bewegung greifbar
+    h = innerHeight - dlg.offsetTop; dlg.classList.add('zieht'); blatt.an(y);
+    z = { id: e.pointerId, y: e.clientY - y, t: tempo() }; griff.setPointerCapture(e.pointerId);
+  });
+  griff.addEventListener('pointermove', e => {
+    if (!z || e.pointerId !== z.id) return;
+    z.t.neu(e.clientY, e.timeStamp); const y = e.clientY - z.y; blatt.an(y < 0 ? gummi(y, 120) : y);
+  });
+  const ende = (e, ab) => {
+    if (!z || e.pointerId !== z.id) return;
+    const v = ab ? 0 : z.t.v(e.timeStamp); z = null;
+    if (!ab && blatt.x + ausrollen(v) > h * .4) blatt.zu(h + 24, { v, t: .3, fertig: () => { dlg.close('cancel'); void dlg.offsetWidth; frei(); } });
+    else blatt.zu(0, { v, d: .8, t: .3, fertig: frei });
+  };
+  griff.addEventListener('pointerup', e => ende(e)); griff.addEventListener('pointercancel', e => ende(e, true));
+  dlg.addEventListener('close', () => { if (dlg.classList.contains('zieht')) { blatt.an(blatt.x); z = null; frei(); } });
+}
 showArea(area, true);
-addEventListener('resize', pille); document.fonts?.ready.then(pille);
+addEventListener('resize', () => pille(true)); document.fonts?.ready.then(() => pille(true));
 
 // ---------- FC Bayern (OpenLigaDB, frei, ohne Schlüssel) ----------
 const LIGA = { bl1: 'Bundesliga', dfb: 'DFB-Pokal', dfbpokal: 'DFB-Pokal', cl: 'Champions League', ucl: 'Champions League', sc: 'Supercup' };
