@@ -1,6 +1,6 @@
 // Hält die App-Dateien bereit, damit sie auch ohne Netz startet. Daten (Mails, Wetter …) werden nie hier gespeichert.
-const C = 'wichtig-v58';
-const FILES = ['./', 'index.html', 'manifest.json', 'logo.png', 'icon-512.png', 'arena.jpg', 'audi.webp', 'inter.woff2', 'zeichen.webp', 'icon-mono-512.png', 'icon-mono-192.png', 'xlsx.mini.min.js'];
+const C = 'wichtig-v59';
+const FILES = ['./', 'index.html', 'manifest.json', 'logo.png', 'icon-512.png', 'arena.jpg', 'audi.webp', 'inter.woff2', 'zeichen.webp', 'icon-mono-512.png', 'icon-mono-192.png', 'xlsx.mini.min.js', 'cinzel.woff2', 'marmor-hell.webp', 'marmor-dunkel.webp', 'platte-hell.webp', 'platte-dunkel.webp'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))); self.clients.claim(); });
 self.addEventListener('fetch', e => {
