@@ -399,6 +399,28 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     .icb { grid-row: 1 / 3; } .brand h1 { grid-area: 3 / 1 / 4 / -1; justify-self: center; margin-top: 10px; font-size: clamp(28px, 9vw, 46px); } .areas { padding: 8px; } .areas .i { margin: 1px auto 4px; } .areas button { padding: 0 0 8px; } }
   @media (min-width: 900px) { header { padding: 22px 28px; } .brand h1 { font-size: 42px; } .areas > .ring { --b: 6px; --rad: 28px; } .areas .pille { width: 9px; height: 9px; margin: 20px 0 0 88px; border-radius: 50%; } .areas button.on { background: var(--fill); } }
 
+  /* Goldkante an der Schrift, schräg nach rechts unten: hauchdünn überall, kräftiger bei Wichtigem. --kante-t vererbt sich, em rechnet je Schriftgröße */
+  :root, #t-bayern { --g1: #C08F35; --g2: #D9A441; --g3: #8F6118; --adern-schleier: rgba(20, 20, 20, .42); }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --g1: rgba(190, 138, 42, .8); --adern-schleier: rgba(250, 250, 250, .4); } }
+  :root[data-theme="light"] { --g1: rgba(190, 138, 42, .8); --adern-schleier: rgba(250, 250, 250, .4); }
+  /* kleine Nebentexte etwas kräftiger, damit sie mit der Goldkante lesbar bleiben */
+  :root, #t-bayern { --muted: #DADADA; --dim: #C6C6C6; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --muted: #2E2E2E; --dim: #424242; } }
+  :root[data-theme="light"] { --muted: #2E2E2E; --dim: #424242; }
+  body { --kante-t: max(.045em, .6px) max(.03em, .4px) 0 var(--g1); }
+  :where(.wrap *, dialog *, .areas *, .toast) { text-shadow: var(--kante-t); }
+  .mg, .mg::after { text-shadow: none; }
+  .app, .sub, .sub *, .tile h2 > :not(.mg, .badge) { text-shadow: var(--kante-t), 0 0 5px var(--stein), 0 0 2px var(--stein); }
+  :is(.tile b, .tile .big, dialog b, .frist .cd b, .frist .btr, .ev.next .tm, .ev.next .nx, .ev.next b, .frist.hot .fn, .tonne.morgen b, .tonne .big, .tonne > .big, .day3 > div > b, .day3 .warn small, .cd2, .ampel b, .awerte b, .rain b, .ahnums b, .places b, .barbei b, .tk > b, .wnow .t, .vnum, .kmv, .ahtop .k, .clock, .badge, .aussen .at, .fh, .grab .fg, .grab .so, .grab .pr, .tab tr.fcb-row td, .chk.late span, .vlbl.solo, .day div:nth-child(3), #bayern .big, #ah b, #bar b) { font-weight: 800; color: var(--text); --kante-t: .022em .013em 0 var(--g2), .044em .026em 0 var(--g2), .066em .04em 0 var(--g3); text-shadow: var(--kante-t); }
+  :is(.kmv, .ahtop .k, .aussen .at) small { font-weight: 400; }
+  .ev.next .tm small { font-weight: 500; }
+  dialog h3, .outfit h3, .barf h3, .fh, .marke { color: var(--text); font-weight: 800; text-shadow: .022em .013em 0 var(--g2), .044em .026em 0 var(--g2), .066em .04em 0 var(--g3); }
+  /* Hauchdünne Goldadern durch alle Kacheln und die Leiste */
+  .tile, #t-bayern { background: linear-gradient(var(--adern-schleier), var(--adern-schleier)), url(adern-fein.webp) var(--ax, 0) var(--ay, 0) / 1000px auto, linear-gradient(160deg, var(--licht2), transparent 45%), var(--glas); }
+  #t-bayern { background-color: var(--card); }
+  .tile:nth-child(4n+2) { --ax: -380px; --ay: -240px; } .tile:nth-child(4n+3) { --ax: -700px; --ay: -520px; } .tile:nth-child(4n) { --ax: -160px; --ay: -760px; }
+  @media (min-width: 900px) { .areas { background: linear-gradient(var(--adern-schleier), var(--adern-schleier)), url(adern-fein.webp) -560px -100px / 1000px auto, var(--leiste); } }
+
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; } }
 </style>
 </head>
