@@ -2,7 +2,7 @@ name: Bayern-Kalender
 on:
   schedule: [{ cron: '23 */6 * * *' }]
   workflow_dispatch:
-  push: { branches: [main], paths: ['kalender/bereinigen.py', '.github/workflows/bayern-kalender.yml'] }
+  push: { branches: [main], paths: ['kalender/bereinigen.py', 'kalender/stadien.json', '.github/workflows/bayern-kalender.yml'] }
 permissions: { contents: write, pages: write }
 concurrency: bayern-kalender
 jobs:
@@ -14,7 +14,8 @@ jobs:
       - name: Holen und bereinigen
         run: |
           curl -fsSL --retry 4 --retry-all-errors --max-time 60 -o "$RUNNER_TEMP/quelle.ics" http://i.cal.to/ical/2701/bundesliga/fc-bayern-muenchen/25b86ed9.60f2f4a1-492c8b6c.ics
-          python3 kalender/bereinigen.py "$RUNNER_TEMP/quelle.ics" kalender/fc-bayern.ics
+          curl -fsSL --retry 4 --retry-all-errors --max-time 60 -o "$RUNNER_TEMP/liga.json" https://api.openligadb.de/getmatchesbyteam/Bayern/52/2
+          python3 kalender/bereinigen.py "$RUNNER_TEMP/quelle.ics" "$RUNNER_TEMP/liga.json" kalender/fc-bayern.ics
       - name: Nur bei Änderung veröffentlichen
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
