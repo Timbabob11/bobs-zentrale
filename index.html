@@ -237,6 +237,8 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   .kmv small { font-size: 16px; font-weight: 400; letter-spacing: 0; color: var(--dim); margin-left: 8px; }
 
   .park { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); } .park:empty { display: none; } .pkopf, .port { display: flex; align-items: center; gap: 12px; } .pkopf b { flex: 1; min-width: 0; } .port { margin: 8px 0 0 36px; font-size: 15px; line-height: 20px; } .pzeit { margin: 8px 0 0 36px; } .port > div { flex: 1; min-width: 0; overflow-wrap: break-word; } .park .hbtn, .park .fcb { flex: none; min-height: 44px; margin: 0; padding: 8px 16px; font-size: 14px; white-space: nowrap; } .pzeit + .pzeit { margin-top: 4px; }
+  #t-ort[hidden] { display: none; } .ortk { display: flex; align-items: center; gap: 16px; } .ortt { flex: 1; min-width: 0; font-size: 15px; line-height: 20px; overflow-wrap: break-word; } .ortk .fcb { width: 100%; margin: 12px 0 0; }
+  .ortb { --b: 5px; --rad: 28px; position: relative; flex: none; width: 116px; height: 140px; border-radius: 28px; overflow: hidden; display: grid; place-items: center; background: var(--fill); box-shadow: 0 8px 16px -6px var(--schatten); } .ortb img { width: 100%; height: 100%; object-fit: cover; } .ortb .ring { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; } .ortb > .i { stroke-width: 1.6; color: var(--dim); }
   .ampel { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; padding: 12px; border: 1px solid var(--line); border-radius: 12px; } .ampel b { display: block; }
   .ampel i { width: 20px; height: 20px; flex: none; border: 1.5px solid var(--text); border-radius: 50%; } .ampel.knapp i { background: linear-gradient(90deg, var(--text) 50%, transparent 50%); }
   .ampel.drueber { background: var(--text); color: var(--inv); --dim: var(--inv); --muted: var(--inv); } .ampel.drueber i { background: var(--inv); border-color: var(--inv); }
@@ -417,7 +419,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   :where(.wrap *, dialog *, .areas *, .toast) { text-shadow: var(--kante-t); }
   .mg, .mg::after { text-shadow: none; }
   .app, .sub, .sub *, .tile h2 > :not(.mg, .badge) { text-shadow: var(--kante-t), 0 0 5px var(--stein), 0 0 2px var(--stein); }
-  :is(.tile b, .tile .big, dialog b, .frist .cd b, .frist .btr, .ev.next .tm, .ev.next .nx, .ev.next b, .frist.hot .fn, .tonne.morgen b, .tonne .big, .tonne > .big, .day3 > div > b, .day3 .warn small, .cd2, .ampel b, .awerte b, .rain b, .ahnums b, .places b, .barbei b, .tk > b, .wnow .t, .vnum, .kmv, .ahtop .k, .clock, .badge, .aussen .at, .fh, .grab .fg, .grab .so, .grab .pr, .tab tr.fcb-row td, .chk.late span, .vlbl.solo, .day div:nth-child(3), #bayern .big, #ah b, #bar b) { font-weight: 800; color: var(--text); --kante-t: .022em .013em 0 var(--g2), .044em .026em 0 var(--g2), .066em .04em 0 var(--g3); text-shadow: var(--kante-t); }
+  :is(.tile b, .tile .big, dialog b, .frist .cd b, .frist .btr, .ev.next .tm, .ev.next .nx, .ev.next b, .frist.hot .fn, .tonne.morgen b, .tonne .big, .tonne > .big, .day3 > div > b, .day3 .warn small, .cd2, .ampel b, .ortk b, .awerte b, .rain b, .ahnums b, .places b, .barbei b, .tk > b, .wnow .t, .vnum, .kmv, .ahtop .k, .clock, .badge, .aussen .at, .fh, .grab .fg, .grab .so, .grab .pr, .tab tr.fcb-row td, .chk.late span, .vlbl.solo, .day div:nth-child(3), #bayern .big, #ah b, #bar b) { font-weight: 800; color: var(--text); --kante-t: .022em .013em 0 var(--g2), .044em .026em 0 var(--g2), .066em .04em 0 var(--g3); text-shadow: var(--kante-t); }
   :is(.kmv, .ahtop .k, .aussen .at) small { font-weight: 400; }
   .ev.next .tm small { font-weight: 500; }
   dialog h3, .outfit h3, .barf h3, .fh, .marke { color: var(--text); font-weight: 800; text-shadow: .022em .013em 0 var(--g2), .044em .026em 0 var(--g2), .066em .04em 0 var(--g3); }
@@ -453,6 +455,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-parken" viewBox="0 0 24 24"><path d="M12 21c-4.500-5-7-8-7-11.500a7 7 0 0 1 14 0c0 3.500-2.500 6.500-7 11.500zM10.500 13V6.500h2.300a2 2 0 0 1 0 4h-2.300"/></symbol>
+<symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.500 20.500a7.500 7.500 0 0 1 15 0"/></symbol>
 <symbol id="i-heute" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></symbol>
 <symbol id="i-arbeit" viewBox="0 0 24 24"><path d="M12 21v-9M12 13C12 9 9 7 5 7c0 4 3 6 7 6ZM12 10c0-4 3-6 7-6 0 4-3 6-7 6"/></symbol>
 <symbol id="i-verein" viewBox="0 0 24 24"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6z"/></symbol>
@@ -621,6 +624,11 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
       <div class="addf" id="reiseForm"><input type="text" id="rT" placeholder="Was noch?" aria-label="Punkt"><input type="date" id="rD" aria-label="bis wann (optional)"><button class="cta" type="button" id="rSave">Speichern</button></div>
     </section>
 
+    <section class="tile" id="t-ort" data-a="reise" hidden><i class="ring" aria-hidden="true"></i>
+      <h2><span class="mg" id="ortName" data-t="Familie">Familie</span></h2>
+      <div id="ort"></div>
+    </section>
+
     <section class="tile" id="t-audi" data-a="reise"><i class="ring" aria-hidden="true"></i>
       <h2><span class="mg" data-t="Audi A6">Audi A6</span> <span class="sp"></span><span class="hint">Avant C9</span></h2>
       <div class="dreh" id="dreh" tabindex="0" role="img" aria-label="Dein Audi A6 Avant auf der Drehscheibe. Wischen oder Pfeiltasten drehen, Antippen hält an."><img src="audi.webp" alt="" draggable="false"></div>
@@ -651,6 +659,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     <input id="sVip" placeholder="z. B. Sabine, MSC, Allianz" autocomplete="off">
     <div class="hint">Unter „Heute“, „Wichtige Mails“ stehen dann die letzten 5 Mails von jedem Namen.</div>
     <div id="parkset" style="display:none"><div class="lbl">Parkplatz automatisch merken</div><div class="hint">Skript für MacroDroid (Android) oder Scriptable (iPhone). Es enthält einen eigenen Schlüssel, der nur den Parkplatz setzen kann. Bitte nicht weitergeben.</div><div class="row"><button type="button" class="hbtn" id="parkcopy">Skript kopieren</button><button type="button" class="hbtn" id="parkiphone">Skript fürs iPhone</button></div></div>
+    <div id="ortset" style="display:none"><div class="lbl" id="ortsetN"></div><div class="hint">Skript für MacroDroid auf dem anderen Handy. Der Schlüssel darin kann nur diesen Standort setzen. Danach die Nachricht löschen.</div><div class="row"><button type="button" class="hbtn" id="ortteilen">Skript teilen</button></div></div>
     <div class="row" id="setmehr"><button type="button" class="hbtn" id="pushbtn" style="display:none">Push einschalten</button></div>
     <div class="row">
       <button class="cta" value="save" id="sSave">Speichern</button>
@@ -1750,9 +1759,9 @@ Script.setShortcutOutput(meldung);
 if (config.runsInApp) { const a = new Alert(); a.title = meldung; a.addAction("OK"); await a.present(); }
 Script.complete();
 `;
-async function parkSkript(vorlage = PARK_SKRIPT) {
+async function parkSkript(vorlage = PARK_SKRIPT, zweck = 'parkplatz-v1') {
   const k = await crypto.subtle.importKey('raw', b64bytes(store.get('pi').k), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const roh = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode('parkplatz-v1')));
+  const roh = new Uint8Array(await crypto.subtle.sign('HMAC', k, new TextEncoder().encode(zweck)));
   return vorlage.replace('@KEY@', btoa(String.fromCharCode(...roh))).replace('@BOX@', store.get('ab.box', ''));
 }
 if (PI) {
@@ -1764,6 +1773,40 @@ if (PI) {
   kopie('parkcopy', PARK_SKRIPT, 'in MacroDroid einfügen'); kopie('parkiphone', PARK_IPHONE, 'ans iPhone schicken');
 }
 renderPark();
+
+// ---------- Standort eines Familienmitglieds: MacroDroid auf dessen Handy schickt ihn verschlüsselt an den Pi, Abgleich über 'so'. Name und Bild kommen nur vom Pi (person.json) ----------
+const FAMLINK = ANDROID ? 'intent://familylink.google.com/#Intent;scheme=https;package=com.google.android.apps.kids.familylink;S.browser_fallback_url=https%3A%2F%2Ffamilylink.google.com%2F;end' : 'https://familylink.google.com/';
+function ortZeit(t) {
+  const m = Math.floor((Date.now() - t) / 60e3), d = new Date(t);
+  return m < 2 ? 'gerade eben' : m < 60 ? `vor ${m} Min.` : `${midnight(d).getTime() === midnight().getTime() ? 'heute' : WD[d.getDay()] + ', ' + dmy(d)} um ${hm(d)}`;
+}
+function renderOrt() {
+  const w = store.get('ort.wer', null); $('t-ort').hidden = !w; if (!w) return;
+  const p = store.get('ort', null), da = parkOk(p), alt = da && Date.now() - p.t > 60 * 60e3, name = String(w.name || 'Familie');
+  $('ortName').textContent = $('ortName').dataset.t = name;
+  const bild = /^data:image\/(jpeg|webp|png);base64,[\w+/=]+$/.test(w.bild || '') ? `<img src="${w.bild}" alt="${esc(name)}" draggable="false">` : ic('person', 56);
+  const adr = da && typeof p.a === 'string' ? p.a.split(', ').filter(Boolean) : [];
+  const zeile = da ? [ortZeit(p.t), p.g > 0 ? 'auf ' + Math.round(p.g) + ' m genau' : '', Number.isFinite(p.b) ? 'Akku ' + p.b + ' %' : ''].filter(Boolean).join('<br>') : '';
+  $('ort').innerHTML = `<div class="ortk"><div class="ortb">${bild}<i class="ring" aria-hidden="true"></i></div><div class="ortt">
+    ${da ? `<b>${adr.map(esc).join('<br>') || 'Standort da, Adresse folgt'}</b><div class="hint"${adr.length ? ' title="Adresse: © OpenStreetMap-Mitwirkende"' : ''}>${zeile}${adr.length ? '<br>© OSM' : ''}</div>${alt ? '<div class="hint">Letzter bekannter Stand, seitdem nichts Neues.</div>' : ''}
+    <a class="fcb kt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=${p.la.toFixed(6)},${p.lo.toFixed(6)}">Auf der Karte</a>` : '<div class="hint">Noch kein Standort. Das andere Handy muss einmal eingerichtet werden.</div>'}</div></div>
+    <div class="fcbtns">${da ? `<a class="fcb" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.la.toFixed(6)},${p.lo.toFixed(6)}&amp;travelmode=driving">Hinfahren</a>` : ''}<a class="fcb" rel="noopener"${ANDROID ? '' : ' target="_blank"'} href="${FAMLINK}">Family Link</a></div>`;
+  if (PI) { $('ortset').style.display = ''; $('ortsetN').textContent = 'Handy von ' + name + ' einrichten'; }
+}
+async function loadOrt() { if (DA) { store.set('ort.wer', await dateiJson(OD + 'person.json')); renderOrt(); } }
+// Gleiches Skript wie beim Parkplatz, aber mit eigenem Schlüssel und Akkustand. Hinweise am Handy nur in der ersten Stunde, danach läuft es still
+async function ortSkript() {
+  const tausch = [['"P1."', '"P2."'], ['\\"pk\\"', '\\"so\\"'], ['+ ",\\"t\\":" + parkZeit + "}"', '+ ",\\"b\\":" + parkCtx.getSystemService("batterymanager").getIntProperty(4) + ",\\"t\\":" + parkZeit + "}"'],
+    ['  parkText = text;', `  if (System.currentTimeMillis() > ${Date.now() + 36e5}L) return;\n  parkText = text;`], ['0, 15, 60, 300, 900', '0, 15, 60, 240'], ['Parkplatz gemerkt', 'Standort gesendet']];
+  let t = PARK_SKRIPT; for (const [a, b] of tausch) { if (!t.includes(a)) throw new Error('Skript passt nicht'); t = t.replace(a, () => b); }
+  return parkSkript(t.replaceAll('"Parkplatz: ', '"Standort: '), 'person-v1');
+}
+if (PI) $('ortteilen').onclick = async () => {
+  if (!store.get('ab.box', '')) return toast('Bitte die App kurz neu laden');
+  try { const text = await ortSkript(); if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('Skript kopiert'); } }
+  catch (e) { if (e.name !== 'AbortError') toast('Teilen hat nicht geklappt'); }
+};
+renderOrt(); setInterval(renderOrt, 60e3);
 
 // ---------- Arbeitswetter (Open-Meteo) ----------
 async function loadArbeit() {
@@ -2172,6 +2215,7 @@ function abZeig(liste) { // Werte in die Kacheln übernehmen
     else if (p === 'er:') { const m = store.get('erinnert', {}); if (v) m[r] = v; else delete m[r]; store.set('erinnert', m); }
     else if (k === 'ertext') store.set('ertext', v || '');
     else if (k === 'pk') store.set('audi.park', v);
+    else if (k === 'so') store.set('ort', v);
     else if (k === 'vip' && Array.isArray(v)) { cfg.vip = v; store.set('cfg', cfg); mailWarten(); }
   }
   if (was.has('fr:')) renderFristen();
@@ -2182,6 +2226,7 @@ function abZeig(liste) { // Werte in die Kacheln übernehmen
   if (was.has('rd:') || was.has('rx:')) renderReise();
   if (was.has('km:')) renderAudi();
   if (was.has('pk')) renderPark();
+  if (was.has('so')) renderOrt();
   if (was.has('mu:')) renderMuell();
 }
 function abMerge(d) { // fremde Änderungen
@@ -2192,7 +2237,7 @@ function abMerge(d) { // fremde Änderungen
 function abStand(map) { // ganzer Stand vom Pi: übernehmen, danach senden, was dort noch fehlt
   abMerge(map);
   for (const k of Object.keys(ab)) if (abAlt(k, ab[k])) delete ab[k];
-  store.set('ab', ab); abOffen = new Set(Object.keys(ab).filter(k => abNeuer(ab[k], map[k]))); if (!abOffen.has('pk')) parkMeldung('');
+  store.set('ab', ab); abOffen = new Set(Object.keys(ab).filter(k => k !== 'so' && abNeuer(ab[k], map[k]))); if (!abOffen.has('pk')) parkMeldung('');
 }
 async function abPack(o) { return piEncryptRoh(new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer())); }
 async function abSend() {
@@ -2262,7 +2307,7 @@ if ((PC || PI) && !store.get('ab.da', 0)) { // einmalig: was bisher nur auf dies
   if (cfg.vip.length) s('vip', 1, cfg.vip);
   store.set('ab', ab); store.set('ab.da', 1);
 }
-abZeig(Object.entries(ab).filter(([k]) => /^(no|bz|er):|^ertext$/.test(k)).map(([k, e]) => [k, e[1]])); // was eine ältere Fassung schon empfangen, aber nicht angezeigt hat
+abZeig(Object.entries(ab).filter(([k]) => /^(no|bz|er):|^(ertext|so)$/.test(k)).map(([k, e]) => [k, e[1]])); // was eine ältere Fassung schon empfangen, aber nicht angezeigt hat
 if (PC) setInterval(abPc, 2000);
 if (PI) setInterval(() => { abLive(); abSend(); }, 60e3);
 addEventListener('online', () => { abLive(); abSend(); });
@@ -2284,7 +2329,7 @@ async function loadAll() {
     run(loadMuellOD, () => {}),
     run(loadFristenOD, () => {}),
     run(loadReiseOD, () => {}),
-    run(loadAudiOD, () => {}),
+    run(loadAudiOD, () => {}), run(loadOrt, () => {}),
     run(loadSchalen, e => schalenInfo('Pi: ' + e)),
     run(loadBar, () => {}),
     run(loadAb, () => {}),
