@@ -1398,11 +1398,11 @@ addEventListener('resize', () => pille(true)); document.fonts?.ready.then(() => 
 
 // ---------- FC Bayern (OpenLigaDB, frei, ohne Schlüssel) ----------
 const LIGA = { bl1: 'Bundesliga', dfb: 'DFB-Pokal', dfbpokal: 'DFB-Pokal', cl: 'Champions League', ucl: 'Champions League', sc: 'Supercup' };
-function sender(m, d) {
-  const lg = m.leagueShortcut, wd = d.getDay(), h = d.getHours();
-  if (lg === 'bl1') return wd === 5 ? 'DAZN' : wd === 6 ? (h < 17 ? 'Sky' : 'Sky (Topspiel)') : wd === 0 ? 'DAZN' : 'DAZN oder Sky';
-  if (/dfb/.test(lg)) return 'ARD/ZDF oder Sky';
-  if (/cl/.test(lg)) return 'Amazon Prime oder DAZN';
+function sender(m, d) { // Stand Saison 2026/27, gleiche Regel wie kalender/bereinigen.py
+  const lg = m.leagueShortcut, wd = d.getDay();
+  if (lg === 'bl1') return wd === 0 ? 'DAZN' : 'WOW (Sky)';
+  if (/dfb/.test(lg)) return 'WOW (Sky), teils ARD/ZDF/RTL';
+  if (/cl/.test(lg)) return wd === 2 ? 'Prime oder DAZN' : 'DAZN';
   return '';
 }
 async function loadBayern() {
