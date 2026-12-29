@@ -146,7 +146,6 @@ def eintrag(s, d):
     form = '%Y%m%d' if s['offen'] else '%Y%m%dT%H%M%S'
     return ('BEGIN:VEVENT\r\n' + zeile('UID', s['uid']) + zeile('DTSTART' + art, s['start'].strftime(form)) + zeile('DTEND' + art, s['ende'].strftime(form))
             + zeile('SUMMARY', esc(titel)) + zeile('LOCATION', esc(ort)) + zeile('DESCRIPTION', esc('\n'.join(text)))
-            + (zeile('ATTACH;FMTTYPE=image/jpeg;FILENAME=Stadion.jpg', f'{COMMONS}Special:FilePath/{quote(d["bild"])}?width=800') if d['bild'] else '')
             + zeile('DTSTAMP', s['geaendert']) + zeile('LAST-MODIFIED', s['geaendert']) + f'SEQUENCE:{2 if tore else 1}\r\n'
             + 'STATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\n')
 
