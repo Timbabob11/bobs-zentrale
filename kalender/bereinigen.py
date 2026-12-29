@@ -1,5 +1,5 @@
 """FC-Bayern-Spielplan für Google Kalender: calovo-Datei ohne doppelte Spiele, mit Ort, Sender und Ergebnis.
-Aufruf: bereinigen.py <calovo.ics> <openligadb.json> <ziel.ics>"""
+Aufruf: bereinigen.py <calovo.ics> <openligadb.json> <ziel.ics> <ziel.json>  (die json ist für die Matchday-Karte spiel.html)"""
 import json, re, sys
 from urllib.parse import quote
 from datetime import datetime, timedelta
@@ -7,6 +7,7 @@ from pathlib import Path
 
 HIER = Path(__file__).parent
 COMMONS = 'https://commons.wikimedia.org/wiki/'  # freie Bilder, Fotograf und Lizenz stehen auf der verlinkten Seite
+KARTE = 'https://timbabob11.github.io/bobs-zentrale/kalender/spiel.html?s='
 FCB = 'FC Bayern München'
 TAGE = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']
 RUNDE = {'1. Runde': '1. Runde', '2. Runde': '2. Runde', '3. Runde': 'Achtelfinale', '4. Runde': 'Viertelfinale', '5. Runde': 'Halbfinale', '6. Runde': 'Finale'}
@@ -58,16 +59,20 @@ def lesen(text):
     return spiele
 
 
-def ergebnis(s, liga):
+def partie(s, liga):
+    """Das passende Spiel aus OpenLigaDB. Nicht angesetzte Spiele stehen dort mit vorläufigem Datum im Spieltag-Zeitraum."""
     for m in liga:
         a, b = m['team1']['teamName'], m['team2']['teamName']
-        if FCB not in (a, b) or not m['matchIsFinished'] or (a == FCB) != (s['heim'] == FCB):
+        if FCB not in (a, b) or (a == FCB) != (s['heim'] == FCB):
             continue
-        if abs((datetime.fromisoformat(m['matchDateTime'][:19]) - s['start']).total_seconds()) > 43200:
-            continue
-        for r in m['matchResults']:
-            if r['resultTypeID'] == 2:
-                return r['pointsTeam1'], r['pointsTeam2']
+        t = datetime.fromisoformat(m['matchDateTime'][:19])
+        if s['start'] <= t < s['ende'] if s['offen'] else abs((t - s['start']).total_seconds()) < 43200:
+            return m
+
+
+def ergebnis(m):
+    if m and m['matchIsFinished']:
+        return next(([r['pointsTeam1'], r['pointsTeam2']] for r in m['matchResults'] if r['resultTypeID'] == 2), None)
 
 
 def sender(s, wett):
@@ -109,33 +114,39 @@ def esc(t):
     return t.replace('\\', '\\\\').replace(';', '\\;').replace(',', '\\,').replace('\n', '\\n')
 
 
-def eintrag(s, liga, stadien):
+def aufbereiten(s, liga, stadien):
+    """Alles, was Termin und Matchday-Karte zeigen."""
     wett, _, runde = s['rest'].partition(' | ')
     wett = WETTBEWERB.get(wett, wett)
-    runde = RUNDE.get(runde, runde)
-    st, tore = stadion(s, stadien), ergebnis(s, liga)
-    heim, gast, t = kurz(s['heim']), kurz(s['gast']), s['start']
-    # Bayern steht immer mit seinen Farben da
-    paarung = f'{heim} – {gast}'.replace('FC Bayern', '🔴⚪ FC Bayern', 1)
-    titel = paarung + (f' {tore[0]}:{tore[1]}' if tore else '') + f' | {wett}' + (' (Termin offen)' if s['offen'] else '')
-    ort = f"{s['ort'] or (st or {}).get('namen', [''])[0]}" + (f", {st['stadt']}" if st else '')
-    neutral = (wett, runde) == ('DFB-Pokal', 'Finale')
+    st, m, t = stadion(s, stadien) or {}, partie(s, liga), s['start']
     if s['offen']:
         letzter = s['ende'] - timedelta(days=1)
         wann = f'{TAGE[t.weekday()]} {t:%d.%m.} bis {TAGE[letzter.weekday()]} {letzter:%d.%m.%Y}, genaue Uhrzeit folgt'
     else:
         wann = f'{TAGE[t.weekday()]} {t:%d.%m.%Y}, {t:%H:%M} Uhr'
-    text = ([f'🏁 <b>Endstand {tore[0]}:{tore[1]}</b>'] if tore else []) + [
-        f"🏆 {wett}{' · ' + runde if runde else ''}",
-        f"🏟️ {ort} ({'neutraler Platz' if neutral else 'Heimspiel' if s['heim'] == FCB else 'Auswärtsspiel'})",
-        f'🕒 {wann}'] + ([] if tore else [f'📺 {sender(s, wett)}'])
-    if st:
-        text.append(f'📷 <a href="{COMMONS}File:{quote(st["bild"])}">Stadionbild ansehen</a>')
+    runde = RUNDE.get(runde, runde)
+    return dict(id=s['uid'].split('@')[0], heim=kurz(s['heim']), gast=kurz(s['gast']), wett=wett, runde=runde,
+                art='neutraler Platz' if (wett, runde) == ('DFB-Pokal', 'Finale') else 'Heimspiel' if s['heim'] == FCB else 'Auswärtsspiel',
+                ort=s['ort'] or st.get('namen', [''])[0], adresse=st.get('stadt', ''), bild=st.get('bild', ''), wann=wann,
+                zeit='' if s['offen'] else f'{t:%H:%M}', tv=sender(s, wett), tore=ergebnis(m), liga=m and m['matchID'],
+                wappen=[m[k]['teamIconUrl'].replace('http:', 'https:') for k in ('team1', 'team2')] if m else ['', ''])
+
+
+def eintrag(s, d):
+    tore = d['tore']
+    # Bayern steht immer mit seinen Farben da
+    paarung = f"{d['heim']} – {d['gast']}".replace('FC Bayern', '🔴⚪ FC Bayern', 1)
+    titel = paarung + (f' {tore[0]}:{tore[1]}' if tore else '') + f" | {d['wett']}" + (' (Termin offen)' if s['offen'] else '')
+    ort = ', '.join(x for x in (d['ort'], d['adresse']) if x)
+    text = [f'<a href="{KARTE}{d["id"]}"><b>🖼️ Matchday-Karte öffnen</b></a>'] + ([f'🏁 <b>Endstand {tore[0]}:{tore[1]}</b>'] if tore else []) + [
+        f"🏆 {d['wett']}{' · ' + d['runde'] if d['runde'] else ''}", f"🏟️ {ort} ({d['art']})", f"🕒 {d['wann']}"] + ([] if tore else [f"📺 {d['tv']}"])
+    if d['bild']:
+        text.append(f'📷 <a href="{COMMONS}File:{quote(d["bild"])}">Stadionbild ansehen</a>')
     art = ';VALUE=DATE' if s['offen'] else ';TZID=Europe/Berlin'
     form = '%Y%m%d' if s['offen'] else '%Y%m%dT%H%M%S'
-    return ('BEGIN:VEVENT\r\n' + zeile('UID', s['uid']) + zeile('DTSTART' + art, t.strftime(form)) + zeile('DTEND' + art, s['ende'].strftime(form))
+    return ('BEGIN:VEVENT\r\n' + zeile('UID', s['uid']) + zeile('DTSTART' + art, s['start'].strftime(form)) + zeile('DTEND' + art, s['ende'].strftime(form))
             + zeile('SUMMARY', esc(titel)) + zeile('LOCATION', esc(ort)) + zeile('DESCRIPTION', esc('\n'.join(text)))
-            + (zeile('ATTACH;FMTTYPE=image/jpeg;FILENAME=Stadion.jpg', f'{COMMONS}Special:FilePath/{quote(st["bild"])}?width=800') if st else '')
+            + (zeile('ATTACH;FMTTYPE=image/jpeg;FILENAME=Stadion.jpg', f'{COMMONS}Special:FilePath/{quote(d["bild"])}?width=800') if d['bild'] else '')
             + zeile('DTSTAMP', s['geaendert']) + zeile('LAST-MODIFIED', s['geaendert']) + f'SEQUENCE:{2 if tore else 1}\r\n'
             + 'STATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\n')
 
@@ -171,12 +182,10 @@ END:VTIMEZONE
 '''.replace('\n', '\r\n')
 
 
-def kalender(text, liga, stadien):
-    return KOPF + ''.join(eintrag(s, liga, stadien) for s in lesen(text)) + 'END:VCALENDAR\r\n'
-
-
 if __name__ == '__main__':
-    aus = kalender(Path(sys.argv[1]).read_bytes().decode('utf-8'), json.loads(Path(sys.argv[2]).read_text('utf-8')),
-                   json.loads((HIER / 'stadien.json').read_text('utf-8')))
-    Path(sys.argv[3]).write_bytes(aus.encode('utf-8'))
-    print(aus.count('BEGIN:VEVENT'), 'Spiele geschrieben')
+    quelle, liga, ziel, daten = map(Path, sys.argv[1:])
+    liga, stadien = json.loads(liga.read_text('utf-8')), json.loads((HIER / 'stadien.json').read_text('utf-8'))
+    spiele = [(s, aufbereiten(s, liga, stadien)) for s in lesen(quelle.read_bytes().decode('utf-8'))]
+    ziel.write_bytes((KOPF + ''.join(eintrag(s, d) for s, d in spiele) + 'END:VCALENDAR\r\n').encode('utf-8'))
+    daten.write_text('{\n' + ',\n'.join(f'"{d["id"]}": {json.dumps(d, ensure_ascii=False)}' for _, d in spiele) + '\n}\n', 'utf-8')
+    print(len(spiele), 'Spiele geschrieben')

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; font-src 'self'; img-src https: data:; connect-src 'self' https://api.openligadb.de">
+<title>Matchday</title>
+<style>
+@font-face { font-family: Cinzel; src: url(../cinzel.woff2); font-weight: 400 900; }
+@font-face { font-family: Inter; src: url(../inter.woff2); font-weight: 100 900; }
+:root { --gold: #D8B45C; --rot: #DC052D; --leise: #A9A9B2; }
+* { box-sizing: border-box; margin: 0; }
+body { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: radial-gradient(120% 70% at 50% 0, #3a0610, #08080b 62%); color: #fff; font-family: Inter, sans-serif; }
+main { width: 100%; max-width: 460px; border-radius: 26px; overflow: hidden; background: linear-gradient(165deg, #1b1b22, #0c0c10); border: 1px solid #d8b45c66; box-shadow: 0 24px 60px #000c, 0 0 46px #dc052d33; }
+.foto { position: relative; aspect-ratio: 16 / 10; background: linear-gradient(135deg, var(--rot), #40000d); }
+.foto > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.foto::after { content: ""; position: absolute; inset: 0; background: linear-gradient(#08080b99, transparent 34%, transparent 55%, #14141a); }
+.kopf { position: absolute; z-index: 1; inset: 14px 16px auto; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
+.pille { background: var(--rot); padding: 6px 12px; border-radius: 99px; letter-spacing: .08em; }
+.wann { text-align: center; color: var(--gold); font-weight: 700; padding: 2px 16px 0; }
+.duell { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: center; padding: 14px 16px 20px; text-align: center; }
+.wp { width: 92px; height: 92px; margin: 0 auto 10px; border-radius: 22px; background: #fff; display: grid; place-items: center; padding: 10px; color: #111; font-weight: 800; font-size: 22px; }
+.wp img { max-width: 100%; max-height: 100%; width: 100%; height: 100%; object-fit: contain; }
+.fcb .wp { box-shadow: 0 0 0 3px var(--rot), 0 0 26px #dc052d99; }
+.team b { font-size: 17px; } .fcb b { color: #FF3B55; }
+.mitte small { display: block; color: var(--leise); font-size: 11px; letter-spacing: .14em; }
+.mitte strong { display: block; font: 800 34px Cinzel, serif; color: var(--gold); white-space: nowrap; margin: 4px 0; }
+.mitte strong.lang { font-size: 21px; }
+.felder { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 16px; }
+.feld { background: #ffffff0d; border: 1px solid #ffffff14; border-radius: 14px; padding: 12px; }
+.feld.breit { grid-column: 1 / -1; }
+.feld small { display: block; color: var(--leise); font-size: 11px; letter-spacing: .08em; margin-bottom: 4px; }
+.feld span { display: block; color: var(--leise); font-size: 13px; margin-top: 2px; }
+.mia { margin: 16px; border: 1px solid var(--gold); border-radius: 14px; text-align: center; padding: 12px; color: var(--gold); font: 700 19px Cinzel, serif; letter-spacing: .08em; }
+.quelle { text-align: center; font-size: 11px; color: var(--leise); padding: 0 16px 16px; } .quelle a { color: inherit; }
+#fehler { padding: 40px 24px; text-align: center; }
+</style>
+</head>
+<body>
+<main id="k"><p id="fehler">Lädt …</p></main>
+<script>
+const $ = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const box = (cls, ...kinder) => { const e = $('div', cls); e.append(...kinder.filter(Boolean)); return e; };
+const feld = (titel, wert, zusatz, cls) => box('feld ' + (cls || ''), $('small', '', titel), $('b', '', wert), zusatz && $('span', '', zusatz));
+const commons = 'https://commons.wikimedia.org/wiki/';
+
+function team(name, url) {
+  const w = $('div', 'wp', name.replace(/^(FC|RB) /, '').slice(0, 3).toUpperCase());
+  if (url) { const i = new Image(); i.alt = name; i.onload = () => w.replaceChildren(i); i.src = url; }
+  return box('team' + (name === 'FC Bayern' ? ' fcb' : ''), w, $('b', '', name));
+}
+function zeigen(s, live) {
+  const tore = s.tore || live, titel = `${s.heim} – ${s.gast}`;
+  document.title = titel;
+  const foto = $('div', 'foto');
+  if (s.bild) { const i = new Image(); i.alt = s.ort; i.onerror = () => i.remove(); i.src = commons + 'Special:FilePath/' + encodeURIComponent(s.bild) + '?width=960'; foto.append(i); }
+  foto.append(box('kopf', $('span', 'pille', s.tore ? 'ENDSTAND' : live ? 'LÄUFT GERADE' : 'MATCHDAY'), $('span', '', s.art)));
+  const mitte = box('mitte', $('small', '', s.tore ? 'ERGEBNIS' : live ? 'LIVE' : 'ANSTOSS'),
+    $('strong', !tore && !s.zeit ? 'lang' : '', tore ? tore.join(':') : s.zeit || 'offen'));
+  const quelle = $('p', 'quelle');
+  if (s.bild) { const a = $('a', '', 'Foto: Wikimedia Commons (Fotograf und Lizenz)'); a.href = commons + 'File:' + encodeURIComponent(s.bild); quelle.append(a); }
+  document.getElementById('k').replaceChildren(foto, $('p', 'wann', s.wann), box('duell', team(s.heim, s.wappen[0]), mitte, team(s.gast, s.wappen[1])),
+    box('felder', feld('WETTBEWERB', '🏆 ' + s.wett, s.runde), feld('TV', '📺 ' + s.tv), feld('SPIELORT', '🏟️ ' + s.ort, s.adresse, 'breit')),
+    $('div', 'mia', 'MIA SAN MIA'), quelle);
+}
+(async () => {
+  try {
+    const s = (await (await fetch('spiele.json', { cache: 'no-cache' })).json())[new URLSearchParams(location.search).get('s')];
+    if (!s) throw 0;
+    zeigen(s);
+    if (s.tore || !s.liga) return;
+    // Zwischenstand oder frisches Ergebnis direkt von OpenLigaDB
+    const m = await (await fetch('https://api.openligadb.de/getmatchdata/' + s.liga)).json();
+    const ende = m.matchIsFinished && m.matchResults.find(r => r.resultTypeID === 2), tor = (m.goals || []).at(-1);
+    if (ende) zeigen({ ...s, tore: [ende.pointsTeam1, ende.pointsTeam2] });
+    else if (s.zeit && Date.parse(m.matchDateTimeUTC) < Date.now()) zeigen(s, tor ? [tor.scoreTeam1, tor.scoreTeam2] : [0, 0]);
+  } catch { if (document.getElementById('fehler')) document.getElementById('fehler').textContent = 'Spiel nicht gefunden.'; }
+})();
+</script>
+</body>
+</html>
