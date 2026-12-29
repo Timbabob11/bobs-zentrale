@@ -23,9 +23,9 @@ KURZ = {FCB: 'FC Bayern', 'Dortmund': 'Dortmund', 'Leverkusen': 'Leverkusen', 'M
 # Farbpunkt je Verein (kurzer Name). Rot gehört nur dem FC Bayern, andere rote Vereine bekommen ihre zweite Farbe
 FARBE = {'🔴': ['FC Bayern'], '🟡': ['Dortmund', 'Union Berlin', 'Bodö/Glimt', 'Union SG'],
          '🟢': ['Bremen', 'Wolfsburg', 'Gladbach', 'Augsburg', 'Betis Sevilla'],
-         '🔵': ['Schalke 04', 'HSV', 'Hoffenheim', 'Paderborn', 'Heidenheim', 'Magdeburg', 'Hertha BSC', 'Viking Stavanger', 'Atlético Madrid', 'Lille', 'Paris SG', 'Atalanta Bergamo'],
+         '🔵': ['Schalke 04', 'HSV', 'Hoffenheim', 'Paderborn', 'Heidenheim', 'Magdeburg', 'Hertha BSC', 'Viking Stavanger', 'Lille', 'Paris SG', 'Atalanta Bergamo'],
          '⚫': ['Leverkusen', 'Frankfurt', 'Freiburg', 'Elversberg', 'Man United'], '🟣': ['Osnabrück'], '🟤': ['St. Pauli'],
-         '⚪': ['Köln', 'Mainz', 'Stuttgart', 'RB Leipzig', 'Real Madrid', 'Arsenal', 'Eindhoven', 'Slavia Prag']}
+         '⚪': ['Atlético Madrid', 'Köln', 'Mainz', 'Stuttgart', 'RB Leipzig', 'Real Madrid', 'Arsenal', 'Eindhoven', 'Slavia Prag']}
 # Spiele, die zusätzlich frei zu sehen sind (Tag -> Sender), von Hand gepflegt
 FREI = {'20270203': 'RTL'}
 
