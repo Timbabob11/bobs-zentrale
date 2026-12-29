@@ -19,7 +19,13 @@ KURZ = {FCB: 'FC Bayern', 'Dortmund': 'Dortmund', 'Leverkusen': 'Leverkusen', 'M
         'Paderborn': 'Paderborn', 'Elversberg': 'Elversberg', 'Heidenheim': 'Heidenheim', 'Magdeburg': 'Magdeburg', 'Osnabrück': 'Osnabrück',
         'Hertha': 'Hertha BSC', 'Bodö': 'Bodö/Glimt', 'Viking': 'Viking Stavanger', 'Arsenal': 'Arsenal', 'Atletico de Madrid': 'Atlético Madrid',
         'Lille': 'Lille', 'Slavia': 'Slavia Prag', 'Manchester United': 'Man United', 'Betis': 'Betis Sevilla', 'Real Madrid': 'Real Madrid',
-        'Paris Saint': 'Paris SG', 'Eindhoven': 'Eindhoven', 'Atalanta': 'Atalanta Bergamo', 'Saint-Gilloise': 'Union SG'}
+        'St. Pauli': 'St. Pauli', 'Paris Saint': 'Paris SG', 'Eindhoven': 'Eindhoven', 'Atalanta': 'Atalanta Bergamo', 'Saint-Gilloise': 'Union SG'}
+# Farbpunkt je Verein (kurzer Name). Rot gehört nur dem FC Bayern, andere rote Vereine bekommen ihre zweite Farbe
+FARBE = {'🔴': ['FC Bayern'], '🟡': ['Dortmund', 'Union Berlin', 'Bodö/Glimt', 'Union SG'],
+         '🟢': ['Bremen', 'Wolfsburg', 'Gladbach', 'Augsburg', 'Betis Sevilla'],
+         '🔵': ['Schalke 04', 'HSV', 'Hoffenheim', 'Paderborn', 'Heidenheim', 'Magdeburg', 'Hertha BSC', 'Viking Stavanger', 'Atlético Madrid', 'Lille', 'Paris SG', 'Atalanta Bergamo'],
+         '⚫': ['Leverkusen', 'Frankfurt', 'Freiburg', 'Elversberg', 'Man United'], '🟣': ['Osnabrück'], '🟤': ['St. Pauli'],
+         '⚪': ['Köln', 'Mainz', 'Stuttgart', 'RB Leipzig', 'Real Madrid', 'Arsenal', 'Eindhoven', 'Slavia Prag']}
 # Spiele, die zusätzlich frei zu sehen sind (Tag -> Sender), von Hand gepflegt
 FREI = {'20270203': 'RTL'}
 
@@ -31,6 +37,10 @@ def feld(ev, name):
 
 def kurz(name):
     return next((k for teil, k in KURZ.items() if teil in name), name)
+
+
+def punkt(name):
+    return next((p for p, namen in FARBE.items() if name in namen), '⚪')
 
 
 def lesen(text):
@@ -134,8 +144,8 @@ def aufbereiten(s, liga, stadien):
 
 def eintrag(s, d):
     tore = d['tore']
-    # Bayern steht immer mit seinen Farben da
-    paarung = f"{d['heim']} – {d['gast']}".replace('FC Bayern', '🔴⚪ FC Bayern', 1)
+    # Jeder Verein mit seinem Farbpunkt, der Heimverein zuerst
+    paarung = ' – '.join(f'{punkt(n)} {n}' for n in (d['heim'], d['gast']))
     titel = paarung + (f' {tore[0]}:{tore[1]}' if tore else '') + f" | {d['wett']}" + (' (Termin offen)' if s['offen'] else '')
     ort = ', '.join(x for x in (d['ort'], d['adresse']) if x)
     text = [f'<a href="{KARTE}{d["id"]}"><b>🖼️ Matchday-Karte öffnen</b></a>'] + ([f'🏁 <b>Endstand {tore[0]}:{tore[1]}</b>'] if tore else []) + [
@@ -146,7 +156,7 @@ def eintrag(s, d):
     form = '%Y%m%d' if s['offen'] else '%Y%m%dT%H%M%S'
     return ('BEGIN:VEVENT\r\n' + zeile('UID', s['uid']) + zeile('DTSTART' + art, s['start'].strftime(form)) + zeile('DTEND' + art, s['ende'].strftime(form))
             + zeile('SUMMARY', esc(titel)) + zeile('LOCATION', esc(ort)) + zeile('DESCRIPTION', esc('\n'.join(text)))
-            + zeile('DTSTAMP', s['geaendert']) + zeile('LAST-MODIFIED', s['geaendert']) + f'SEQUENCE:{2 if tore else 1}\r\n'
+            + zeile('DTSTAMP', s['geaendert']) + zeile('LAST-MODIFIED', s['geaendert']) + f'SEQUENCE:{4 if tore else 3}\r\n'
             + 'STATUS:CONFIRMED\r\nTRANSP:TRANSPARENT\r\nEND:VEVENT\r\n')
 
 
