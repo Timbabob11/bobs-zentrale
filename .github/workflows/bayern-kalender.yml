@@ -1,0 +1,28 @@
+name: Bayern-Kalender
+on:
+  schedule: [{ cron: '23 */6 * * *' }]
+  workflow_dispatch:
+  push: { branches: [main], paths: ['kalender/bereinigen.py', '.github/workflows/bayern-kalender.yml'] }
+permissions: { contents: write, pages: write }
+concurrency: bayern-kalender
+jobs:
+  bereinigen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Holen und bereinigen
+        run: |
+          curl -fsSL --retry 4 --retry-all-errors --max-time 60 -o "$RUNNER_TEMP/quelle.ics" http://i.cal.to/ical/2701/bundesliga/fc-bayern-muenchen/25b86ed9.60f2f4a1-492c8b6c.ics
+          python3 kalender/bereinigen.py "$RUNNER_TEMP/quelle.ics" kalender/fc-bayern.ics
+      - name: Nur bei Änderung veröffentlichen
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          git add kalender/fc-bayern.ics
+          git diff --cached --quiet && exit 0
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Bayern-Spielplan aktualisiert'
+          git pull --rebase origin main
+          git push
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
