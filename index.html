@@ -1775,22 +1775,22 @@ if (PI) {
 renderPark();
 
 // ---------- Standort eines Familienmitglieds: MacroDroid auf dessen Handy schickt ihn verschlüsselt an den Pi, Abgleich über 'so'. Name und Bild kommen nur vom Pi (person.json) ----------
-const FAMLINK = ANDROID ? 'intent://familylink.google.com/#Intent;scheme=https;package=com.google.android.apps.kids.familylink;S.browser_fallback_url=https%3A%2F%2Ffamilylink.google.com%2F;end' : 'https://familylink.google.com/';
+const FAMLINK = 'https://familylink.google.com/';
 function ortZeit(t) {
   const m = Math.floor((Date.now() - t) / 60e3), d = new Date(t);
   return m < 2 ? 'gerade eben' : m < 60 ? `vor ${m} Min.` : `${midnight(d).getTime() === midnight().getTime() ? 'heute' : WD[d.getDay()] + ', ' + dmy(d)} um ${hm(d)}`;
 }
 function renderOrt() {
   const w = store.get('ort.wer', null); $('t-ort').hidden = !w; if (!w) return;
-  const p = store.get('ort', null), da = parkOk(p), alt = da && Date.now() - p.t > 60 * 60e3, name = String(w.name || 'Familie');
+  const p = store.get('ort', null), da = parkOk(p), alt = da && Date.now() - p.t > 60 * 60e3, name = String(w.name || 'Familie'), live = String(w.link || '').startsWith(FAMLINK) ? w.link : FAMLINK;
   $('ortName').textContent = $('ortName').dataset.t = name;
   const bild = /^data:image\/(jpeg|webp|png);base64,[\w+/=]+$/.test(w.bild || '') ? `<img src="${w.bild}" alt="${esc(name)}" draggable="false">` : ic('person', 56);
   const adr = da && typeof p.a === 'string' ? p.a.split(', ').filter(Boolean) : [];
   const zeile = da ? [ortZeit(p.t), p.g > 0 ? 'auf ' + Math.round(p.g) + ' m genau' : '', Number.isFinite(p.b) ? 'Akku ' + p.b + ' %' : ''].filter(Boolean).join('<br>') : '';
   $('ort').innerHTML = `<div class="ortk"><div class="ortb">${bild}<i class="ring" aria-hidden="true"></i></div><div class="ortt">
     ${da ? `<b>${adr.map(esc).join('<br>') || 'Standort da, Adresse folgt'}</b><div class="hint"${adr.length ? ' title="Adresse: © OpenStreetMap-Mitwirkende"' : ''}>${zeile}${adr.length ? '<br>© OSM' : ''}</div>${alt ? '<div class="hint">Letzter bekannter Stand, seitdem nichts Neues.</div>' : ''}
-    <a class="fcb kt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=${p.la.toFixed(6)},${p.lo.toFixed(6)}">Auf der Karte</a>` : '<div class="hint">Noch kein Standort. Das andere Handy muss einmal eingerichtet werden.</div>'}</div></div>
-    <div class="fcbtns">${da ? `<a class="fcb" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.la.toFixed(6)},${p.lo.toFixed(6)}&amp;travelmode=driving">Hinfahren</a>` : ''}<a class="fcb" rel="noopener"${ANDROID ? '' : ' target="_blank"'} href="${FAMLINK}">Family Link</a></div>`;
+    <a class="fcb kt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=${p.la.toFixed(6)},${p.lo.toFixed(6)}">Auf der Karte</a>` : `<div class="hint">Zeigt den Standort live in Family Link. Adresse und Uhrzeit stehen hier, sobald das andere Handy eingerichtet ist.</div><a class="fcb kt" target="_blank" rel="noopener" href="${esc(live)}">${esc(name)} orten</a>`}</div></div>
+    ${da ? `<div class="fcbtns"><a class="fcb" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=${p.la.toFixed(6)},${p.lo.toFixed(6)}&amp;travelmode=driving">Hinfahren</a><a class="fcb" target="_blank" rel="noopener" href="${esc(live)}">Live orten</a></div>` : ''}`;
   if (PI) { $('ortset').style.display = ''; $('ortsetN').textContent = 'Handy von ' + name + ' einrichten'; }
 }
 async function loadOrt() { if (DA) { store.set('ort.wer', await dateiJson(OD + 'person.json')); renderOrt(); } }
