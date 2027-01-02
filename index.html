@@ -449,7 +449,37 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   @media (min-width: 900px) { .areas .linse { display: none; }
     dialog { transform: scale(.94); transform-origin: 100% 0; transition: transform .45s var(--feder), opacity .2s, overlay .45s allow-discrete, display .45s allow-discrete; } dialog[open] { transform: none; } @starting-style { dialog[open] { transform: scale(.94); } } }
 
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; } }
+  /* Bausteine nach Uiverse.io (MIT, siehe uiverse-LICENSE.txt), umgebaut auf Gold */
+  /* Haken (SelfMadeSystem): das Kästchen dreht sich zum Haken */
+  .chk input, .frist .ok i { appearance: none; position: relative; display: block; width: 26px; height: 26px; flex: none; margin: 0; border: 0; border-radius: 8px; background: none; }
+  :is(.chk input, .frist .ok i)::before { content: ""; position: absolute; inset: 0; border-radius: 8px; background: linear-gradient(150deg, #FFF1BD, #E2B654 42%, #8A5D16); box-shadow: 0 2px 5px var(--schatten); opacity: 0; scale: .7; transition: opacity .2s, scale .3s var(--feder2); }
+  :is(.chk input, .frist .ok i)::after, .chk input:checked::after { content: ""; position: absolute; left: 0; top: 0; width: 26px; height: 26px; border: solid #B9882F; border-width: 2px; border-radius: 8px; transform: none; transition: all .25s, border-width .1s; }
+  .chk input:checked, .frist .ok.an i { background: none; }
+  .chk input:checked::before, .frist .ok.an i::before { opacity: 1; scale: 1; }
+  .chk input:checked::after, .frist .ok.an i::after { left: 9px; top: 3px; width: 8px; height: 14px; border-color: #1A1206; border-width: 0 3px 3px 0; border-radius: 0; transform: rotate(45deg); }
+  /* Rad (aadium): solange der 3D-Audi lädt */
+  .rad { position: absolute; inset: 0; display: none; place-content: center; justify-items: center; overflow: hidden; } .dreh[data-laedt] .rad { display: grid; } .dreh[data-laedt] > img { opacity: 0; }
+  .rad svg { width: 84px; height: 84px; animation: radrollt 1s linear infinite; } .rad i { width: 190px; height: 4px; border-radius: 4px; background: linear-gradient(90deg, transparent, #C08F35, transparent); animation: radweg 1.6s linear infinite; }
+  @keyframes radrollt { to { transform: rotate(360deg); } } @keyframes radweg { from { transform: translateX(110%); } to { transform: translateX(-110%); } }
+  /* Münze (MiniJohan): solange die Kasse lädt */
+  .muenze { width: 30px; height: 30px; flex: none; display: grid; place-items: center; border-radius: 50%; font: 900 17px/1 Cinzel, serif; color: #5A390A; text-shadow: none !important; opacity: 0; transition: opacity .25s;
+    background: linear-gradient(150deg, #FFF6CF, #E2B654 42%, #8A5D16); box-shadow: inset 0 0 0 2px #B27F27, inset 0 0 0 3px #FFF1BD; } .muenze.an { opacity: 1; animation: muenze 1.4s linear infinite; }
+  @keyframes muenze { to { transform: rotateY(360deg); } }
+  /* Einblendung für Transporter und Konfetti, fängt keine Taps ab */
+  .feier { position: fixed; inset: 0; z-index: 9; pointer-events: none; display: grid; place-items: center; overflow: hidden; }
+  .feier b { padding: 12px 28px; border-radius: 16px; font: 900 clamp(28px, 8vw, 40px)/1.2 Cinzel, serif; color: #1A1206; text-shadow: none; background: linear-gradient(150deg, #FFF1BD, #E2B654 45%, #A87524); box-shadow: inset 0 0 0 1.5px #FFF6CF, 0 12px 30px var(--schatten); animation: feierb 2.2s var(--ease) both; }
+  @keyframes feierb { 0% { opacity: 0; scale: .5; } 14%, 80% { opacity: 1; scale: 1; } 100% { opacity: 0; scale: .96; } }
+  /* Konfetti (JkHuger) */
+  .feier i { position: absolute; top: -24px; left: var(--x); width: 9px; height: 15px; background: var(--f); animation: konfetti var(--d) var(--w) cubic-bezier(.3, .2, .7, 1) both; } .feier i:nth-child(3n) { width: 11px; height: 11px; border-radius: 50%; } .feier i:nth-child(4n) { width: 20px; height: 20px; clip-path: polygon(50% 0, 62% 35%, 98% 35%, 69% 57%, 79% 91%, 50% 70%, 21% 91%, 31% 57%, 2% 35%, 38% 35%); }
+  @keyframes konfetti { 75% { opacity: 1; } to { transform: translate(var(--z), 105vh) rotate(var(--r)) rotateX(720deg); opacity: 0; } }
+  /* Lieferwagen (Idee: vinodjangid07, Transporter selbst gezeichnet) */
+  .fahrt { position: relative; width: min(330px, 88vw); padding: 18px 0 14px; overflow: hidden; border-radius: 24px; text-align: center; font-weight: 700; color: #FFFDF8; background: #15110B; border: 3px solid #B27F27; box-shadow: 0 14px 34px var(--schatten); animation: feierb 2.9s var(--ease) both; }
+  .fahrt svg { display: block; width: 210px; margin: 0 auto; animation: fahrt 2.9s both; } .fahrt .auf { animation: wippt .5s ease-in-out infinite; } .fahrt .rd { transform-box: fill-box; transform-origin: center; animation: radrollt .5s linear infinite; }
+  .fahrt hr { height: 2px; margin: 0 0 10px; border: 0; background: repeating-linear-gradient(90deg, #C08F35 0 26px, transparent 26px 40px); animation: strasse .5s linear infinite; }
+  @keyframes fahrt { 0% { transform: translateX(-280px); animation-timing-function: cubic-bezier(.2, .8, .3, 1); } 32%, 66% { transform: none; animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 100% { transform: translateX(290px); } }
+  @keyframes wippt { 50% { transform: translateY(1.5px); } } @keyframes strasse { to { background-position: -40px 0; } }
+
+  @media (prefers-reduced-motion: reduce) { .feier i { display: none; } *, *::before, *::after, ::backdrop { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -613,7 +643,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     </section>
 
     <section class="tile" id="t-ah" data-a="verein"><i class="ring" aria-hidden="true"></i>
-      <h2><span class="mg" data-t="Kasse">Kasse</span></h2>
+      <h2><span class="mg" data-t="Kasse">Kasse</span> <span class="sp"></span><span class="muenze" id="muenze" aria-hidden="true">€</span></h2>
       <div id="ah"></div>
       <div id="bar"></div>
     </section>
@@ -631,7 +661,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
 
     <section class="tile" id="t-audi" data-a="reise"><i class="ring" aria-hidden="true"></i>
       <h2><span class="mg" data-t="Audi A6">Audi A6</span> <span class="sp"></span><span class="hint">Avant C9</span></h2>
-      <div class="dreh" id="dreh" tabindex="0" role="img" aria-label="Dein Audi A6 Avant auf der Drehscheibe. Wischen oder Pfeiltasten drehen, Antippen hält an."><img src="audi.webp" alt="" draggable="false"></div>
+      <div class="dreh" id="dreh" tabindex="0" role="img" aria-label="Dein Audi A6 Avant auf der Drehscheibe. Wischen oder Pfeiltasten drehen, Antippen hält an."><img src="audi.webp" alt="" draggable="false"><div class="rad" aria-hidden="true"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="43" fill="none" stroke="#2B2824" stroke-width="13"/><circle cx="50" cy="50" r="35" fill="none" stroke="#E2B654" stroke-width="4"/><path d="M50 50V16M50 50 82.300 39.500M50 50 70 77.500M50 50 30 77.500M50 50 17.700 39.500" stroke="#E2B654" stroke-width="7"/><circle cx="50" cy="50" r="8" fill="#FFF1BD"/></svg><i></i></div></div>
       <div id="audi"></div><div class="park" id="park"></div>
       
     </section>
@@ -686,6 +716,15 @@ function toast(t, zurueck) { // zurueck = Funktion für „Rückgängig“
   if (zurueck) { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Rückgängig'; b.onclick = () => { el.classList.remove('on'); zurueck(); }; el.append(b); }
   el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), zurueck ? 6000 : 2600);
 }
+// Kurze Einblendungen: Konfetti bei „Bezahlt“, Transporter bei neuer Schale. Räumt sich selbst weg
+function feier(html, ms) { document.querySelector('.feier')?.remove(); const el = document.createElement('div'); el.className = 'feier'; el.setAttribute('aria-hidden', 'true'); el.innerHTML = html; document.body.append(el); setTimeout(() => el.remove(), ms); }
+function konfetti() {
+  const z = (a, b) => Math.round(a + Math.random() * (b - a)), F = ['#FFF3C4', '#E2B654', '#A87524', '#F0CC73'];
+  feier(Array.from({ length: 36 }, (_, n) => `<i style="--x:${z(0, 98)}%;--z:${z(-60, 60)}px;--r:${z(180, 900)}deg;--d:${z(1300, 2000)}ms;--w:${z(0, 250)}ms;--f:${F[n % 4]}"></i>`).join('') + '<b>Bezahlt!</b>', 2300);
+}
+const TRANSPORTER = `<svg viewBox="0 0 220 104" aria-hidden="true"><g class="auf"><path d="M9 80V33q0-10 9-11.500Q30 20 48 19.500L122 18q17 0 28 9l27 22.500 21 6.500q10 3 12 13l1.500 8q0 7-7 7H13q-4 0-4-4z" fill="#1F7A3D"/><path d="M9.500 61 210 65l2 13q0 6-7 6H13q-4 0-4-4z" fill="#17602F"/><path d="M14 24q12-4 34-4.500L122 18q14 0 24 6-10-2.500-24-2.500L40 23z" fill="#3FA35F"/><path d="M124 26q12 0 20 6.500L165 50h-41z" fill="#CFE3E8"/><path d="M94 26.500 118 26v24H94z" fill="#CFE3E8"/><path d="M147 29q-5-4-12-5.500l7-.5q5 1.500 9 5l26 21.500-6 .5z" fill="#20303A"/><path d="M52 24v56M90 23v57M121 22v62M168 52q4 10 2 16" stroke="#0F4722" stroke-width="1.500" fill="none"/><path d="M12 55 88 55.500" stroke="#0F4722" stroke-width="2"/><path d="M79 61h8M126 60h8" stroke="#0A2F17" stroke-width="3" stroke-linecap="round"/><path d="M156 43h8q3 0 3 3v7h-10z" fill="#12331D"/><path d="m190 57 9 2.500q7 2.500 8.500 9.500l-14-1q-5-5-3.500-11z" fill="#FFF3C4"/><path d="M9 38h5v20H9z" fill="#D8412F"/><path d="M7 78h206q1 9-6 9H12q-6 0-5-9z" fill="#22262A"/><circle cx="48" cy="84" r="18" fill="#101312"/><circle cx="174" cy="84" r="18" fill="#101312"/></g><g class="rd"><circle cx="48" cy="86" r="14" fill="#24272A"/><circle cx="48" cy="86" r="8.500" fill="#C9CDD0"/><path d="M48 78v16M40 86h16M42.5 80.500l11 11M53.5 80.500l-11 11" stroke="#6B7074" stroke-width="2"/></g><g class="rd"><circle cx="174" cy="86" r="14" fill="#24272A"/><circle cx="174" cy="86" r="8.500" fill="#C9CDD0"/><path d="M174 78v16M166 86h16M168.5 80.500l11 11M179.5 80.500l-11 11" stroke="#6B7074" stroke-width="2"/></g></svg>`;
+const transporter = () => feier(`<div class="fahrt">${TRANSPORTER}<hr>Ab in die Tour</div>`, 2900);
+const nachHaken = f => setTimeout(f, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 420); // erst dreht sich der Haken, dann wird neu gezeichnet
 const WD = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
 const pad = n => String(n).padStart(2, '0');
 const hm = d => pad(d.getHours()) + ':' + pad(d.getMinutes());
@@ -830,7 +869,8 @@ $('fristen').onclick = e => {
   if (b.dataset.z) return fristSetzen(b.dataset.z, false);
   if (b.dataset.e) return fristForm(fristen.find(f => fKey(f) === b.dataset.e));
   const k = b.dataset.ok, f = fristen.find(x => fKey(x) === k); if (!f) return;
-  fristSetzen(k, true); toast(f.betrag ? 'Bezahlt' : 'Erledigt', () => fristSetzen(k, false));
+  if (b.classList.contains('an')) return; b.classList.add('an');
+  nachHaken(() => { fristSetzen(k, true); toast(f.betrag ? 'Bezahlt' : 'Erledigt', () => fristSetzen(k, false)); if (f.betrag) konfetti(); });
 };
 $('addbtn').onclick = () => { if ($('addf').classList.contains('on') && !fEdit) $('addf').classList.remove('on'); else fristForm(null); };
 $('fdel').onclick = () => {
@@ -869,8 +909,8 @@ $('notizF').onsubmit = e => {
 };
 $('notiz').onchange = e => {
   const n = store.get('notiz', []).find(x => x.k === e.target.dataset.n); if (!n) return;
-  const { ok: _, ...rest } = n; abSet('no:' + n.k, e.target.checked ? { ...rest, ok: Date.now() } : rest, true);
-  if (e.target.checked) toast('Erledigt', () => abSet('no:' + n.k, rest, true));
+  const { ok: _, ...rest } = n, an = e.target.checked;
+  nachHaken(() => { abSet('no:' + n.k, an ? { ...rest, ok: Date.now() } : rest, true); if (an) toast('Erledigt', () => abSet('no:' + n.k, rest, true)); });
 };
 $('notiz').onclick = e => {
   if (e.target.id === 'nBtn') { nAlle = !nAlle; return renderNotiz(); }
@@ -1172,7 +1212,7 @@ $('bar').addEventListener('click', e => {
   if (m.ok && !b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Schon bezahlt. Trotzdem eintragen?'; return; }
   if (barQ.some(o => o.n === m.n && o.vn === m.vn)) return toast('Ist schon unterwegs zum Pi');
   barQ.push({ i: sid(), n: m.n, vn: m.vn, st: barSt, b: BAR_B[barSt], t: new Date().toISOString() }); store.set('bar.q', barQ);
-  $('barN').value = ''; toast(BAR_B[barSt] + ' € von ' + mname(m) + ' eingetragen');
+  $('barN').value = ''; toast(BAR_B[barSt] + ' € von ' + mname(m) + ' eingetragen'); konfetti();
   renderAh(store.get('ahCache', null)); barSend();
 });
 async function barSend() {
@@ -1490,7 +1530,7 @@ function renderReise() {
       return `<label class="chk ${done[t.k] ? 'done' : ''} ${late ? 'late' : ''}"><input type="checkbox" data-k="${esc(t.k)}" ${done[t.k] ? 'checked' : ''}><span>${esc(t.t)}${t.d ? `<small>bis ${dmy(new Date(t.d + 'T00:00:00'))}</small>` : ''}</span></label>`;
     }).join('');
 }
-$('reise').onchange = e => { const k = e.target.dataset.k; if (!k) return; abSet('rd:' + k, e.target.checked, true); };
+$('reise').onchange = e => { const k = e.target.dataset.k; if (!k) return; const an = e.target.checked; nachHaken(() => abSet('rd:' + k, an, true)); };
 $('reiseAdd').onclick = () => $('reiseForm').classList.toggle('on');
 $('rSave').onclick = () => { const t = $('rT').value.trim(); if (!t) return; const x = { t, d: $('rD').value || undefined, k: 'u' + Date.now() }; abSet('rx:' + x.k, x, true); $('rT').value = $('rD').value = ''; $('reiseForm').classList.remove('on'); renderReise(); };
 
@@ -1552,14 +1592,14 @@ function renderAudi() {
     return crypto.subtle.decrypt({ name: 'AES-GCM', iv: roh.slice(0, 12) }, key, roh.slice(12));
   }
   async function lade() {
-    if (laeuft || fertig || !DA) return; laeuft = true;
+    if (laeuft || fertig || !DA) return; laeuft = true; el.dataset.laedt = 1;
     try {
       const gz = await paket(); if (!gz) return; await js();
       const d = await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), n = new Uint32Array(d, 0, 3);
       const t = [12, 12 + n[0], 12 + n[0] + n[1]].map((x, i) => d.slice(x, x + n[i])), bild = (x, type) => URL.createObjectURL(new Blob([x], { type }));
-      dreh3d(el, { modell: t[0], schatten: bild(t[1], 'image/png'), schild: bild(t[2], 'image/webp'), ruhig: ruhig.matches, hell: () => document.documentElement.hasAttribute('data-hell'), fertig: () => { el.dataset.da = 1; } });
+      dreh3d(el, { modell: t[0], schatten: bild(t[1], 'image/png'), schild: bild(t[2], 'image/webp'), ruhig: ruhig.matches, hell: () => document.documentElement.hasAttribute('data-hell'), fertig: () => { el.dataset.da = 1; delete el.dataset.laedt; } });
       fertig = true;
-    } catch (e) { console.warn('Drehscheibe:', e.message); el.querySelector('canvas')?.remove(); } finally { laeuft = false; }
+    } catch (e) { console.warn('Drehscheibe:', e.message); el.querySelector('canvas')?.remove(); } finally { laeuft = false; if (!fertig) delete el.dataset.laedt; }
   }
   // Erst laden, wenn die Scheibe zu sehen ist (Daten und Akku sparen)
   new IntersectionObserver(([x]) => { if (x.isIntersecting) lade(); }).observe(el);
@@ -2167,7 +2207,7 @@ $('sform').onsubmit = e => {
   const ent = { id: sid(), k: c ? c.n : v('sK'), so: v('sS'), f: v('sF'), g: v('sG'), p: +v('sP') || null, e: v('sE') === '' ? null : +v('sE'), a: c ? c.a : '', s: c ? c.s : '', h: c ? c.h : '', z: Date.now() };
   schalenOp({ o: 'add', e: ent });
   ['sK', 'sS', 'sF', 'sG', 'sP', 'sE'].forEach(x => $(x).value = ''); $('sKi').innerHTML = '';
-  toast(`${ent.f}/${ent.g} eingetragen`); $('sK').focus();
+  toast(`${ent.f}/${ent.g} eingetragen`); transporter(); $('sK').focus();
 };
 $('t-tour').onclick = e => {
   if (e.target.id === 'tAlle') { tourAlle = !tourAlle; store.set('schalen.alle', tourAlle); return renderSchalen(); }
@@ -2323,7 +2363,7 @@ async function loadAll() {
     run(loadFilme, e => { $('film').querySelectorAll('.err').forEach(x => x.remove()); $('film').insertAdjacentHTML('afterbegin', `<div class="err">${esc(e)}</div>`); }),
     DA ? run(loadMail, e => renderMail(null, e)) : renderMail(null),
     DA ? run(loadKal, e => renderKal(null, e)) : renderKal(null),
-    DA ? run(loadAh, e => renderAh(store.get('ahCache', null), e)) : renderAh(null),
+    DA ? run(async () => { const m = $('muenze'), s = Date.now(); m.classList.add('an'); try { await loadAh(); } finally { setTimeout(() => m.classList.remove('an'), Math.max(0, 1400 - Date.now() + s)); } }, e => renderAh(store.get('ahCache', null), e)) : renderAh(null),
     run(loadBayern, e => renderBayern(store.get('bayern', null), 'FC-Bayern-Spielplan: ' + e)),
     run(async () => { zuhErr = null; await loadZuhause(); }, e => { zuhErr = e; const z = store.get('zuhause', null); if (z) renderZuhause(z); else $('zuhause').innerHTML = `<div class="err">${esc(e)}</div>`; }),
     run(loadMuellOD, () => {}),
