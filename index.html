@@ -2403,11 +2403,30 @@ renderMail(store.get('mailCache', null)); renderKal(store.get('kalCache', null))
 renderAh(store.get('ahCache', null));
 renderZuhause(store.get('zuhause', null)); renderBayern(store.get('bayern', null)); renderArbeit(store.get('arbeit', null)); renderSchalen(); renderReise(); renderAudi(); renderMuell();
 loadAll();
-$('reload').onclick = async () => { $('reload').classList.add('busy'); try { await loadAll(); } finally { $('reload').classList.remove('busy'); } };
+$('reload').onclick = async () => { $('reload').classList.add('busy'); neuSchauen(); try { await loadAll(); } finally { $('reload').classList.remove('busy'); } };
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (loadAll.last || 0) > 5 * 60e3) { loadAll.last = Date.now(); renderFristen(); loadAll(); } });
 loadAll.last = Date.now();
 
-if ('serviceWorker' in navigator && !PC) navigator.serviceWorker.register('sw.js').catch(() => {});
+// Neue App-Version sofort übernehmen: beim Öffnen, Zurückkehren und beim Aktualisieren-Knopf nachfragen, dann einmal neu laden (nie mitten im Tippen)
+let neuDa = false;
+const tippt = () => document.querySelector('dialog[open]') || document.activeElement?.matches('input, textarea, select') || [...document.querySelectorAll('.grid input, .grid textarea')].some(i => i.offsetParent && !/checkbox|radio|date|hidden/.test(i.type) && i.value !== i.defaultValue);
+const neuLaden = () => { if (neuDa && !tippt()) { neuDa = false; location.reload(); } };
+async function neuSchauen() {
+  try {
+    if (!PC) return void (await navigator.serviceWorker?.getRegistration())?.update();
+    const t = await (await fetch('./', { cache: 'no-store' })).text(); // PC: kein Service Worker, Seite selbst vergleichen
+    if (neuSchauen.t && neuSchauen.t !== t) { neuDa = true; neuLaden(); } neuSchauen.t ??= t;
+  } catch { /* offline */ }
+}
+if (PC) neuSchauen();
+document.addEventListener('visibilitychange', () => { neuLaden(); if (document.visibilityState === 'visible') neuSchauen(); });
+document.addEventListener('focusout', () => setTimeout(neuLaden, 1500));
+if ('serviceWorker' in navigator && !PC) {
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener('controllerchange', async () => { // nur neu laden, wenn die offene Seite wirklich älter ist
+    try { const r = await fetch('./', { method: 'HEAD', cache: 'no-store' }); neuDa = Date.parse(r.headers.get('last-modified')) !== Date.parse(document.lastModified); neuLaden(); } catch { /* offline */ }
+  });
+  navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+}
 // Push vom Pi direkt in die App (ersetzt die ntfy-App). Abo geht verschlüsselt übers ntfy-Postfach an den Pi.
 async function pushAbo(still) {
   const d = await piLoad(), box = store.get('schalen.inbox', '');
