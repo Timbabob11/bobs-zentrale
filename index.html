@@ -333,7 +333,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
   dialog { width: min(560px, 100vw - 16px); margin-bottom: calc(env(safe-area-inset-bottom) + 8px); padding-bottom: 24px; background: var(--blatt); border: 0; border-radius: 34px; box-shadow: var(--kante), 0 24px 64px rgba(0, 0, 0, .4); transform: translateY(calc(100% + 24px)); }
   @starting-style { dialog[open] { transform: translateY(calc(100% + 24px)); } }
   dialog::backdrop { background: rgba(0, 0, 0, .42); }
-  .toast { bottom: calc(env(safe-area-inset-bottom) + 104px); background: color-mix(in srgb, var(--text) 86%, transparent); }
+  .toast { bottom: calc(env(safe-area-inset-bottom) + 122px); background: color-mix(in srgb, var(--text) 86%, transparent); }
   @media (min-width: 900px) {
     .areas { left: 16px; right: auto; top: 16px; bottom: 16px; width: 240px; padding: 24px 12px; border-radius: 28px; }
     .areas button { font-size: 15px; letter-spacing: 0; border-radius: 999px; } .areas .pille { width: calc(100% - 24px); border-radius: 999px; }
@@ -446,6 +446,15 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     .griff { position: relative; cursor: grab; } .griff::before { content: ""; position: absolute; top: 9px; left: 50%; width: 40px; height: 5px; margin-left: -20px; border-radius: 3px; background: var(--edge); }
   }
   @media (max-width: 899px) and (prefers-reduced-motion: no-preference) { .wrap { touch-action: pan-y pinch-zoom; } }
+  /* Handy: aktiver Reiter in einer Marmorkugel, die aus der Leiste ragt. Am PC bleibt der Goldpunkt */
+  .pille > .ring { display: none; }
+  @media (max-width: 899px) {
+    .areas { grid-template-columns: repeat(6, auto); } .areas .linse { display: none; }
+    .areas button { z-index: 5; } .areas button.on::after { content: ""; position: absolute; inset: -26px 0 0; } /* Kugel antippbar und greifbar */
+    .areas .pille { z-index: 4; width: 54px; height: 54px; margin-top: -34px; background: radial-gradient(circle at 34% 24%, var(--licht), transparent 46%), var(--platte) 40% 40% / 420px auto, var(--stein); box-shadow: 0 8px 16px -4px var(--schatten); will-change: transform; }
+    .pille > .ring { --b: 4px; --rad: 50px; display: block; position: absolute; inset: 0; border-radius: 50%; }
+    .areas .i, .areas.fasst .nah .i { translate: 0 calc(var(--h, 0) * -16.5px); transition: scale .45s var(--feder2); }
+  }
   @media (min-width: 900px) { .areas .linse { display: none; }
     dialog { transform: scale(.94); transform-origin: 100% 0; transition: transform .45s var(--feder), opacity .2s, overlay .45s allow-discrete, display .45s allow-discrete; } dialog[open] { transform: none; } @starting-style { dialog[open] { transform: scale(.94); } } }
 
@@ -552,7 +561,7 @@ setTheme(); matchMedia('(prefers-color-scheme: light)').addEventListener('change
     <button class="icb" id="reload" aria-label="Aktualisieren"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-neu"/></svg></button>
     <button class="icb" id="setbtn" aria-label="Einstellungen"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-set"/></svg></button>
   </header>
-  <nav class="areas" id="areas" aria-label="Bereiche"><div class="marke"><img src="zeichen.webp" alt="" width="128" height="128">Bob&#39;s Assistent</div><i class="linse" aria-hidden="true"></i><i class="pille"></i><i class="ring" aria-hidden="true"></i>
+  <nav class="areas" id="areas" aria-label="Bereiche"><div class="marke"><img src="zeichen.webp" alt="" width="128" height="128">Bob&#39;s Assistent</div><i class="linse" aria-hidden="true"></i><i class="pille" aria-hidden="true"><i class="ring"></i></i><i class="ring" aria-hidden="true"></i>
     <button data-a="heute"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-heute"/></svg>Heute</button>
     <button data-a="arbeit"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-arbeit"/></svg>Arbeit</button>
     <button data-a="verein"><svg class="i" width="24" height="24" aria-hidden="true"><use href="#i-verein"/></svg>Fussi</button>
@@ -1289,7 +1298,13 @@ function tempo() { // Fingertempo aus den letzten 80 ms
 }
 
 const leiste = $('areas'), reiter = [...leiste.querySelectorAll('button')], gridEl = document.querySelector('.grid');
-const pf = { x: 0, y: 0 }, pfZeig = () => { leiste.querySelector('.pille').style.transform = `translate(${pf.x}px, ${pf.y}px)`; };
+const kugel = leiste.querySelector('.pille');
+const pf = { x: 0, y: 0 }, pfZeig = () => {
+  kugel.style.transform = `translate(${pf.x}px, ${pf.y}px)`;
+  if (breit.matches) return; // Handy: das Symbol steigt in die Marmorkugel, je näher sie kommt (--h 0 bis 1)
+  const m = pf.x + kugel.offsetWidth / 2, h = reiter.map(b => Math.max(0, 1 - Math.abs(b.offsetLeft + b.offsetWidth / 2 - m) / (b.offsetWidth * .6)).toFixed(3));
+  reiter.forEach((b, i) => b.style.setProperty('--h', h[i]));
+};
 const pfx = feder(x => { pf.x = x; pfZeig(); }), pfy = feder(y => { pf.y = y; pfZeig(); });
 const linse = feder(x => { leiste.querySelector('.linse').style.transform = `translateX(${x}px)`; });
 const seite = feder(x => { gridEl.style.transform = x ? `translateX(${x}px)` : ''; });
